@@ -482,6 +482,8 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
   };
 
   useEffect(() => {
+    latestPositionRef.current = null;
+    lastPersistedRef.current = 0;
     return () => {
       const position = latestPositionRef.current;
       if (position !== null)
@@ -521,7 +523,7 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
     [lesson.id],
   );
 
-  const handleMarkComplete = async (advance = true) => {
+  const handleMarkComplete = useCallback(async (advance = true) => {
     if (completionPendingRef.current) return;
     completionPendingRef.current = true;
     setIsSaving(true);
@@ -552,7 +554,16 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
       completionPendingRef.current = false;
       setIsSaving(false);
     }
-  };
+  }, [lesson.id, formation.slug, markLessonComplete, addXP, router, nextLesson]);
+
+  const handleVideoProgress = useCallback(
+    (currentTime: number) => saveProgress(Math.floor(currentTime)),
+    [saveProgress],
+  );
+
+  const handleVideoComplete = useCallback(() => {
+    if (!lessonCompleted) void handleMarkComplete(false);
+  }, [lessonCompleted, handleMarkComplete]);
 
   const canMarkComplete =
     !lessonCompleted &&
@@ -565,18 +576,19 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
       <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-xl border-b border-border">
         <div className="flex items-center justify-between h-14 px-3 sm:px-6 gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link href={`/formations/${formation.slug}`} className="shrink-0">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-foreground px-2 sm:px-2.5 rounded-lg h-8"
-              >
+            <Button
+              variant="ghost"
+              size="sm"
+              className="shrink-0 text-muted-foreground hover:text-foreground px-2 sm:px-2.5 rounded-lg h-8"
+              asChild
+            >
+              <Link href={`/formations/${formation.slug}`}>
                 <ArrowLeft className="h-4 w-4" />
                 <span className="hidden sm:inline ml-1 text-xs font-semibold">
                   Formación
                 </span>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <Separator
               orientation="vertical"
               className="h-4 bg-border shrink-0 hidden sm:block"
@@ -663,24 +675,20 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
                       title={lesson.title}
                       lessonId={lesson.id}
                       initialProgress={lesson.watchedSeconds}
-                      onProgress={(currentTime) =>
-                        saveProgress(Math.floor(currentTime))
-                      }
-                      onComplete={() => {
-                        if (!lessonCompleted) handleMarkComplete(false);
-                      }}
+                      onProgress={handleVideoProgress}
+                      onComplete={handleVideoComplete}
                       className="w-full h-full"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-white/70 p-6">
+                    <div className="w-full h-full flex items-center justify-center bg-neutral-950 text-white/80 p-6">
                       <div className="text-center space-y-2.5">
                         <div className="w-16 h-16 rounded-xl bg-white/10 flex items-center justify-center mx-auto text-primary">
                           <Play className="h-8 w-8" />
                         </div>
                         <p className="text-sm font-semibold">
-                          Video en preparación
+                          Vídeo en preparación
                         </p>
-                        <p className="text-xs text-white/50 max-w-sm">
+                        <p className="text-xs text-white/60 max-w-sm">
                           Puedes leer las notas, realizar los ejercicios de
                           práctica o consultar con el Asistente IA.
                         </p>

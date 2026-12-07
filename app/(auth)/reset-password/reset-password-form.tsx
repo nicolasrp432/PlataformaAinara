@@ -13,6 +13,13 @@ export function ResetPasswordForm() {
   const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [success, setSuccess] = React.useState(false)
+  const redirectTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current)
+    }
+  }, [])
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -24,13 +31,13 @@ export function ResetPasswordForm() {
     const confirmPassword = formData.get("confirmPassword") as string
 
     if (password !== confirmPassword) {
-      setError("Las contrasenas no coinciden")
+      setError("Las contraseñas no coinciden")
       setIsLoading(false)
       return
     }
 
     if (password.length < 8) {
-      setError("La contrasena debe tener al menos 8 caracteres")
+      setError("La contraseña debe tener al menos 8 caracteres")
       setIsLoading(false)
       return
     }
@@ -48,7 +55,7 @@ export function ResetPasswordForm() {
       }
 
       setSuccess(true)
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         router.push("/dashboard")
       }, 2000)
     } catch {
@@ -64,9 +71,9 @@ export function ResetPasswordForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
           <CheckCircle2 className="h-6 w-6 text-success" />
         </div>
-        <h3 className="text-lg font-semibold">Contrasena actualizada</h3>
+        <h3 className="text-lg font-semibold">Contraseña actualizada</h3>
         <p className="text-sm text-muted-foreground">
-          Tu contrasena ha sido actualizada correctamente. Redirigiendo...
+          Tu contraseña ha sido actualizada correctamente. Redirigiendo...
         </p>
       </div>
     )
@@ -82,7 +89,7 @@ export function ResetPasswordForm() {
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="password">Nueva contrasena</Label>
+        <Label htmlFor="password">Nueva contraseña</Label>
         <Input
           id="password"
           name="password"
@@ -93,12 +100,12 @@ export function ResetPasswordForm() {
           minLength={8}
         />
         <p className="text-xs text-muted-foreground">
-          Minimo 8 caracteres
+          Mínimo 8 caracteres
         </p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="confirmPassword">Confirmar contrasena</Label>
+        <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
         <Input
           id="confirmPassword"
           name="confirmPassword"
@@ -111,7 +118,7 @@ export function ResetPasswordForm() {
 
       <Button type="submit" className="w-full" disabled={isLoading}>
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        Actualizar contrasena
+        Actualizar contraseña
       </Button>
     </form>
   )

@@ -7,15 +7,23 @@ interface HydrateStoreProps {
   xp: number
   level: number
   streakDays: number
-  completedLessons: string[]
+  completedLessons?: string[]
 }
 
 export function HydrateStore({ xp, level, streakDays, completedLessons }: HydrateStoreProps) {
   const { hydrate } = useUserStore()
+  const completedKey = completedLessons?.join(",")
 
   useEffect(() => {
-    hydrate({ xp, level, streakDays, completedLessons })
-  }, [xp, level, streakDays, completedLessons, hydrate])
+    hydrate({
+      xp,
+      level,
+      streakDays,
+      ...(completedKey !== undefined
+        ? { completedLessons: completedKey ? completedKey.split(",") : [] }
+        : {}),
+    })
+  }, [xp, level, streakDays, completedKey, hydrate])
 
   return null
 }

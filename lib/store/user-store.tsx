@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useReducer, useCallback, type ReactNode } from "react"
+import { createContext, useContext, useReducer, useCallback, useMemo, type ReactNode } from "react"
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -12,7 +12,7 @@ interface UserState {
 }
 
 type Action =
-  | { type: "HYDRATE"; payload: Omit<UserState, "completedLessons"> & { completedLessons: string[] } }
+  | { type: "HYDRATE"; payload: Omit<UserState, "completedLessons"> & { completedLessons?: string[] } }
   | { type: "ADD_XP"; xp: number; leveledUp: boolean }
   | { type: "MARK_LESSON_COMPLETE"; lessonId: string }
   | { type: "SET_STREAK"; days: number }
@@ -26,7 +26,10 @@ function reducer(state: UserState, action: Action): UserState {
         xp: action.payload.xp,
         level: action.payload.level,
         streakDays: action.payload.streakDays,
-        completedLessons: new Set(action.payload.completedLessons),
+        completedLessons:
+          action.payload.completedLessons !== undefined
+            ? new Set(action.payload.completedLessons)
+            : state.completedLessons,
       }
     case "ADD_XP":
       return {
@@ -57,7 +60,7 @@ const initialState: UserState = {
 
 interface UserStoreContext {
   state: UserState
-  hydrate: (data: { xp: number; level: number; streakDays: number; completedLessons: string[] }) => void
+  hydrate: (data: { xp: number; level: number; streakDays: number; completedLessons?: string[] }) => void
   addXP: (xp: number, leveledUp: boolean) => void
   markLessonComplete: (lessonId: string) => void
   isLessonCompleted: (lessonId: string) => boolean
@@ -69,7 +72,7 @@ export function UserStoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState)
 
   const hydrate = useCallback(
-    (data: { xp: number; level: number; streakDays: number; completedLessons: string[] }) => {
+    (data: { xp: number; level: number; streakDays: number; completedLessons?: string[] }) => {
       dispatch({ type: "HYDRATE", payload: data })
     },
     []
@@ -88,8 +91,13 @@ export function UserStoreProvider({ children }: { children: ReactNode }) {
     [state.completedLessons]
   )
 
+  const value = useMemo<UserStoreContext>(
+    () => ({ state, hydrate, addXP, markLessonComplete, isLessonCompleted }),
+    [state, hydrate, addXP, markLessonComplete, isLessonCompleted]
+  )
+
   return (
-    <Context.Provider value={{ state, hydrate, addXP, markLessonComplete, isLessonCompleted }}>
+    <Context.Provider value={value}>
       {children}
     </Context.Provider>
   )

@@ -61,6 +61,7 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
   const [announcement, setAnnouncement] = useState("")
   const [conversation, setConversation] = useState<AiConversationRef>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const requestRef = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -114,12 +115,19 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
     if (area) area.scrollTo({ top: area.scrollHeight, behavior: isStreaming ? "auto" : "smooth" })
   }, [messages, isStreaming])
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
   const handleCopyMessage = async (id: string, text: string) => {
     try {
       await navigator.clipboard.writeText(text)
       setCopiedId(id)
       toast.success("Respuesta copiada al portapapeles")
-      setTimeout(() => setCopiedId(null), 2000)
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000)
     } catch { toast.error("No se pudo copiar el texto") }
   }
 

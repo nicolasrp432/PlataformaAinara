@@ -12,6 +12,8 @@ export const CACHE_TAGS = {
   categories: "categories",
   /** Estructura de una formación concreta (por slug). */
   formation: (slug: string) => `formation:${slug}`,
+  /** Ajustes generales de plataforma (nombre, mensaje de bienvenida). */
+  settings: "platform-settings",
 } as const
 
 /**

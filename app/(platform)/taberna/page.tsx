@@ -19,7 +19,7 @@ import { createClient } from "@/lib/supabase/server";
 async function Feed({
   currentUser,
 }: {
-  currentUser: { full_name: string; avatarUrl: string | null };
+  currentUser: { id: string; full_name: string; avatarUrl: string | null };
 }) {
   const reflections = await getReflections();
   return (
@@ -68,6 +68,7 @@ export default async function TabernaPage() {
   }
 
   const currentUser = {
+    id: user.id,
     full_name:
       profile?.full_name || user.user_metadata?.full_name || "Aventurero",
     avatarUrl:

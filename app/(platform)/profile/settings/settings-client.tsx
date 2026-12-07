@@ -58,7 +58,8 @@ export function SettingsClient({
 
   const handlePasswordChange = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const formData = new FormData(e.currentTarget)
+    const form = e.currentTarget
+    const formData = new FormData(form)
     startChange(async () => {
       const result = await changePasswordAction(formData)
       if (result?.error) {
@@ -66,7 +67,7 @@ export function SettingsClient({
         return
       }
       toast.success("Contraseña actualizada.")
-      e.currentTarget.reset()
+      form.reset()
     })
   }
 

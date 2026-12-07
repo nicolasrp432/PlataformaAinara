@@ -418,7 +418,37 @@ function NativePlayer({
   const [isBuffering, setIsBuffering] = useState(false)
   const [buffered, setBuffered] = useState(0)
   const [hasCompleted, setHasCompleted] = useState(false)
+  const hasCompletedRef = useRef(false)
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  const onProgressRef = useRef(onProgress)
+  const onCompleteRef = useRef(onComplete)
+  const initialProgressRef = useRef(initialProgress)
+  const volumeRef = useRef(volume)
+  const durationRef = useRef(duration)
+  const isMutedRef = useRef(isMuted)
+  const isFullscreenRef = useRef(isFullscreen)
+
+  useEffect(() => { onProgressRef.current = onProgress }, [onProgress])
+  useEffect(() => { onCompleteRef.current = onComplete }, [onComplete])
+  useEffect(() => { initialProgressRef.current = initialProgress }, [initialProgress])
+  useEffect(() => { volumeRef.current = volume }, [volume])
+  useEffect(() => { durationRef.current = duration }, [duration])
+  useEffect(() => { isMutedRef.current = isMuted }, [isMuted])
+  useEffect(() => { isFullscreenRef.current = isFullscreen }, [isFullscreen])
+
+  // Reiniciar estado de completado si cambia la fuente del vídeo
+  useEffect(() => {
+    hasCompletedRef.current = false
+    setHasCompleted(false)
+  }, [src])
+
+  // Limpiar temporizador de controles al desmontar
+  useEffect(() => {
+    return () => {
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current)
+    }
+  }, [])
 
   const formatTime = (seconds: number) => {
     if (isNaN(seconds)) return "0:00"
@@ -437,8 +467,9 @@ function NativePlayer({
 
     const onLoaded = () => {
       setDuration(video.duration)
-      if (initialProgress > 0 && initialProgress < video.duration) {
-        video.currentTime = initialProgress
+      const startAt = initialProgressRef.current
+      if (startAt > 0 && startAt < video.duration) {
+        video.currentTime = startAt
       }
     }
     const onBufferedChange = () => {
@@ -450,9 +481,10 @@ function NativePlayer({
     const onTimeUpdate = () => {
       setCurrentTime(video.currentTime)
       onBufferedChange()
-      if (!hasCompleted && video.duration > 0 && video.currentTime / video.duration >= COMPLETION_THRESHOLD) {
+      if (!hasCompletedRef.current && video.duration > 0 && video.currentTime / video.duration >= COMPLETION_THRESHOLD) {
+        hasCompletedRef.current = true
         setHasCompleted(true)
-        onComplete?.()
+        onCompleteRef.current?.()
       }
     }
     const onPlay = () => setIsPlaying(true)
@@ -477,25 +509,79 @@ function NativePlayer({
       video.removeEventListener("waiting", onWaiting)
       video.removeEventListener("canplay", onCanPlay)
     }
-  }, [initialProgress, hasCompleted, onComplete])
+  }, [src])
 
   useEffect(() => {
     if (autoTrackProgress && isPlaying) {
       progressInterval.current = setInterval(() => {
         if (videoRef.current) {
-          onProgress?.(videoRef.current.currentTime, videoRef.current.duration)
+          onProgressRef.current?.(videoRef.current.currentTime, videoRef.current.duration)
         }
       }, TRACK_INTERVAL_MS)
     }
     return () => {
       if (progressInterval.current) clearInterval(progressInterval.current)
     }
-  }, [autoTrackProgress, isPlaying, onProgress])
+  }, [autoTrackProgress, isPlaying])
 
   useEffect(() => {
     const onFSChange = () => setIsFullscreen(!!document.fullscreenElement)
     document.addEventListener("fullscreenchange", onFSChange)
     return () => document.removeEventListener("fullscreenchange", onFSChange)
+  }, [])
+
+  const togglePlay = useCallback(() => {
+    const v = videoRef.current
+    if (!v) return
+    if (v.paused) {
+      void v.play()
+    } else {
+      v.pause()
+    }
+  }, [])
+
+  const toggleMute = useCallback(() => {
+    const v = videoRef.current
+    if (!v) return
+    const nextMuted = !isMutedRef.current
+    v.muted = nextMuted
+    setIsMuted(nextMuted)
+  }, [])
+
+  const toggleFullscreen = useCallback(async () => {
+    if (!containerRef.current) return
+    if (isFullscreenRef.current) await document.exitFullscreen()
+    else await containerRef.current.requestFullscreen()
+  }, [])
+
+  const skip = useCallback((seconds: number) => {
+    const v = videoRef.current
+    if (!v) return
+    const maxDur = durationRef.current || v.duration || 0
+    v.currentTime = Math.max(0, Math.min(maxDur, v.currentTime + seconds))
+  }, [])
+
+  const handleSeek = useCallback((time: number) => {
+    const v = videoRef.current
+    if (!v) return
+    v.currentTime = time
+    setCurrentTime(time)
+  }, [])
+
+  const handleVolumeChange = useCallback((value: number[]) => {
+    const newVol = value[0]
+    setVolume(newVol)
+    setIsMuted(newVol === 0)
+    const v = videoRef.current
+    if (!v) return
+    v.volume = newVol
+    v.muted = newVol === 0
+  }, [])
+
+  const handleSpeedChange = useCallback((speed: number) => {
+    setPlaybackSpeed(speed)
+    const v = videoRef.current
+    if (v) v.playbackRate = speed
   }, [])
 
   useEffect(() => {
@@ -517,11 +603,11 @@ function NativePlayer({
           break
         case "ArrowUp":
           e.preventDefault()
-          handleVolumeChange([Math.min(1, volume + 0.1)])
+          handleVolumeChange([Math.min(1, volumeRef.current + 0.1)])
           break
         case "ArrowDown":
           e.preventDefault()
-          handleVolumeChange([Math.max(0, volume - 0.1)])
+          handleVolumeChange([Math.max(0, volumeRef.current - 0.1)])
           break
         case "m":
           e.preventDefault()
@@ -529,13 +615,13 @@ function NativePlayer({
           break
         case "f":
           e.preventDefault()
-          toggleFullscreen()
+          void toggleFullscreen()
           break
       }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [volume]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [togglePlay, skip, handleVolumeChange, toggleMute, toggleFullscreen])
 
   const showControlsTemporarily = useCallback(() => {
     setShowControls(true)
@@ -544,58 +630,6 @@ function NativePlayer({
       if (videoRef.current && !videoRef.current.paused) setShowControls(false)
     }, 3000)
   }, [])
-
-  const togglePlay = () => {
-    const v = videoRef.current
-    if (!v) return
-    if (v.paused) {
-      void v.play()
-    } else {
-      v.pause()
-    }
-  }
-
-  const toggleMute = () => {
-    const v = videoRef.current
-    if (!v) return
-    v.muted = !isMuted
-    setIsMuted(!isMuted)
-  }
-
-  const toggleFullscreen = async () => {
-    if (!containerRef.current) return
-    if (isFullscreen) await document.exitFullscreen()
-    else await containerRef.current.requestFullscreen()
-  }
-
-  const skip = (seconds: number) => {
-    const v = videoRef.current
-    if (!v) return
-    v.currentTime = Math.max(0, Math.min(duration, v.currentTime + seconds))
-  }
-
-  const handleSeek = (time: number) => {
-    const v = videoRef.current
-    if (!v) return
-    v.currentTime = time
-    setCurrentTime(time)
-  }
-
-  const handleVolumeChange = (value: number[]) => {
-    const newVol = value[0]
-    setVolume(newVol)
-    setIsMuted(newVol === 0)
-    const v = videoRef.current
-    if (!v) return
-    v.volume = newVol
-    v.muted = newVol === 0
-  }
-
-  const handleSpeedChange = (speed: number) => {
-    setPlaybackSpeed(speed)
-    const v = videoRef.current
-    if (v) v.playbackRate = speed
-  }
 
   return (
     <div

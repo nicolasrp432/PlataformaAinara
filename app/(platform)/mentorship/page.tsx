@@ -33,12 +33,25 @@ export default async function MentorshipPage() {
   // reserva, el precio y la duración. El perfil público (nombre, retrato,
   // experiencia, biografía) vive en `lib/mentor.ts` — ver el comentario de ese
   // fichero para el porqué.
+  // Todas las consultas son independientes → se resuelven en paralelo en un solo batch.
   const supabase = await createClient()
-  const { data: dbMentors } = await supabase
-    .from("mentors")
-    .select("id, session_price, session_duration_minutes")
-    .eq("is_active", true)
-    .limit(1)
+  const [{ data: dbMentors }, sessions, workspace, requests] = await Promise.all([
+    supabase
+      .from("mentors")
+      .select("id, session_price, session_duration_minutes")
+      .eq("is_active", true)
+      .limit(1),
+    getUserMentorshipSessions(user.id),
+    tier === "staff"
+      ? supabase.rpc("mentorship_workspace")
+      : Promise.resolve({ data: null, error: null }),
+    supabase
+      .from("mentorship_requests")
+      .select("id,notes,status,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(5),
+  ])
 
   const dbMentor = dbMentors?.[0] ?? null
 
@@ -51,12 +64,15 @@ export default async function MentorshipPage() {
       dbMentor?.session_duration_minutes ?? DEFAULT_SESSION_MINUTES,
   }
 
-  const [sessions,workspace,requests] = await Promise.all([
-    getUserMentorshipSessions(user.id),
-    tier === "staff" ? supabase.rpc("mentorship_workspace") : Promise.resolve({ data: null,error: null }),
-    supabase.from("mentorship_requests").select("id,notes,status,created_at").eq("user_id",user.id).order("created_at",{ ascending: false }).limit(5),
-  ])
-  const upcoming = sessions.filter(session => new Date(session.scheduled_at).getTime() > Date.now() && (session.status === "confirmed" || (session.status === "pending" && session.hold_expires_at && new Date(session.hold_expires_at).getTime() > Date.now())))
+  const now = Date.now()
+  const upcoming = sessions.filter(
+    (session) =>
+      new Date(session.scheduled_at).getTime() > now &&
+      (session.status === "confirmed" ||
+        (session.status === "pending" &&
+          session.hold_expires_at &&
+          new Date(session.hold_expires_at).getTime() > now))
+  )
 
   return (
     <div className="relative mx-auto max-w-5xl space-y-12 pb-16 animation-fade-in">

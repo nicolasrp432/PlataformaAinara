@@ -81,6 +81,7 @@ export function RegisterModal({ open, onClose, returnFocusRef }: RegisterModalPr
             full_name: name,
             avatar_url: null,
             role: "student",
+            platform_tour_pending: true,
             terms_accepted_at: new Date().toISOString(),
             privacy_accepted_at: new Date().toISOString(),
           },

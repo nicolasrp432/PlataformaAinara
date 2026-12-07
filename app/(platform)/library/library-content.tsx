@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { MediaImage } from "@/components/media/media-image"
 import { 
@@ -42,18 +42,21 @@ interface Formation {
   isCompleted: boolean
 }
 
-interface Category {
-  id: string
-  name: string
-  slug: string
-}
-
 interface LibraryContentProps {
   formations: Formation[]
-  categories: Category[]
   isLoggedIn: boolean
   /** false → plan gratuito: solo la primera clase de cada formación. */
   hasFullAccess: boolean
+}
+
+function formatDuration(minutes: number) {
+  if (!minutes) return "0m"
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  if (hours > 0) {
+    return `${hours}h ${mins > 0 ? `${mins}m` : ""}`
+  }
+  return `${mins}m`
 }
 
 const difficulties = [
@@ -73,7 +76,6 @@ const difficultyLabels: Record<string, string> = {
 
 export function LibraryContent({
   formations,
-  categories,
   isLoggedIn,
   hasFullAccess,
 }: LibraryContentProps) {
@@ -81,28 +83,22 @@ export function LibraryContent({
   const [difficulty, setDifficulty] = useState("all")
   const [view, setView] = useState<"all" | "enrolled" | "completed">("all")
 
-  const filteredFormations = formations.filter((f) => {
-    const matchesSearch = f.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (f.description?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false)
-    const matchesDifficulty = difficulty === "all" || f.difficulty === difficulty
-    const matchesView = view === "all" || 
-      (view === "enrolled" && f.isEnrolled && !f.isCompleted) ||
-      (view === "completed" && f.isCompleted)
-    
-    return matchesSearch && matchesDifficulty && matchesView
-  })
+  const filteredFormations = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase()
+    return formations.filter((f) => {
+      const matchesSearch =
+        !query ||
+        f.title.toLowerCase().includes(query) ||
+        (f.description?.toLowerCase().includes(query) ?? false)
+      const matchesDifficulty = difficulty === "all" || f.difficulty === difficulty
+      const matchesView =
+        view === "all" ||
+        (view === "enrolled" && f.isEnrolled && !f.isCompleted) ||
+        (view === "completed" && f.isCompleted)
 
-  const formatDuration = (minutes: number) => {
-    if (!minutes) return "0m"
-    const hours = Math.floor(minutes / 60)
-    const mins = minutes % 60
-    if (hours > 0) {
-      return `${hours}h ${mins > 0 ? `${mins}m` : ""}`
-    }
-    return `${mins}m`
-  }
-
-  void categories
+      return matchesSearch && matchesDifficulty && matchesView
+    })
+  }, [formations, searchTerm, difficulty, view])
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-10 relative">
@@ -186,12 +182,12 @@ export function LibraryContent({
             <h3 className="text-xl font-medium mb-2 text-foreground">No se encontraron formaciones</h3>
             <p className="text-muted-foreground max-w-sm mx-auto">
               {formations.length === 0
-                ? "Aun no hay formaciones disponibles. Vuelve pronto para ver nuevo contenido."
+                ? "Aún no hay formaciones disponibles. Vuelve pronto para ver nuevo contenido."
                 : view === "enrolled"
-                ? "Todavia no tienes formaciones en progreso. Explora la biblioteca y comienza una."
+                ? "Todavía no tienes formaciones en progreso. Explora la biblioteca y comienza una."
                 : view === "completed"
-                ? "Todavia no has completado ninguna formacion. Sigue adelante."
-                : "Intenta con otros filtros o terminos de busqueda"}
+                ? "Todavía no has completado ninguna formación. Sigue adelante."
+                : "Intenta con otros filtros o términos de búsqueda."}
             </p>
           </CardContent>
         </Card>
@@ -283,7 +279,7 @@ export function LibraryContent({
                     {formation.title}
                   </h3>
                   <p className="text-sm text-muted-foreground line-clamp-2 mb-4 min-h-[2.5rem]">
-                    {formation.description || "Descubre esta formacion transformadora."}
+                    {formation.description || "Descubre esta formación transformadora."}
                   </p>
 
                   {/* Stats */}

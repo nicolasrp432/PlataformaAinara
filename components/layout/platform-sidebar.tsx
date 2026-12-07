@@ -26,6 +26,7 @@ import {
   ChevronRight,
   CreditCard,
   Lock,
+  Compass,
 } from "lucide-react"
 import { getInitials, progressToNextLevel } from "@/lib/utils"
 import { BrandMark } from "@/components/ui/brand"
@@ -33,6 +34,16 @@ import { NotificationsBell } from "@/components/notifications/notifications-bell
 import { MessagesUnreadBadge } from "@/components/messages/messages-unread-badge"
 import { UserSearch } from "@/components/layout/user-search"
 import { PLATFORM_NAV, isNavItemActive } from "@/lib/navigation"
+import { PLATFORM_TOUR_OPEN_EVENT } from "@/lib/onboarding"
+
+const NAV_TOUR_IDS: Record<string, string> = {
+  "/library": "nav-library",
+  "/reflexion": "nav-reflexion",
+  "/rueda-de-la-vida": "nav-wheel",
+  "/taberna": "nav-taberna",
+  "/mentorship": "nav-mentorship",
+  "/assistant": "nav-assistant",
+}
 
 interface SidebarUser {
   id: string
@@ -210,6 +221,7 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
                 <Link
                   key={item.name}
                   href={item.href}
+                  data-tour={NAV_TOUR_IDS[item.href]}
                   className={cn(
                     "relative flex items-center gap-3 rounded-lg px-3 py-2.5",
                     "text-sm font-medium leading-snug",
@@ -317,6 +329,15 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
                   <CreditCard className="mr-2 h-4 w-4 text-muted-foreground" />
                   Suscripción
                 </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onSelect={() => {
+                  window.dispatchEvent(new CustomEvent(PLATFORM_TOUR_OPEN_EVENT))
+                }}
+              >
+                <Compass className="mr-2 h-4 w-4 text-muted-foreground" />
+                Guía de la plataforma
               </DropdownMenuItem>
 
               {user.role === "admin" && (

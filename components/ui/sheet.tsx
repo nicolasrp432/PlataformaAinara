@@ -46,8 +46,13 @@ function Sheet({ open, defaultOpen, onOpenChange, children, ...props }: SheetPro
     [isControlled, onOpenChange]
   )
 
+  const contextValue = React.useMemo(
+    () => ({ open: isOpen, setOpen }),
+    [isOpen, setOpen]
+  )
+
   return (
-    <SheetContext.Provider value={{ open: isOpen, setOpen }}>
+    <SheetContext.Provider value={contextValue}>
       <SheetPrimitive.Root open={isOpen} onOpenChange={setOpen} {...props}>
         {children}
       </SheetPrimitive.Root>

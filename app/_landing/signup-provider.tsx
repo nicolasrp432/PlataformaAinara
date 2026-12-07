@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 
@@ -24,20 +24,26 @@ const SignupContext = createContext<() => void>(() => {});
 export function SignupProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
-  function show() {
+
+  const show = useCallback(() => {
     triggerRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
     setOpen(true);
-  }
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setOpen(false);
+  }, []);
+
   return (
     <SignupContext.Provider value={show}>
       {children}
       {open && (
         <RegisterModal
           open={open}
-          onClose={() => setOpen(false)}
+          onClose={handleClose}
           returnFocusRef={triggerRef}
         />
       )}

@@ -8,6 +8,9 @@ import { hasFullAccess } from "@/lib/access"
 import { UserStoreProvider } from "@/lib/store/user-store"
 import { HydrateStore } from "@/lib/store/hydrate-store"
 import { NotificationsProvider } from "@/components/notifications/notifications-provider"
+import { PlatformOnboardingGate } from "@/components/onboarding/platform-onboarding-gate"
+import { shouldAutoStartPlatformTour } from "@/lib/onboarding"
+import { getPlatformWelcomeMessage } from "@/lib/onboarding-server"
 
 /** Esqueleto genérico mientras la página resuelve sus datos. */
 function PageFallback() {
@@ -39,14 +42,25 @@ export default async function PlatformLayout({
     redirect("/login")
   }
 
-  // Ambas van deduplicadas por React.cache: si una página pide lo mismo en
-  // este request, no se repite la consulta.
-  const [profile, tier] = await Promise.all([
+  // Consultas independientes en paralelo y deduplicadas por React.cache / unstable_cache.
+  const [profile, tier, welcomeMessage] = await Promise.all([
     getUserProfile(user.id),
     getAccessTier(user.id),
+    getPlatformWelcomeMessage(),
   ])
 
   const isMember = hasFullAccess(tier)
+  const hasOnboardingColumn = Boolean(profile && "onboarding_completed_at" in profile)
+  const shouldAutoStartTour = shouldAutoStartPlatformTour({
+    role: profile?.role,
+    onboardingCompletedAt: hasOnboardingColumn
+      ? ((profile as Record<string, unknown>).onboarding_completed_at as string | null)
+      : undefined,
+    hasOnboardingColumn,
+    userMetadata: user.user_metadata,
+    xp: profile?.xp,
+    streakDays: profile?.streak_days,
+  })
 
   // El middleware ya maneja la protección de rutas por nivel de acceso.
   // El layout solo se encarga de componer la UI para todos los usuarios autenticados.
@@ -61,6 +75,12 @@ export default async function PlatformLayout({
     xp: profile?.xp ?? 0,
   }
 
+  const firstName =
+    user.user_metadata?.first_name ||
+    userData.full_name.trim().split(/\s+/)[0] ||
+    user.email?.split("@")[0] ||
+    "viajero"
+
   const streak = profile?.streak_days || 0
 
   return (
@@ -70,7 +90,6 @@ export default async function PlatformLayout({
         xp={profile?.xp ?? 0}
         level={profile?.level ?? 1}
         streakDays={streak}
-        completedLessons={[]}
       />
       {/* Una sola suscripción Realtime a `notifications` para todo el layout:
           la campana y el badge de Mensajes se renderizan por duplicado entre
@@ -88,6 +107,16 @@ export default async function PlatformLayout({
             </div>
           </main>
           <MobileBottomNav user={userData} streak={streak} hasFullAccess={isMember} />
+          {/* Bienvenida + tour guiado: solo automático para nuevos usuarios */}
+          <Suspense fallback={null}>
+            <PlatformOnboardingGate
+              userId={user.id}
+              firstName={firstName}
+              welcomeMessage={welcomeMessage}
+              hasFullAccess={isMember}
+              shouldAutoStart={shouldAutoStartTour}
+            />
+          </Suspense>
         </div>
       </NotificationsProvider>
     </UserStoreProvider>

@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  Compass,
   CreditCard,
   LayoutDashboard,
   Lock,
@@ -30,6 +31,13 @@ import {
   isImmersiveRoute,
   isNavItemActive,
 } from "@/lib/navigation"
+import { PLATFORM_TOUR_OPEN_EVENT } from "@/lib/onboarding"
+
+const MOBILE_TOUR_IDS: Record<string, string> = {
+  "/library": "mobile-nav-library",
+  "/reflexion": "mobile-nav-reflexion",
+  "/taberna": "mobile-nav-taberna",
+}
 
 interface MobileBottomNavProps {
   /** false → plan gratuito: las secciones de pago se marcan con candado. */
@@ -89,6 +97,7 @@ export function MobileBottomNav({ user, streak, hasFullAccess }: MobileBottomNav
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour={MOBILE_TOUR_IDS[item.href]}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl py-1",
@@ -144,6 +153,7 @@ export function MobileBottomNav({ user, streak, hasFullAccess }: MobileBottomNav
             {/* Botón 'Más' con indicador de mensajes */}
             <button
               type="button"
+              data-tour="mobile-nav-more"
               onClick={() => setMoreOpen(true)}
               aria-label="Más opciones y herramientas"
               className={cn(
@@ -277,6 +287,17 @@ export function MobileBottomNav({ user, streak, hasFullAccess }: MobileBottomNav
               <CreditCard className="h-4 w-4 text-muted-foreground" />
               Suscripción y membresía
             </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMoreOpen(false)
+                window.dispatchEvent(new CustomEvent(PLATFORM_TOUR_OPEN_EVENT))
+              }}
+              className="flex w-full min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-foreground hover:bg-muted/60 transition-colors"
+            >
+              <Compass className="h-4 w-4 text-muted-foreground" />
+              Guía de la plataforma
+            </button>
             {user.role === "admin" && (
               <Link
                 href="/admin"

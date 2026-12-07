@@ -13,6 +13,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
+import { useIsMobile } from "@/lib/hooks/use-is-mobile"
 import type { DailyReflectionEntry } from "@/lib/data-access"
 import { ReflectionCalendar } from "./reflection-calendar"
 import { MoodSummary } from "./mood-summary"
@@ -48,29 +49,25 @@ export function ReflexionClient({
   const reduceMotion = useReducedMotion()
   const [selected, setSelected] = React.useState(today)
   const [sheetOpen, setSheetOpen] = React.useState(false)
-  const [isMobile, setIsMobile] = React.useState(false)
+  const isMobile = useIsMobile(768)
   const [moodFilter, setMoodFilter] = React.useState<string>("all")
 
-  React.useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)")
-    const update = () => setIsMobile(mq.matches)
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [])
-
-  const entryFor = React.useCallback(
-    (date: string) => recent.find((e) => e.entry_date === date) ?? null,
+  const entryByDate = React.useMemo(
+    () => new Map(recent.map((e) => [e.entry_date, e])),
     [recent]
   )
 
-  const selectedEntry = selected === today ? todayEntry : entryFor(selected)
+  const selectedEntry = selected === today ? todayEntry : (entryByDate.get(selected) ?? null)
 
-  const dateLabel = new Date(`${today}T12:00:00`).toLocaleDateString("es-ES", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  })
+  const dateLabel = React.useMemo(
+    () =>
+      new Date(`${today}T12:00:00`).toLocaleDateString("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    [today]
+  )
 
   const handleSelect = (date: string) => {
     setSelected(date)
@@ -89,12 +86,15 @@ export function ReflexionClient({
   }
 
   // Filtrado de entradas pasadas por emoción
-  const filteredRecent = recent.filter((e) => {
-    if (moodFilter === "all") return true
-    return e.mood === moodFilter
-  })
+  const filteredRecent = React.useMemo(
+    () => (moodFilter === "all" ? recent : recent.filter((e) => e.mood === moodFilter)),
+    [recent, moodFilter]
+  )
 
-  const availableMoods = Array.from(new Set(recent.map((e) => e.mood)))
+  const availableMoods = React.useMemo(
+    () => Array.from(new Set(recent.map((e) => e.mood))),
+    [recent]
+  )
 
   // En escritorio la tarjeta muestra el día seleccionado; en móvil se queda
   // siempre en hoy y los días pasados se abren en una hoja inferior.

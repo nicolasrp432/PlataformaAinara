@@ -41,66 +41,77 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
   const abortControllerRef = React.useRef<AbortController | null>(null)
 
   // Atajo de teclado global: ⌘K / Ctrl+K
+  // Solo responde la instancia visible según el viewport (sidebar en ≥md, icon en <md),
+  // evitando abrir dos modales superpuestos cuando ambos viven montados en el layout.
   React.useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if (e.key === "Escape" && isOpen) {
+        setIsOpen(false)
+        return
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        const isDesktop = window.matchMedia("(min-width: 768px)").matches
+        const handlesShortcut = variant === "sidebar" ? isDesktop : !isDesktop
+        if (!handlesShortcut) return
         e.preventDefault()
         setIsOpen((open) => !open)
       }
     }
     window.addEventListener("keydown", handleGlobalKeyDown)
     return () => window.removeEventListener("keydown", handleGlobalKeyDown)
-  }, [])
+  }, [variant, isOpen])
 
-  // Cargar sugerencias iniciales de la comunidad cuando se abre
-  const fetchSuggestions = React.useCallback(async () => {
+  // Cargar sugerencias iniciales de la comunidad (con cancelación ante cambios rápidos)
+  const fetchSuggestions = React.useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true)
     try {
-      const res = await fetch("/api/users/search")
-      if (res.ok) {
+      const res = await fetch("/api/users/search", { signal })
+      if (res.ok && !signal?.aborted) {
         const data = await res.json()
         setResults(data.users || [])
         setIsSuggested(true)
         setSelectedIndex(0)
       }
-    } catch {
-      // Silencioso
+    } catch (err: unknown) {
+      if ((err as Error)?.name !== "AbortError") {
+        // Silencioso
+      }
     } finally {
-      setIsLoading(false)
+      if (!signal?.aborted) {
+        setIsLoading(false)
+      }
     }
   }, [])
 
-  // Auto-focus y carga al abrir
+  // Auto-focus al abrir y limpieza al cerrar
   React.useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 80)
-      setSelectedIndex(0)
-      fetchSuggestions()
-    } else {
+    if (!isOpen) {
       setQuery("")
       setResults([])
       setMessagingUserId(null)
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort()
-      }
-    }
-  }, [isOpen, fetchSuggestions])
-
-  // Búsqueda con debounce y cancelación de peticiones anteriores (AbortController)
-  React.useEffect(() => {
-    const trimmed = query.trim()
-
-    if (!trimmed) {
-      if (isOpen) fetchSuggestions()
+      abortControllerRef.current?.abort()
       return
     }
 
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-    }
+    setSelectedIndex(0)
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 80)
+    return () => clearTimeout(focusTimer)
+  }, [isOpen])
 
+  // Búsqueda con debounce, sugerencias cuando está vacío y cancelación con AbortController
+  React.useEffect(() => {
+    if (!isOpen) return
+
+    abortControllerRef.current?.abort()
     const controller = new AbortController()
     abortControllerRef.current = controller
+
+    const trimmed = query.trim()
+
+    if (!trimmed) {
+      void fetchSuggestions(controller.signal)
+      return () => controller.abort()
+    }
 
     const timer = setTimeout(async () => {
       setIsLoading(true)
@@ -108,7 +119,7 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
         const res = await fetch(`/api/users/search?q=${encodeURIComponent(trimmed)}`, {
           signal: controller.signal,
         })
-        if (res.ok) {
+        if (res.ok && !controller.signal.aborted) {
           const data = await res.json()
           setResults(data.users || [])
           setIsSuggested(false)
@@ -119,7 +130,9 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
           console.error("Error fetching search results:", err)
         }
       } finally {
-        setIsLoading(false)
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
       }
     }, 250)
 
@@ -236,6 +249,9 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
 
             {/* Dialog panel */}
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Buscar exploradores"
               initial={{ opacity: 0, scale: 0.96, y: -8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -8 }}

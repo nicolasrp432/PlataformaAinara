@@ -112,6 +112,7 @@ export async function StatsSection({ userId }: { userId: string }) {
 
   return (
     <div
+      data-tour="dashboard-stats"
       className={STATS_RAIL}
       role="group"
       aria-label="Resumen de tu progreso"
@@ -195,7 +196,7 @@ export async function StatsSection({ userId }: { userId: string }) {
 
 export function ContinueLearningSkeleton() {
   return (
-    <div className="space-y-4">
+    <div data-tour="dashboard-continue" className="space-y-4">
       {Array.from({ length: 2 }).map((_, i) => (
         <div
           key={i}
@@ -215,7 +216,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
 
   if (formationsIP.length === 0) {
     return (
-      <Card className="border-border/60 bg-card/60 backdrop-blur-sm rounded-2xl shadow-sm">
+      <Card data-tour="dashboard-continue" className="border-border/60 bg-card/60 backdrop-blur-sm rounded-2xl shadow-sm">
         <CardContent className="flex flex-col items-center justify-center py-12 px-4 text-center">
           <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3">
             <BookOpen className="h-8 w-8" />
@@ -238,7 +239,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div data-tour="dashboard-continue" className="space-y-4">
       {formationsIP.map((formation) => (
         <Card
           key={formation.id}
@@ -312,7 +313,7 @@ export async function ReflexionCard({ userId }: { userId: string }) {
   const todayQuote = phraseForDate(new Date())
 
   return (
-    <Card className="w-full border-primary/25 bg-gradient-to-b from-card/80 to-primary/5 backdrop-blur-md rounded-2xl shadow-sm overflow-hidden relative">
+    <Card data-tour="dashboard-reflexion" className="w-full border-primary/25 bg-gradient-to-b from-card/80 to-primary/5 backdrop-blur-md rounded-2xl shadow-sm overflow-hidden relative">
       <div className="absolute top-0 left-0 h-1 w-full gold-gradient" />
       <CardContent className="p-5 space-y-4">
         {/* Oráculo / Frase Semilla */}
@@ -446,7 +447,14 @@ export async function ActivityCard({ userId }: { userId: string }) {
                       p.xp > 0 && (
                         <g key={i}>
                           <circle cx={p.x} cy={p.y} r="2.5" fill="var(--primary)" />
-                          <circle cx={p.x} cy={p.y} r="5" fill="var(--primary)" className="opacity-25 animate-ping" />
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r="5"
+                            fill="var(--primary)"
+                            style={{ transformBox: "fill-box", transformOrigin: "center" }}
+                            className="opacity-25 animate-ping motion-reduce:animate-none"
+                          />
                         </g>
                       )
                   )}
@@ -525,7 +533,7 @@ export function QuickActions() {
     "justify-start border-border/60 bg-card/60 hover:bg-primary/10 hover:border-primary/40 h-11 text-xs sm:text-sm font-semibold px-4 rounded-xl shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity]"
 
   return (
-    <Card className="w-full border-border/60 bg-card/60 backdrop-blur-md rounded-2xl shadow-sm">
+    <Card data-tour="dashboard-quick-actions" className="w-full border-border/60 bg-card/60 backdrop-blur-md rounded-2xl shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
           Herramientas & Atajos

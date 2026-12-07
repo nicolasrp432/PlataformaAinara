@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useCallback } from "react"
+import { useState, useRef, useCallback, useEffect } from "react"
 import * as tus from "tus-js-client"
 import { 
   Upload, 
@@ -63,6 +63,17 @@ export function VideoUploader({
   const [dragActive, setDragActive] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const uploadRef = useRef<tus.Upload | null>(null)
+  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (pollTimerRef.current) clearTimeout(pollTimerRef.current)
+      uploadRef.current?.abort()
+    }
+  }, [])
 
   const formatDuration = (seconds: number) => {
     const hours = Math.floor(seconds / 3600)
@@ -77,58 +88,62 @@ export function VideoUploader({
   const pollVideoStatus = useCallback(async (videoId: string) => {
     const maxAttempts = 60 // 5 minutes max
     let attempts = 0
-    
+    if (pollTimerRef.current) clearTimeout(pollTimerRef.current)
+
     const checkStatus = async () => {
+      if (!mountedRef.current) return
       try {
-        const response = await fetch(`/api/upload?videoId=${videoId}`)
+        const response = await fetch(`/api/upload?videoId=${encodeURIComponent(videoId)}`)
         const data = await response.json()
-        
+        if (!mountedRef.current) return
+
         if (data.readyToStream) {
           setUploadState({
             status: "ready",
             progress: 100,
             videoId,
           })
-          
+
           onUploadComplete({
             videoId,
-            videoUrl: data.playback?.hls || `https://customer-xxx.cloudflarestream.com/${videoId}/manifest/video.m3u8`,
+            videoUrl: data.playback?.hls || "",
             duration: data.duration || 0,
             thumbnail: data.thumbnail || "",
           })
           return
         }
-        
+
         if (data.status === "error") {
           setUploadState({
             status: "error",
             progress: 0,
-            error: "El video no pudo ser procesado",
+            error: "El vídeo no pudo ser procesado",
           })
           onUploadError?.(new Error("Video processing failed"))
           return
         }
-        
+
         attempts++
         if (attempts < maxAttempts) {
-          setTimeout(checkStatus, 5000) // Check every 5 seconds
+          pollTimerRef.current = setTimeout(checkStatus, 5000)
         } else {
           setUploadState({
             status: "error",
             progress: 0,
-            error: "Timeout esperando el procesamiento del video",
+            error: "Tiempo de espera agotado al procesar el vídeo",
           })
         }
       } catch (error) {
         console.error("Error checking video status:", error)
+        if (!mountedRef.current) return
         attempts++
         if (attempts < maxAttempts) {
-          setTimeout(checkStatus, 5000)
+          pollTimerRef.current = setTimeout(checkStatus, 5000)
         }
       }
     }
-    
-    checkStatus()
+
+    void checkStatus()
   }, [onUploadComplete, onUploadError])
 
   const handleUpload = useCallback(async (file: File) => {
@@ -148,7 +163,7 @@ export function VideoUploader({
       setUploadState({
         status: "error",
         progress: 0,
-        error: "El archivo es demasiado grande. Maximo 5GB.",
+        error: "El archivo es demasiado grande. Máximo 5GB.",
       })
       return
     }
@@ -225,7 +240,7 @@ export function VideoUploader({
       setUploadState({
         status: "error",
         progress: 0,
-        error: "Error al preparar la subida. Verifica tu conexion.",
+        error: "Error al preparar la subida. Verifica tu conexión.",
       })
       onUploadError?.(error as Error)
     }
@@ -258,6 +273,10 @@ export function VideoUploader({
   }, [disabled, handleUpload])
 
   const cancelUpload = useCallback(() => {
+    if (pollTimerRef.current) {
+      clearTimeout(pollTimerRef.current)
+      pollTimerRef.current = null
+    }
     if (uploadRef.current) {
       uploadRef.current.abort()
     }
@@ -283,7 +302,7 @@ export function VideoUploader({
       />
       
       {/* Ready State - Video exists */}
-      {uploadState.status === "ready" && currentVideoUrl && (
+      {uploadState.status === "ready" && (currentVideoUrl || uploadState.videoId) && (
         <div className="space-y-4">
           <div className="relative aspect-video bg-black rounded-lg overflow-hidden">
             <div className="absolute inset-0 flex items-center justify-center">
@@ -294,7 +313,7 @@ export function VideoUploader({
                 <p className="text-sm opacity-80">Video cargado correctamente</p>
                 {currentDuration && (
                   <p className="text-xs opacity-60 mt-1">
-                    Duracion: {formatDuration(currentDuration)}
+                    Duración: {formatDuration(currentDuration)}
                   </p>
                 )}
               </div>
@@ -348,7 +367,7 @@ export function VideoUploader({
           </div>
           <h3 className="text-lg font-medium mb-2">Subir Video</h3>
           <p className="text-muted-foreground mb-4">
-            Arrastra tu video aqui o haz click para seleccionar
+            Arrastra tu vídeo aquí o haz clic para seleccionar
           </p>
           <p className="text-sm text-muted-foreground">
             MP4, MOV o WebM hasta 5GB

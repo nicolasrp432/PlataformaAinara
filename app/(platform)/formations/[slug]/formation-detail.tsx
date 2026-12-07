@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import Link from "next/link"
@@ -78,22 +78,26 @@ const difficultyLabels: Record<string, string> = {
 
 const difficultyColors = DIFFICULTY_STYLES
 
+function formatDuration(seconds: number | null) {
+  if (!seconds) return "0 min"
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  return `${hours}h ${mins > 0 ? `${mins}m` : ""}`
+}
+
 export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps) {
   const router = useRouter()
-  const [expandedModules, setExpandedModules] = useState<string[]>(
+  const [expandedModules, setExpandedModules] = useState<string[]>(() =>
     formation.modules.slice(0, 2).map((m) => m.id)
   )
   const [isEnrolling, setIsEnrolling] = useState(false)
   const [isEnrolledOptimistic, setIsEnrolledOptimistic] = useState(formation.isEnrolled)
 
-  const formatDuration = (seconds: number | null) => {
-    if (!seconds) return "0 min"
-    const minutes = Math.floor(seconds / 60)
-    if (minutes < 60) return `${minutes} min`
-    const hours = Math.floor(minutes / 60)
-    const mins = minutes % 60
-    return `${hours}h ${mins > 0 ? `${mins}m` : ""}`
-  }
+  useEffect(() => {
+    setIsEnrolledOptimistic(formation.isEnrolled)
+  }, [formation.isEnrolled])
 
   const toggleModule = (moduleId: string) => {
     setExpandedModules((prev) =>
@@ -103,28 +107,32 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
     )
   }
 
-  const unlocked = new Set(formation.unlockedLessons)
+  const unlocked = useMemo(() => new Set(formation.unlockedLessons), [formation.unlockedLessons])
+  const completedSet = useMemo(() => new Set(formation.completedLessons), [formation.completedLessons])
+  const expandedSet = useMemo(() => new Set(expandedModules), [expandedModules])
   const { hasFullAccess } = formation
 
   // Siguiente lección a la que ir. Para un usuario gratuito no tiene sentido
   // apuntar a una lección con candado: el botón principal debe llevar siempre
   // a algo que se pueda abrir, o desaparecer.
-  const findNextLesson = () => {
+  const nextLesson = useMemo(() => {
     let firstIncomplete: { module: Module; lesson: Lesson } | null = null
 
     for (const moduleItem of formation.modules) {
       for (const lesson of moduleItem.lessons) {
-        if (formation.completedLessons.includes(lesson.id)) continue
+        if (completedSet.has(lesson.id)) continue
         if (!firstIncomplete) firstIncomplete = { module: moduleItem, lesson }
         if (unlocked.has(lesson.id)) return { module: moduleItem, lesson }
       }
     }
 
     return hasFullAccess ? firstIncomplete : null
-  }
+  }, [formation.modules, completedSet, unlocked, hasFullAccess])
 
-  const nextLesson = findNextLesson()
-  const totalLessons = formation.modules.reduce((acc, m) => acc + m.lessons.length, 0)
+  const totalLessons = useMemo(
+    () => formation.modules.reduce((acc, m) => acc + m.lessons.length, 0),
+    [formation.modules]
+  )
   const completedCount = formation.completedLessons.length
 
   const handleEnroll = async () => {
@@ -161,16 +169,17 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
   return (
     <div className="space-y-8">
       {/* Back Button */}
-      <Link href="/library">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-muted-foreground hover:text-foreground"
-        >
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-muted-foreground hover:text-foreground"
+        asChild
+      >
+        <Link href="/library">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Volver a la biblioteca
-        </Button>
-      </Link>
+        </Link>
+      </Button>
 
       {/* Hero Section — sidebar is first in DOM so it appears first on mobile naturally */}
       <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
@@ -205,12 +214,12 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
                     <p className="text-3xl font-semibold text-foreground">{formation.progress}%</p>
                   </div>
                   {nextLesson ? (
-                    <Link href={`/learn/${formation.slug}/${nextLesson.lesson.id}`} className="block">
-                      <Button className="w-full bg-primary hover:bg-primary/90" size="lg">
+                    <Button className="w-full bg-primary hover:bg-primary/90" size="lg" asChild>
+                      <Link href={`/learn/${formation.slug}/${nextLesson.lesson.id}`}>
                         <Play className="h-5 w-5 mr-2" />
                         {formation.progress > 0 ? "Continuar" : "Comenzar"}
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                   ) : (
                     <Button className="w-full" size="lg" disabled>
                       <CheckCircle2 className="h-5 w-5 mr-2" />
@@ -308,7 +317,7 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
               {formation.title}
             </h1>
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-              {formation.description || "Una formacion transformadora para tu desarrollo personal."}
+              {formation.description || "Una formación transformadora para tu desarrollo personal."}
             </p>
           </div>
 
@@ -340,20 +349,20 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
                 </div>
                 <Progress value={formation.progress} className="h-2 mb-4" />
                 {nextLesson && (
-                  <Link href={`/learn/${formation.slug}/${nextLesson.lesson.id}`}>
-                    <Button className="w-full overflow-hidden bg-primary hover:bg-primary/90">
+                  <Button className="w-full overflow-hidden bg-primary hover:bg-primary/90" asChild>
+                    <Link href={`/learn/${formation.slug}/${nextLesson.lesson.id}`}>
                       <Play className="h-4 w-4 shrink-0" />
                       <span className="truncate min-w-0 flex-1 text-left">
                         Continuar: {nextLesson.lesson.title}
                       </span>
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 )}
                 {!nextLesson && formation.progress === 100 && (
                   <div className="text-center py-2">
                     <Badge className="bg-success text-white border-0">
                       <CheckCircle2 className="h-3 w-3 mr-1" />
-                      Formacion completada
+                      Formación completada
                     </Badge>
                   </div>
                 )}
@@ -365,26 +374,29 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
 
       {/* Curriculum */}
       <div>
-        <h2 className="text-xl font-medium mb-4 text-foreground">Contenido de la formacion</h2>
+        <h2 className="text-xl font-medium mb-4 text-foreground">Contenido de la formación</h2>
         <div className="space-y-3">
           {formation.modules.length === 0 ? (
             <Card className="border-border/50 bg-card/50">
               <CardContent className="py-8 text-center">
                 <p className="text-muted-foreground">
-                  El contenido de esta formacion estara disponible pronto.
+                  El contenido de esta formación estará disponible pronto.
                 </p>
               </CardContent>
             </Card>
           ) : (
             formation.modules.map((module, moduleIndex) => {
               const moduleCompletedLessons = module.lessons.filter(
-                (l) => formation.completedLessons.includes(l.id)
+                (l) => completedSet.has(l.id)
               ).length
               const isModuleComplete = moduleCompletedLessons === module.lessons.length && module.lessons.length > 0
+              const isExpanded = expandedSet.has(module.id)
 
               return (
                 <Card key={module.id} className="border-border/50 bg-card/50 backdrop-blur-sm overflow-hidden">
                   <button
+                    type="button"
+                    aria-expanded={isExpanded}
                     className="w-full text-left"
                     onClick={() => toggleModule(module.id)}
                   >
@@ -392,7 +404,7 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="shrink-0">
-                            {expandedModules.includes(module.id) ? (
+                            {isExpanded ? (
                               <ChevronDown className="h-5 w-5 text-muted-foreground" />
                             ) : (
                               <ChevronRight className="h-5 w-5 text-muted-foreground" />
@@ -401,7 +413,7 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
                           <div className="min-w-0">
                             <CardTitle className="text-sm sm:text-base flex items-center gap-2 text-foreground flex-wrap">
                               <span className="text-muted-foreground font-normal whitespace-nowrap">
-                                Modulo {moduleIndex + 1}:
+                                Módulo {moduleIndex + 1}:
                               </span>
                               <span className="truncate">{module.title}</span>
                               {isModuleComplete && (
@@ -422,11 +434,11 @@ export function FormationDetail({ formation, isLoggedIn }: FormationDetailProps)
                     </CardHeader>
                   </button>
 
-                  {expandedModules.includes(module.id) && (
+                  {isExpanded && (
                     <CardContent className="pt-0">
                       <div className="space-y-1 border-t border-border/50 pt-4">
                         {module.lessons.map((lesson, lessonIndex) => {
-                          const isCompleted = formation.completedLessons.includes(lesson.id)
+                          const isCompleted = completedSet.has(lesson.id)
                           // El acceso ya no lo da la inscripción, lo da la
                           // suscripción: el servidor manda la lista de
                           // lecciones abiertas y aquí solo se pinta.

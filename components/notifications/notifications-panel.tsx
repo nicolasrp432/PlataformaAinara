@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/client"
 import { markNotificationRead, markAllNotificationsRead } from "./actions"
 import { cn } from "@/lib/utils"
+import { validNotificationLink } from "@/lib/notification-link"
+
+const PAGE_SIZE = 15
 
 interface Notification {
   id: string
@@ -44,7 +47,14 @@ export function NotificationsPanel({ userId, onClose, onRead, onReadAll, placeme
   const [loading, setLoading] = React.useState(true)
   const [page, setPage] = React.useState(1)
   const [hasMore, setHasMore] = React.useState(false)
-  const PAGE_SIZE = 15
+  const mountedRef = React.useRef(true)
+
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   const fetchNotifications = React.useCallback(async (pageNum: number) => {
     const supabase = createClient()
@@ -58,6 +68,7 @@ export function NotificationsPanel({ userId, onClose, onRead, onReadAll, placeme
       .order("created_at", { ascending: false })
       .range(from, to)
 
+    if (!mountedRef.current) return
     const rows = data ?? []
     setItems((prev) => pageNum === 1 ? rows : [...prev, ...rows])
     setHasMore(rows.length === PAGE_SIZE)
@@ -80,7 +91,7 @@ export function NotificationsPanel({ userId, onClose, onRead, onReadAll, placeme
       onRead()
     }
     onClose()
-    if (item.link) router.push(item.link)
+    if (item.link && validNotificationLink(item.link)) router.push(item.link)
   }
 
   const handleMarkAll = async () => {

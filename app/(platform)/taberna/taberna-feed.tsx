@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useTransition } from "react"
+import { useState, useEffect, useMemo, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
@@ -76,8 +76,10 @@ function formatTimeAgo(dateStr: string) {
 
 interface TabernaFeedProps {
   initialReflections: ReflectionItem[]
-  currentUser: { full_name: string; avatarUrl: string | null }
+  currentUser: { id?: string; full_name: string; avatarUrl: string | null }
 }
+
+const HASHTAG_REGEX = /(#[\wáéíóúÁÉÍÓÚñÑ]+)/g
 
 type FeedFilter = {
   id: "all" | ReflectionCategory
@@ -231,6 +233,7 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
 
   useEffect(() => {
     const supabase = createClient()
+    let active = true
 
     const channel = supabase
       .channel("taberna-reflections")
@@ -250,6 +253,8 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
             .select("id, full_name, avatar_url, role")
             .eq("id", raw.user_id)
             .single()
+
+          if (!active) return
 
           const enriched: ReflectionItem = {
             id: raw.id,
@@ -296,27 +301,35 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
       .subscribe()
 
     return () => {
+      active = false
       supabase.removeChannel(channel)
     }
   }, [])
 
-  const categoryCounts = reflections.reduce<Record<ReflectionCategory, number>>(
-    (counts, reflection) => {
-      counts[reflection.category] += 1
-      return counts
-    },
-    { reflection: 0, question: 0, practice: 0, gratitude: 0, testimonial: 0 }
+  const categoryCounts = useMemo(
+    () =>
+      reflections.reduce<Record<ReflectionCategory, number>>(
+        (counts, reflection) => {
+          counts[reflection.category] += 1
+          return counts
+        },
+        { reflection: 0, question: 0, practice: 0, gratitude: 0, testimonial: 0 }
+      ),
+    [reflections]
   )
 
   // La categoría persistida es la única fuente del filtrado; los hashtags siguen siendo contenido.
-  const filteredReflections = reflections.filter((r) => {
-    if (activeFilter === "all") return true
-    return r.category === activeFilter
-  })
+  const filteredReflections = useMemo(
+    () =>
+      activeFilter === "all"
+        ? reflections
+        : reflections.filter((r) => r.category === activeFilter),
+    [reflections, activeFilter]
+  )
 
-  // Renderizar hashtags clickeables en el texto
+  // Renderizar hashtags destacados en el texto
   const renderFormattedContent = (text: string) => {
-    const parts = text.split(/(#[\wáéíóúÁÉÍÓÚñÑ]+)/g)
+    const parts = text.split(HASHTAG_REGEX)
     return parts.map((part, index) => {
       if (part.startsWith("#")) {
         return (
@@ -474,7 +487,7 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
 
                           <div className="flex items-center gap-2 shrink-0">
                             {/* Botón de mensaje directo si no es uno mismo */}
-                            {authorId && authorName !== currentUser.full_name && (
+                            {authorId && (currentUser.id ? authorId !== currentUser.id : authorName !== currentUser.full_name) && (
                               <button
                                 type="button"
                                 onClick={() => handleDirectMessage(authorId, authorName)}

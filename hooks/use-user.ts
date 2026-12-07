@@ -57,7 +57,7 @@ export function useUser(): UseUserReturn {
   const user = data?.user ?? null
   const profile = data?.profile ?? null
   const isAuthenticated = !!user
-  const isAdmin = user?.user_metadata?.role === "admin" || profile?.role === "admin"
+  const isAdmin = profile?.role === "admin"
 
   return {
     user,
