@@ -4,126 +4,135 @@ import { join } from "node:path"
 import test from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 import {
+  ADMIN_TOUR_STEPS,
+  DEFAULT_ADMIN_WELCOME_MESSAGE,
   DEFAULT_WELCOME_MESSAGE,
   PLATFORM_TOUR_STEPS,
+  adminTourStorageKey,
+  shouldAutoStartAdminTour,
   shouldAutoStartPlatformTour,
   tourStorageKey,
 } from "../lib/onboarding.ts"
 
-test("el tour se abre automáticamente para usuarios recién registrados (con o sin migración 0034)", () => {
-  // Nuevo usuario antes de aplicar la migración SQL (solo user_metadata)
+test("el tour de plataforma aparece una vez para cualquier usuario que no lo haya hecho aún", () => {
+  // Usuario ya creado previamente sin haber hecho el tour
   assert.equal(
     shouldAutoStartPlatformTour({
       role: "student",
-      hasOnboardingColumn: false,
-      userMetadata: { platform_tour_pending: true },
-      xp: 0,
-      streakDays: 0,
+      platformTourCompletedAt: null,
+      userMetadata: {},
     }),
     true
   )
 
-  // Nuevo usuario tras aplicar la migración SQL (onboarding_completed_at === null)
+  // Usuario recién registrado
   assert.equal(
     shouldAutoStartPlatformTour({
       role: "student",
-      hasOnboardingColumn: true,
-      onboardingCompletedAt: null,
-      userMetadata: {},
-      xp: 0,
-      streakDays: 0,
+      platformTourCompletedAt: null,
+      userMetadata: { platform_tour_pending: true },
     }),
     true
   )
-})
 
-test("el tour NUNCA se abre automáticamente a usuarios existentes ni a administradores", () => {
-  // Usuario existente antes de aplicar migración (sin flag pending)
-  assert.equal(
-    shouldAutoStartPlatformTour({
-      role: "student",
-      hasOnboardingColumn: false,
-      userMetadata: {},
-      xp: 0,
-      streakDays: 0,
-    }),
-    false
-  )
-
-  // Usuario existente tras backfill de migración 0034
-  assert.equal(
-    shouldAutoStartPlatformTour({
-      role: "student",
-      hasOnboardingColumn: true,
-      onboardingCompletedAt: "2026-01-15T10:00:00.000Z",
-      userMetadata: { platform_tour_pending: true },
-      xp: 0,
-      streakDays: 0,
-    }),
-    false
-  )
-
-  // Usuario con actividad previa (salvaguarda extra si faltase el timestamp)
-  assert.equal(
-    shouldAutoStartPlatformTour({
-      role: "student",
-      hasOnboardingColumn: true,
-      onboardingCompletedAt: null,
-      userMetadata: {},
-      xp: 150,
-      streakDays: 2,
-    }),
-    false
-  )
-
-  // Usuario que ya completó o cerró el tour en user_metadata
-  assert.equal(
-    shouldAutoStartPlatformTour({
-      role: "student",
-      hasOnboardingColumn: false,
-      userMetadata: {
-        platform_tour_pending: false,
-        platform_tour_completed_at: "2026-12-07T19:00:00.000Z",
-      },
-      xp: 0,
-      streakDays: 0,
-    }),
-    false
-  )
-
-  // Administrador: el tour de usuario nunca se abre automáticamente en el panel
+  // Usuario admin visitando la plataforma por primera vez sin haber hecho el tour
   assert.equal(
     shouldAutoStartPlatformTour({
       role: "admin",
-      hasOnboardingColumn: true,
-      onboardingCompletedAt: null,
-      userMetadata: { platform_tour_pending: true },
-      xp: 0,
-      streakDays: 0,
+      platformTourCompletedAt: null,
+      userMetadata: {},
+    }),
+    true
+  )
+})
+
+test("el tour de plataforma NO vuelve a abrirse una vez completado u omitido", () => {
+  assert.equal(
+    shouldAutoStartPlatformTour({
+      role: "student",
+      platformTourCompletedAt: "2026-12-08T00:10:00.000Z",
+      userMetadata: {},
+    }),
+    false
+  )
+
+  assert.equal(
+    shouldAutoStartPlatformTour({
+      role: "student",
+      platformTourCompletedAt: null,
+      userMetadata: {
+        platform_tour_pending: false,
+        platform_tour_completed_at: "2026-12-08T00:10:00.000Z",
+      },
     }),
     false
   )
 })
 
-test("todos los pasos del tour y el mensaje por defecto son completos y consistentes", () => {
-  assert.ok(DEFAULT_WELCOME_MESSAGE.length > 30)
-  assert.ok(PLATFORM_TOUR_STEPS.length >= 5)
+test("el tour del panel admin solo aparece a administradores que aún no lo completaron", () => {
+  assert.equal(
+    shouldAutoStartAdminTour({
+      role: "admin",
+      adminTourCompletedAt: null,
+      userMetadata: {},
+    }),
+    true
+  )
 
-  const seenIds = new Set<string>()
-  for (const step of PLATFORM_TOUR_STEPS) {
-    assert.ok(step.id && !seenIds.has(step.id), `Paso duplicado: ${step.id}`)
-    seenIds.add(step.id)
-    assert.ok(step.title.trim().length > 0)
-    assert.ok(step.description.trim().length > 0)
-    assert.ok(step.tip.trim().length > 0)
-    assert.ok(step.targets.length > 0, `Paso ${step.id} sin selectores target`)
-    assert.ok(step.href.startsWith("/"), `Paso ${step.id} con href inválido`)
+  assert.equal(
+    shouldAutoStartAdminTour({
+      role: "student",
+      adminTourCompletedAt: null,
+      userMetadata: {},
+    }),
+    false
+  )
+
+  assert.equal(
+    shouldAutoStartAdminTour({
+      role: "admin",
+      adminTourCompletedAt: "2026-12-08T00:15:00.000Z",
+      userMetadata: {},
+    }),
+    false
+  )
+
+  assert.equal(
+    shouldAutoStartAdminTour({
+      role: "admin",
+      adminTourCompletedAt: null,
+      userMetadata: {
+        admin_tour_completed_at: "2026-12-08T00:15:00.000Z",
+      },
+    }),
+    false
+  )
+})
+
+test("todos los pasos del tour de plataforma y del panel admin son completos y consistentes", () => {
+  assert.ok(DEFAULT_WELCOME_MESSAGE.length > 30)
+  assert.ok(DEFAULT_ADMIN_WELCOME_MESSAGE.length > 30)
+  assert.ok(PLATFORM_TOUR_STEPS.length >= 5)
+  assert.ok(ADMIN_TOUR_STEPS.length >= 5)
+
+  for (const steps of [PLATFORM_TOUR_STEPS, ADMIN_TOUR_STEPS]) {
+    const seenIds = new Set<string>()
+    for (const step of steps) {
+      assert.ok(step.id && !seenIds.has(step.id), `Paso duplicado: ${step.id}`)
+      seenIds.add(step.id)
+      assert.ok(step.title.trim().length > 0)
+      assert.ok(step.description.trim().length > 0)
+      assert.ok(step.tip.trim().length > 0)
+      assert.ok(step.targets.length > 0, `Paso ${step.id} sin selectores target`)
+      assert.ok(step.href.startsWith("/"), `Paso ${step.id} con href inválido`)
+    }
   }
 
   assert.match(tourStorageKey("user-123"), /user-123$/)
+  assert.match(adminTourStorageKey("admin-1"), /admin-1$/)
 })
 
-test("la migración 0034 es idempotente y marca a usuarios existentes sin afectar a nuevos registros", async () => {
+test("las migraciones 0034 y 0035 son idempotentes y dejan ambos tours disponibles una vez", async () => {
   const db = new PGlite()
   await db.exec(`
     CREATE TABLE public.profiles (
@@ -134,29 +143,29 @@ test("la migración 0034 es idempotente y marca a usuarios existentes sin afecta
     VALUES ('00000000-0000-4000-8000-000000000001', '2026-01-10T10:00:00Z');
   `)
 
-  const migrationSql = readFileSync(
+  const migration34 = readFileSync(
     join(process.cwd(), "migrations/0034_platform_onboarding_tour.sql"),
     "utf8"
   )
+  const migration35 = readFileSync(
+    join(process.cwd(), "migrations/0035_onboarding_tours_all_users_and_admin.sql"),
+    "utf8"
+  )
 
-  // Ejecutar dos veces para confirmar idempotencia
-  await db.exec(migrationSql)
-  await db.exec(migrationSql)
-
-  // Insertar un usuario nuevo DESPUÉS de la migración
-  await db.exec(`
-    INSERT INTO public.profiles (id)
-    VALUES ('00000000-0000-4000-8000-000000000002');
-  `)
+  await db.exec(migration34)
+  await db.exec(migration35)
+  // Idempotencia: re-ejecutar 0035 no falla ni sobrescribe nada
+  await db.exec(migration35)
 
   const { rows } = await db.query<{
     id: string
-    onboarding_completed_at: string | null
-  }>(`SELECT id, onboarding_completed_at FROM public.profiles ORDER BY id`)
+    platform_tour_completed_at: string | null
+    admin_tour_completed_at: string | null
+  }>(`SELECT id, platform_tour_completed_at, admin_tour_completed_at FROM public.profiles`)
 
-  assert.equal(rows.length, 2)
-  assert.ok(rows[0].onboarding_completed_at, "El usuario existente debe quedar marcado como ya incorporado")
-  assert.equal(rows[1].onboarding_completed_at, null, "El usuario nuevo debe iniciar con onboarding_completed_at = NULL")
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].platform_tour_completed_at, null)
+  assert.equal(rows[0].admin_tour_completed_at, null)
 
   await db.close()
 })

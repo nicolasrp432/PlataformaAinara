@@ -4,12 +4,11 @@ import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 
 /**
- * Registra que el usuario ya completó o cerró el recorrido de bienvenida.
+ * Registra que el usuario ya completó o cerró el recorrido de bienvenida de la plataforma.
  *
- * Persiste en `auth.users.user_metadata` (inmediato y sin dependencias de
- * esquema) y en `profiles.onboarding_completed_at` cuando la migración 0034
- * está aplicada, para que no vuelva a abrirse automáticamente en ningún
- * dispositivo.
+ * Persiste en `auth.users.user_metadata` (inmediato, sin depender de migraciones)
+ * y en `profiles.platform_tour_completed_at` / `onboarding_completed_at` cuando
+ * las columnas existen, para que no vuelva a abrirse automáticamente.
  */
 export async function completePlatformTourAction(): Promise<{
   success?: boolean
@@ -36,21 +35,30 @@ export async function completePlatformTourAction(): Promise<{
     }),
     supabase
       .from("profiles")
-      .update({ onboarding_completed_at: completedAt })
+      .update({
+        platform_tour_completed_at: completedAt,
+        onboarding_completed_at: completedAt,
+      })
       .eq("id", user.id),
   ])
 
-  // Si la migración 0034 todavía no se ha ejecutado en Supabase (42703: column
-  // does not exist), el flag de user_metadata ya garantiza la persistencia.
-  if (
-    profileUpdate.error &&
-    profileUpdate.error.code !== "42703" &&
-    !profileUpdate.error.message?.includes("onboarding_completed_at")
-  ) {
-    console.warn(
-      "[onboarding] no se pudo actualizar profiles.onboarding_completed_at:",
-      profileUpdate.error.message
-    )
+  // Si la migración 0035 aún no se ejecutó en Supabase (42703: column does not exist),
+  // intentamos actualizar solo onboarding_completed_at y nos apoyamos en user_metadata.
+  if (profileUpdate.error) {
+    if (
+      profileUpdate.error.code === "42703" ||
+      profileUpdate.error.message?.includes("platform_tour_completed_at")
+    ) {
+      await supabase
+        .from("profiles")
+        .update({ onboarding_completed_at: completedAt })
+        .eq("id", user.id)
+    } else if (!profileUpdate.error.message?.includes("onboarding_completed_at")) {
+      console.warn(
+        "[onboarding] no se pudo actualizar profiles:",
+        profileUpdate.error.message
+      )
+    }
   }
 
   if (authUpdate.error) {

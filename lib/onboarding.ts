@@ -1,75 +1,90 @@
 /**
- * Lógica pura del recorrido de bienvenida de Mitra.
+ * Lógica pura de los recorridos de bienvenida de Mitra (plataforma y panel admin).
  *
- * Regla principal: el mensaje de bienvenida y el tour se abren de forma
- * automática **solo para usuarios nuevos** (nunca para cuentas previas,
- * administradores ni personas que ya lo vieron o saltaron).
+ * Regla principal:
+ * - Cada usuario ve el tour de plataforma **una sola vez** si aún no lo ha
+ *   completado u omitido (incluidos usuarios ya creados que nunca lo vieron).
+ * - Cada administrador ve el tour del panel de administración **una sola vez**
+ *   al entrar en `/admin` si aún no lo ha completado u omitido.
  */
 
-export const PLATFORM_TOUR_VERSION = "v1"
+export const PLATFORM_TOUR_VERSION = "v2"
 export const PLATFORM_TOUR_STORAGE_PREFIX = `mitra:platform-tour:${PLATFORM_TOUR_VERSION}:`
 export const PLATFORM_TOUR_OPEN_EVENT = "mitra:open-platform-tour"
 
+export const ADMIN_TOUR_VERSION = "v1"
+export const ADMIN_TOUR_STORAGE_PREFIX = `mitra:admin-tour:${ADMIN_TOUR_VERSION}:`
+export const ADMIN_TOUR_OPEN_EVENT = "mitra:open-admin-tour"
+
 export const DEFAULT_WELCOME_MESSAGE =
-  "Este es tu espacio de calma, claridad y crecimiento personal. En menos de un minuto te mostramos dónde está cada herramienta para que te sientas como en casa desde hoy."
+  "Este es tu espacio de calma, claridad y crecimiento personal. En menos de un minuto te mostramos dónde está cada herramienta y las novedades para que te sientas como en casa desde hoy."
+
+export const DEFAULT_ADMIN_WELCOME_MESSAGE =
+  "Desde aquí gobiernas todo el ecosistema de Mitra: formaciones, usuarios, mentorías, certificados, comunidad y analíticas. En un minuto te mostramos cómo moverte con agilidad."
 
 export interface OnboardingEligibilityInput {
   role?: string | null
-  /** Valor de `profiles.onboarding_completed_at` si la migración 0034 está aplicada. */
-  onboardingCompletedAt?: string | null
-  /** true cuando el perfil incluye la columna `onboarding_completed_at` (aunque sea null). */
-  hasOnboardingColumn?: boolean
+  /** Valor explícito de `profiles.platform_tour_completed_at` (migración 0035). */
+  platformTourCompletedAt?: string | null
   /** Metadatos de Supabase Auth (`user.user_metadata`). */
   userMetadata?: Record<string, unknown> | null
-  /** Salvaguarda extra: cuentas con XP o racha previa no son nuevas. */
-  xp?: number | null
-  streakDays?: number | null
+}
+
+export interface AdminOnboardingEligibilityInput {
+  role?: string | null
+  /** Valor explícito de `profiles.admin_tour_completed_at` (migración 0035). */
+  adminTourCompletedAt?: string | null
+  /** Metadatos de Supabase Auth (`user.user_metadata`). */
+  userMetadata?: Record<string, unknown> | null
 }
 
 /**
- * Decide en el servidor si debe lanzarse automáticamente la bienvenida + tour.
+ * Decide si debe mostrarse automáticamente la bienvenida + tour de plataforma.
  *
- * Funciona de forma consistente tanto antes como después de aplicar la
- * migración `0034_platform_onboarding_tour.sql`:
- *
- *  1. Nunca se lanza automáticamente a administradores ni a quien ya lo completó.
- *  2. Quien se registra a partir de ahora recibe `platform_tour_pending: true`
- *     en `user_metadata` → elegible de inmediato incluso sin migración SQL.
- *  3. Con la migración 0034 aplicada, los usuarios existentes tienen
- *     `onboarding_completed_at` rellenado (no-null) y nunca lo ven; los nuevos
- *     nacen con `onboarding_completed_at = null` y sin actividad previa → elegibles.
- *  4. Sin migración 0034 aplicada y sin `platform_tour_pending === true` →
- *     se asume cuenta preexistente → NO se muestra.
+ * Devuelve `true` para cualquier usuario que todavía NO haya completado ni
+ * omitido el tour (ya sea nuevo o existente). Una vez registrado en
+ * `user_metadata.platform_tour_completed_at` o `profiles.platform_tour_completed_at`,
+ * devuelve `false` de forma permanente.
  */
-export function shouldAutoStartPlatformTour(input: OnboardingEligibilityInput): boolean {
-  const role = input.role ?? "student"
-  if (role === "admin") return false
+export function shouldAutoStartPlatformTour(
+  input: OnboardingEligibilityInput
+): boolean {
+  if (input.platformTourCompletedAt) return false
 
   const metadata = input.userMetadata ?? {}
   const completedInMetadata =
     typeof metadata.platform_tour_completed_at === "string" &&
     metadata.platform_tour_completed_at.length > 0
 
-  if (completedInMetadata) return false
-  if (input.onboardingCompletedAt) return false
+  return !completedInMetadata
+}
 
-  // Señal explícita grabada al registrarse desde hoy en adelante
-  if (metadata.platform_tour_pending === true) {
-    return true
-  }
+/**
+ * Decide si debe mostrarse automáticamente la bienvenida + tour del panel admin.
+ *
+ * Solo aplica a cuentas con rol `admin` que aún no hayan completado u omitido
+ * el tour administrativo.
+ */
+export function shouldAutoStartAdminTour(
+  input: AdminOnboardingEligibilityInput
+): boolean {
+  if (input.role !== "admin") return false
+  if (input.adminTourCompletedAt) return false
 
-  // Si la migración 0034 ya existe en BD: solo cuentas realmente nuevas (null + sin historial)
-  if (input.hasOnboardingColumn && input.onboardingCompletedAt === null) {
-    const hasPriorActivity = (input.xp ?? 0) > 0 || (input.streakDays ?? 0) > 0
-    return !hasPriorActivity
-  }
+  const metadata = input.userMetadata ?? {}
+  const completedInMetadata =
+    typeof metadata.admin_tour_completed_at === "string" &&
+    metadata.admin_tour_completed_at.length > 0
 
-  // Cuentas antiguas anteriores a esta versión: nunca mostrar automáticamente
-  return false
+  return !completedInMetadata
 }
 
 export function tourStorageKey(userId: string): string {
   return `${PLATFORM_TOUR_STORAGE_PREFIX}${userId}`
+}
+
+export function adminTourStorageKey(userId: string): string {
+  return `${ADMIN_TOUR_STORAGE_PREFIX}${userId}`
 }
 
 export type TourStepIcon =
@@ -190,5 +205,120 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
     href: "/assistant",
     ctaLabel: "Probar el Asistente",
     requiresMembership: true,
+  },
+] as const
+
+export type AdminTourStepIcon =
+  | "overview"
+  | "content"
+  | "users"
+  | "mentorship"
+  | "community"
+  | "settings"
+
+export interface AdminTourStep {
+  id: string
+  icon: AdminTourStepIcon
+  eyebrow: string
+  title: string
+  description: string
+  tip: string
+  targets: string[]
+  href: string
+  ctaLabel: string
+}
+
+export const ADMIN_TOUR_STEPS: readonly AdminTourStep[] = [
+  {
+    id: "admin-overview",
+    icon: "overview",
+    eyebrow: "1 · Visión en tiempo real",
+    title: "El pulso de tu plataforma",
+    description:
+      "Consulta de un vistazo usuarios registrados, inscripciones activas, formaciones publicadas y lecciones completadas.",
+    tip: "Desde este resumen también ves las últimas personas registradas y el contenido actualizado recientemente.",
+    targets: ['[data-tour="admin-stats"]', '[data-tour="admin-header"]'],
+    href: "/admin",
+    ctaLabel: "Quedarme en Resumen",
+  },
+  {
+    id: "admin-content",
+    icon: "content",
+    eyebrow: "2 · Estudio de contenido",
+    title: "Formaciones, Módulos, Lecciones y Quizzes",
+    description:
+      "Crea programas completos, organiza módulos arrastrando lecciones, sube vídeos, adjunta recursos y configura quizzes evaluables.",
+    tip: "Usa el botón de vista previa dentro de cada formación o lección para verla exactamente como un estudiante antes de publicar.",
+    targets: [
+      '[data-tour="admin-nav-formations"]',
+      '[data-tour="admin-recent-formations"]',
+      '[data-tour="admin-daily-actions"]',
+    ],
+    href: "/admin/content/formations",
+    ctaLabel: "Ir a Formaciones",
+  },
+  {
+    id: "admin-users",
+    icon: "users",
+    eyebrow: "3 · Control de accesos",
+    title: "Gestión de usuarios y permisos",
+    description:
+      "Busca cuentas por nombre o email, ajusta roles, concede acceso permanente manual sin pasar por Stripe o restablece contraseñas.",
+    tip: "Todos los filtros por rol y estado se conservan en la URL para que puedas revisar listas largas sin perder tu sitio.",
+    targets: [
+      '[data-tour="admin-nav-users"]',
+      '[data-tour="admin-recent-users"]',
+      '[data-tour="admin-daily-actions"]',
+    ],
+    href: "/admin/users",
+    ctaLabel: "Gestionar usuarios",
+  },
+  {
+    id: "admin-mentorship",
+    icon: "mentorship",
+    eyebrow: "4 · Acompañamiento y logros",
+    title: "Agenda de mentoría y certificados",
+    description:
+      "Define franjas disponibles y días bloqueados para sesiones 1 a 1, gestiona reservas y emite certificados PDF descargables.",
+    tip: "Al cancelar una mentoría se libera el horario automáticamente y la persona recibe una notificación en su cuenta.",
+    targets: [
+      '[data-tour="admin-nav-mentorship"]',
+      '[data-tour="admin-nav-certificates"]',
+      '[data-tour="admin-header"]',
+    ],
+    href: "/admin/mentorship",
+    ctaLabel: "Abrir Agenda de mentoría",
+  },
+  {
+    id: "admin-community",
+    icon: "community",
+    eyebrow: "5 · Comunidad cuidada",
+    title: "Comentarios, Testimonios y Notificaciones",
+    description:
+      "Modera conversaciones de las lecciones, aprueba vídeos de testimonios con consentimiento y envía campañas de avisos a tus alumnos.",
+    tip: "Las campañas de notificaciones pueden segmentarse por formación inscrita y evitan envíos duplicados automáticamente.",
+    targets: [
+      '[data-tour="admin-nav-comments"]',
+      '[data-tour="admin-nav-notifications"]',
+      '[data-tour="admin-nav-testimonials"]',
+    ],
+    href: "/admin/comments",
+    ctaLabel: "Revisar comunidad",
+  },
+  {
+    id: "admin-analytics-settings",
+    icon: "settings",
+    eyebrow: "6 · Datos y personalización",
+    title: "Analíticas y configuración general",
+    description:
+      "Analiza tasas de finalización y formaciones más activas, y edita el nombre de la plataforma o el mensaje de bienvenida del tour.",
+    tip: "El mensaje que guardes en Configuración se actualiza en vivo dentro de la bienvenida que ven los usuarios al entrar.",
+    targets: [
+      '[data-tour="admin-nav-analytics"]',
+      '[data-tour="admin-nav-settings"]',
+      '[data-tour="admin-daily-actions"]',
+    ],
+    href: "/admin/settings",
+    ctaLabel: "Ir a Configuración",
   },
 ] as const

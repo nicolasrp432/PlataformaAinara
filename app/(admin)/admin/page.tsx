@@ -18,7 +18,10 @@ export const metadata: Metadata = {
 export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
-      <header className="ainara-page-header flex flex-wrap items-end justify-between gap-5">
+      <header
+        data-tour="admin-header"
+        className="ainara-page-header flex flex-wrap items-end justify-between gap-5"
+      >
         <div>
           <p className="ainara-eyebrow">MITRA / ADMINISTRACIÓN</p>
           <h1>El pulso de tu plataforma.</h1>
@@ -35,7 +38,7 @@ export default function AdminDashboardPage() {
         <AdminStats />
       </Suspense>
       <div className="grid gap-6 xl:grid-cols-2">
-        <section className="ainara-panel">
+        <section data-tour="admin-recent-users" className="ainara-panel">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="font-display text-2xl">Personas que llegan</h2>
             <Link
@@ -49,7 +52,7 @@ export default function AdminDashboardPage() {
             <RecentUsers />
           </Suspense>
         </section>
-        <section className="ainara-panel">
+        <section data-tour="admin-recent-formations" className="ainara-panel">
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="font-display text-2xl">Tu contenido reciente</h2>
             <Link
@@ -64,7 +67,7 @@ export default function AdminDashboardPage() {
           </Suspense>
         </section>
       </div>
-      <section>
+      <section data-tour="admin-daily-actions">
         <p className="ainara-eyebrow">GESTIÓN DIARIA</p>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[

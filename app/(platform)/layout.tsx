@@ -50,16 +50,14 @@ export default async function PlatformLayout({
   ])
 
   const isMember = hasFullAccess(tier)
-  const hasOnboardingColumn = Boolean(profile && "onboarding_completed_at" in profile)
+  const platformTourCompletedAt =
+    profile && "platform_tour_completed_at" in profile
+      ? ((profile as Record<string, unknown>).platform_tour_completed_at as string | null)
+      : undefined
   const shouldAutoStartTour = shouldAutoStartPlatformTour({
     role: profile?.role,
-    onboardingCompletedAt: hasOnboardingColumn
-      ? ((profile as Record<string, unknown>).onboarding_completed_at as string | null)
-      : undefined,
-    hasOnboardingColumn,
+    platformTourCompletedAt,
     userMetadata: user.user_metadata,
-    xp: profile?.xp,
-    streakDays: profile?.streak_days,
   })
 
   // El middleware ya maneja la protección de rutas por nivel de acceso.

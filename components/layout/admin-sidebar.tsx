@@ -19,6 +19,7 @@ import {
   MessageSquare,
   Bell,
   CalendarDays,
+  Compass,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,6 +32,19 @@ import {
 import { BrandMark } from "@/components/ui/brand";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getInitials, cn } from "@/lib/utils";
+import { ADMIN_TOUR_OPEN_EVENT } from "@/lib/onboarding";
+
+const ADMIN_NAV_TOUR_IDS: Record<string, string> = {
+  "/admin/users": "admin-nav-users",
+  "/admin/analytics": "admin-nav-analytics",
+  "/admin/content/formations": "admin-nav-formations",
+  "/admin/mentorship": "admin-nav-mentorship",
+  "/admin/certificates": "admin-nav-certificates",
+  "/admin/notifications": "admin-nav-notifications",
+  "/admin/comments": "admin-nav-comments",
+  "/admin/testimonials": "admin-nav-testimonials",
+  "/admin/settings": "admin-nav-settings",
+};
 
 const groups = [
   {
@@ -118,6 +132,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour={ADMIN_NAV_TOUR_IDS[item.href]}
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? "page" : undefined}
                   aria-label={compact ? item.name : undefined}
@@ -140,6 +155,22 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
   );
   const account = (compact: boolean) => (
     <div className="space-y-3 border-t p-3">
+      <button
+        type="button"
+        onClick={() => {
+          setMobileOpen(false);
+          window.dispatchEvent(new CustomEvent(ADMIN_TOUR_OPEN_EVENT));
+        }}
+        className={cn(
+          "admin-nav-link w-full text-left text-muted-foreground",
+          compact && "justify-center",
+        )}
+        aria-label={compact ? "Guía del panel" : undefined}
+        title={compact ? "Guía del panel" : undefined}
+      >
+        <Compass size={18} className="shrink-0" />
+        {!compact && "Guía del panel"}
+      </button>
       <Link
         href="/dashboard"
         className={cn(

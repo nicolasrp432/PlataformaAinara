@@ -54,7 +54,7 @@ export async function AdminStats() {
   const [users, enrollments, formations, published, lessons, completed] =
     results;
   return (
-    <div className="admin-stat-grid">
+    <div data-tour="admin-stats" className="admin-stat-grid">
       {[
         {
           label: "Usuarios",
