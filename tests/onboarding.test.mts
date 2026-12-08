@@ -9,6 +9,7 @@ import {
   DEFAULT_WELCOME_MESSAGE,
   PLATFORM_TOUR_STEPS,
   adminTourStorageKey,
+  computeSafePopoverLayout,
   shouldAutoStartAdminTour,
   shouldAutoStartPlatformTour,
   tourStorageKey,
@@ -168,4 +169,35 @@ test("las migraciones 0034 y 0035 son idempotentes y dejan ambos tours disponibl
   assert.equal(rows[0].admin_tour_completed_at, null)
 
   await db.close()
+})
+
+test("computeSafePopoverLayout mantiene siempre la tarjeta y sus botones dentro del viewport", () => {
+  const cases = [
+    // Portátil 720p con elemento en la parte baja del sidebar
+    { viewportW: 1280, viewportH: 720, cardHeight: 490, rect: { top: 610, left: 12, width: 230, height: 44 } },
+    // Portátil 1440x900 con tarjeta de estadísticas arriba
+    { viewportW: 1440, viewportH: 900, cardHeight: 460, rect: { top: 180, left: 300, width: 960, height: 150 } },
+    // Pantalla baja de escritorio con elemento en el centro
+    { viewportW: 1024, viewportH: 580, cardHeight: 500, rect: { top: 240, left: 280, width: 680, height: 180 } },
+    // Móvil pequeño con barra inferior
+    { viewportW: 375, viewportH: 667, cardHeight: 460, rect: { top: 590, left: 80, width: 70, height: 52 } },
+    // Sin elemento visible (fallback centrado)
+    { viewportW: 1280, viewportH: 720, cardHeight: 480, rect: null },
+  ]
+
+  for (const scenario of cases) {
+    const layout = computeSafePopoverLayout(scenario)
+    const renderedHeight = Math.min(scenario.cardHeight, layout.maxHeight)
+
+    assert.ok(layout.left >= 16, `left fuera de margen: ${layout.left}`)
+    assert.ok(layout.top >= 16, `top fuera de margen: ${layout.top}`)
+    assert.ok(
+      layout.left + layout.width <= scenario.viewportW - 16,
+      `se sale por la derecha: ${layout.left + layout.width} > ${scenario.viewportW - 16}`
+    )
+    assert.ok(
+      layout.top + renderedHeight <= scenario.viewportH - 16,
+      `se sale por abajo (botones cortados): ${layout.top + renderedHeight} > ${scenario.viewportH - 16}`
+    )
+  }
 })

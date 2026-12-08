@@ -6,7 +6,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   ArrowLeft,
   ArrowRight,
-  BarChart3,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -29,7 +28,9 @@ import {
   ADMIN_TOUR_STEPS,
   DEFAULT_ADMIN_WELCOME_MESSAGE,
   adminTourStorageKey,
+  computeSafePopoverLayout,
   type AdminTourStep,
+  type SpotlightRect,
 } from "@/lib/onboarding"
 import { completeAdminTourAction } from "@/app/(admin)/admin/onboarding-actions"
 import { AdminTourStepIllustration } from "./admin-tour-step-illustration"
@@ -45,39 +46,7 @@ export interface AdminOnboardingTourProps {
 
 type Stage = "welcome" | "tour" | "done"
 
-interface TargetRect {
-  top: number
-  left: number
-  width: number
-  height: number
-}
-
 const SPOTLIGHT_PADDING = 8
-const CARD_MAX_WIDTH = 392
-const VIEWPORT_MARGIN = 16
-
-const ADMIN_PILLARS = [
-  {
-    icon: BookOpen,
-    title: "Contenido y temario",
-    description: "Formaciones, módulos, lecciones, vídeos y quizzes.",
-  },
-  {
-    icon: Users,
-    title: "Usuarios y accesos",
-    description: "Roles, suscripciones y acceso permanente manual.",
-  },
-  {
-    icon: CalendarDays,
-    title: "Mentoría y certificados",
-    description: "Agenda 1 a 1, reservas y diplomas PDF oficiales.",
-  },
-  {
-    icon: BarChart3,
-    title: "Comunidad y analíticas",
-    description: "Moderación, campañas de avisos y métricas clave.",
-  },
-] as const
 
 function findVisibleTarget(selectors: string[]): HTMLElement | null {
   for (const selector of selectors) {
@@ -99,74 +68,8 @@ function findVisibleTarget(selectors: string[]): HTMLElement | null {
   return null
 }
 
-function computePopoverPosition(
-  rect: TargetRect | null,
-  viewportW: number,
-  viewportH: number
-): React.CSSProperties {
-  const cardWidth = Math.min(CARD_MAX_WIDTH, viewportW - VIEWPORT_MARGIN * 2)
-  const estimatedCardHeight = 365
-
-  if (!rect || viewportW < 768) {
-    if (rect && rect.top + rect.height < viewportH * 0.48) {
-      const top = Math.min(
-        rect.top + rect.height + 16,
-        viewportH - estimatedCardHeight - VIEWPORT_MARGIN
-      )
-      return {
-        left: Math.max(VIEWPORT_MARGIN, (viewportW - cardWidth) / 2),
-        top: Math.max(VIEWPORT_MARGIN, top),
-        width: cardWidth,
-      }
-    }
-    return {
-      left: Math.max(VIEWPORT_MARGIN, (viewportW - cardWidth) / 2),
-      top: Math.max(VIEWPORT_MARGIN, (viewportH - estimatedCardHeight) / 2),
-      width: cardWidth,
-    }
-  }
-
-  // Escritorio: si el elemento está en el sidebar izquierdo, colocar la tarjeta a su derecha
-  const rightSpace = viewportW - (rect.left + rect.width) - VIEWPORT_MARGIN
-  if (rect.left < 280 && rightSpace >= cardWidth + 20) {
-    const left = rect.left + rect.width + 20
-    const idealTop = rect.top - 24
-    const top = Math.max(
-      VIEWPORT_MARGIN,
-      Math.min(idealTop, viewportH - estimatedCardHeight - VIEWPORT_MARGIN)
-    )
-    return { left, top, width: cardWidth }
-  }
-
-  const belowTop = rect.top + rect.height + 18
-  if (belowTop + estimatedCardHeight <= viewportH - VIEWPORT_MARGIN) {
-    const left = Math.max(
-      VIEWPORT_MARGIN,
-      Math.min(
-        rect.left + rect.width / 2 - cardWidth / 2,
-        viewportW - cardWidth - VIEWPORT_MARGIN
-      )
-    )
-    return { left, top: belowTop, width: cardWidth }
-  }
-
-  const aboveTop = rect.top - estimatedCardHeight - 18
-  if (aboveTop >= VIEWPORT_MARGIN) {
-    const left = Math.max(
-      VIEWPORT_MARGIN,
-      Math.min(
-        rect.left + rect.width / 2 - cardWidth / 2,
-        viewportW - cardWidth - VIEWPORT_MARGIN
-      )
-    )
-    return { left, top: aboveTop, width: cardWidth }
-  }
-
-  return {
-    left: Math.max(VIEWPORT_MARGIN, (viewportW - cardWidth) / 2),
-    top: Math.max(VIEWPORT_MARGIN, (viewportH - estimatedCardHeight) / 2),
-    width: cardWidth,
-  }
+function isInsideFixedSidebar(el: HTMLElement): boolean {
+  return Boolean(el.closest("aside"))
 }
 
 export function AdminOnboardingTour({
@@ -182,8 +85,9 @@ export function AdminOnboardingTour({
 
   const [stage, setStage] = React.useState<Stage>("welcome")
   const [stepIndex, setStepIndex] = React.useState(0)
-  const [targetRect, setTargetRect] = React.useState<TargetRect | null>(null)
+  const [targetRect, setTargetRect] = React.useState<SpotlightRect | null>(null)
   const [viewport, setViewport] = React.useState({ w: 1280, h: 800 })
+  const [cardHeight, setCardHeight] = React.useState(440)
   const hasPersistedRef = React.useRef(false)
   const tourCardRef = React.useRef<HTMLDivElement | null>(null)
 
@@ -252,6 +156,24 @@ export function AdminOnboardingTour({
     [persistCompletion, onClose, pathname, router]
   )
 
+  // Medir la altura real de la tarjeta para evitar recortes en escritorio
+  React.useLayoutEffect(() => {
+    if (!open || stage !== "tour") return
+    const node = tourCardRef.current
+    if (!node) return
+
+    const updateCardSize = () => {
+      const h = node.getBoundingClientRect().height
+      if (h > 0) setCardHeight(Math.ceil(h))
+    }
+
+    updateCardSize()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(updateCardSize)
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [open, stage, stepIndex])
+
   // Medir y seguir el elemento resaltado del panel admin
   React.useEffect(() => {
     if (!open || stage !== "tour") return
@@ -287,14 +209,26 @@ export function AdminOnboardingTour({
       if (el !== activeTarget) {
         activeTarget = el
         const rect = el.getBoundingClientRect()
-        const isOutOfView =
-          rect.top < 72 || rect.bottom > window.innerHeight - 72
-        if (isOutOfView) {
-          el.scrollIntoView({
-            behavior: prefersReducedMotion ? "auto" : "smooth",
-            block: "center",
-          })
+        const inSidebar = isInsideFixedSidebar(el)
+
+        if (inSidebar) {
+          if (rect.top < 64 || rect.bottom > window.innerHeight - 64) {
+            el.scrollIntoView({
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+              block: "nearest",
+            })
+          }
+        } else {
+          const isOutOfView =
+            rect.top < 72 || rect.bottom > window.innerHeight - 72
+          if (isOutOfView) {
+            el.scrollIntoView({
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+              block: "center",
+            })
+          }
         }
+
         resizeObserver?.disconnect()
         if (typeof ResizeObserver !== "undefined") {
           resizeObserver = new ResizeObserver(() => {
@@ -314,8 +248,8 @@ export function AdminOnboardingTour({
     }
 
     scheduleMeasure()
-    const settleTimer = setTimeout(scheduleMeasure, 360)
-    const lateTimer = setTimeout(scheduleMeasure, 800)
+    const settleTimer = setTimeout(scheduleMeasure, 320)
+    const lateTimer = setTimeout(scheduleMeasure, 700)
 
     window.addEventListener("resize", scheduleMeasure)
     window.addEventListener("scroll", updateRectOnly, true)
@@ -330,7 +264,6 @@ export function AdminOnboardingTour({
     }
   }, [open, stage, currentStep, pathname, prefersReducedMotion])
 
-  // Atajos de teclado
   React.useEffect(() => {
     if (!open || stage !== "tour") return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -361,84 +294,71 @@ export function AdminOnboardingTour({
     ? {
         x: Math.max(4, targetRect.left - SPOTLIGHT_PADDING),
         y: Math.max(4, targetRect.top - SPOTLIGHT_PADDING),
-        width: targetRect.width + SPOTLIGHT_PADDING * 2,
-        height: targetRect.height + SPOTLIGHT_PADDING * 2,
+        width: Math.min(
+          targetRect.width + SPOTLIGHT_PADDING * 2,
+          viewport.w - Math.max(4, targetRect.left - SPOTLIGHT_PADDING) - 4
+        ),
+        height: Math.min(
+          targetRect.height + SPOTLIGHT_PADDING * 2,
+          viewport.h - Math.max(4, targetRect.top - SPOTLIGHT_PADDING) - 4
+        ),
       }
     : null
 
-  const popoverStyle = computePopoverPosition(targetRect, viewport.w, viewport.h)
+  const popoverLayout = computeSafePopoverLayout({
+    rect: targetRect,
+    viewportW: viewport.w,
+    viewportH: viewport.h,
+    cardHeight,
+  })
 
   return (
     <>
-      {/* ── ETAPA 1: BIENVENIDA AL PANEL DE ADMINISTRACIÓN ─────────────── */}
+      {/* ── ETAPA 1: BIENVENIDA BREVE AL PANEL ADMIN ───────────────────── */}
       <Dialog
         open={open && stage === "welcome"}
         onOpenChange={(nextOpen) => {
           if (!nextOpen) handleDismiss()
         }}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto border-primary/30 bg-card p-0 shadow-2xl sm:rounded-3xl">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto border-primary/30 bg-card p-0 shadow-2xl sm:rounded-3xl">
           <div className="h-1.5 w-full gold-gradient" aria-hidden="true" />
 
-          <div className="space-y-6 p-6 sm:p-8">
-            <div className="space-y-3 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-gradient-to-br from-[#FBF8F0] to-[#F9ECC8] shadow-sm">
-                <BrandMark size="md" />
-              </div>
-
-              <div className="space-y-1.5">
-                <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-3 py-1 text-3xs font-bold uppercase tracking-widest text-primary-strong">
-                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                  Panel de Administración · Mitra
-                </p>
-                <DialogTitle className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-                  Hola, <em className="not-italic text-primary-strong">{firstName}</em>.{" "}
-                  Tu centro de control está listo.
-                </DialogTitle>
-                <DialogDescription className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-                  {DEFAULT_ADMIN_WELCOME_MESSAGE}
-                </DialogDescription>
-              </div>
+          <div className="space-y-6 p-6 text-center sm:p-8">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-gradient-to-br from-[#FBF8F0] to-[#F9ECC8] shadow-sm">
+              <BrandMark size="md" />
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {ADMIN_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.title}
-                  className="flex items-start gap-3 rounded-2xl border border-border/35 bg-secondary/70 p-3.5 transition-colors hover:border-primary/40"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary-strong">
-                    <pillar.icon className="h-4.5 w-4.5" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground leading-tight">
-                      {pillar.title}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                      {pillar.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
+            <div className="space-y-2">
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-3 py-1 text-3xs font-bold uppercase tracking-widest text-primary-strong">
+                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                Panel de Administración
+              </p>
+              <DialogTitle className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                ¡Hola, <em className="not-italic text-primary-strong">{firstName}</em>!
+              </DialogTitle>
+              <DialogDescription className="mx-auto max-w-xs text-sm leading-relaxed text-muted-foreground">
+                {DEFAULT_ADMIN_WELCOME_MESSAGE}
+              </DialogDescription>
             </div>
 
-            <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleDismiss}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                Ir directo al panel
-              </Button>
+            <div className="flex flex-col gap-2.5 pt-1">
               <Button
                 type="button"
                 size="lg"
                 onClick={handleStartTour}
-                className="rounded-xl bg-primary font-semibold text-primary-foreground shadow-sm hover:bg-accent"
+                className="w-full rounded-xl bg-primary font-semibold text-primary-foreground shadow-sm hover:bg-accent"
               >
-                Recorrer el panel admin (1 min)
+                Sí, hacer el tour (1 min)
                 <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleDismiss}
+                className="w-full text-muted-foreground hover:text-foreground"
+              >
+                Ahora no, ir al panel
               </Button>
             </div>
           </div>
@@ -473,8 +393,8 @@ export function AdminOnboardingTour({
                       y={spotlightBox.y}
                       width={spotlightBox.width}
                       height={spotlightBox.height}
-                      rx={16}
-                      ry={16}
+                      rx={14}
+                      ry={14}
                       fill="black"
                     />
                   )}
@@ -507,20 +427,27 @@ export function AdminOnboardingTour({
               />
             )}
 
+            {/* Tarjeta flotante con pie de botones siempre fijado y visible */}
             <motion.div
               ref={tourCardRef}
               tabIndex={-1}
               key={currentStep.id}
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              style={popoverStyle}
-              className="fixed z-[111] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-primary/40 bg-card shadow-2xl outline-none"
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              style={{
+                left: popoverLayout.left,
+                top: popoverLayout.top,
+                width: popoverLayout.width,
+                maxHeight: popoverLayout.maxHeight,
+              }}
+              className="fixed z-[111] flex flex-col overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-2xl outline-none"
             >
-              <div className="h-1 w-full gold-gradient" aria-hidden="true" />
+              <div className="h-1 w-full shrink-0 gold-gradient" aria-hidden="true" />
 
-              <div className="space-y-4 p-5">
+              {/* Cabecera fija */}
+              <div className="shrink-0 space-y-2.5 px-5 pt-4 pb-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/20 px-2.5 py-0.5 text-3xs font-bold text-primary-strong">
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -560,14 +487,17 @@ export function AdminOnboardingTour({
                     />
                   ))}
                 </div>
+              </div>
 
+              {/* Cuerpo scrollable */}
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 pb-4">
                 <AdminTourStepIllustration icon={currentStep.icon} />
 
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <p className="text-3xs font-bold uppercase tracking-widest text-primary-strong">
                     {currentStep.eyebrow}
                   </p>
-                  <h3 className="font-display text-xl font-medium leading-snug text-foreground">
+                  <h3 className="font-display text-lg font-medium leading-snug text-foreground sm:text-xl">
                     {currentStep.title}
                   </h3>
                   <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
@@ -575,7 +505,7 @@ export function AdminOnboardingTour({
                   </p>
                 </div>
 
-                <div className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-secondary/90 p-3">
+                <div className="flex items-start gap-2 rounded-xl border border-primary/25 bg-secondary/90 p-2.5">
                   <Lightbulb
                     className="mt-0.5 h-4 w-4 shrink-0 text-primary-strong"
                     aria-hidden="true"
@@ -584,46 +514,47 @@ export function AdminOnboardingTour({
                     {currentStep.tip}
                   </p>
                 </div>
+              </div>
 
-                <div className="flex items-center justify-between gap-2 pt-1">
+              {/* Pie de botones SIEMPRE visible y anclado */}
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border/30 bg-card px-5 py-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePrev}
+                  className="h-9 rounded-xl border-border/60 px-3 text-xs font-medium text-foreground"
+                >
+                  <ArrowLeft className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                  {stepIndex === 0 ? "Inicio" : "Anterior"}
+                </Button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDismiss}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    Omitir
+                  </button>
                   <Button
                     type="button"
-                    variant="ghost"
                     size="sm"
-                    onClick={handlePrev}
-                    className="px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                    onClick={handleNext}
+                    className="h-9 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-accent"
                   >
-                    <ArrowLeft className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                    {stepIndex === 0 ? "Inicio" : "Anterior"}
+                    {stepIndex === ADMIN_TOUR_STEPS.length - 1 ? (
+                      <>
+                        Finalizar
+                        <CheckCircle2 className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        Siguiente
+                        <ArrowRight className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                      </>
+                    )}
                   </Button>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleDismiss}
-                      className="px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      Omitir
-                    </button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={handleNext}
-                      className="rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-xs hover:bg-accent"
-                    >
-                      {stepIndex === ADMIN_TOUR_STEPS.length - 1 ? (
-                        <>
-                          Finalizar
-                          <CheckCircle2 className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                        </>
-                      ) : (
-                        <>
-                          Siguiente
-                          <ArrowRight className="ml-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                        </>
-                      )}
-                    </Button>
-                  </div>
                 </div>
               </div>
             </motion.div>
@@ -638,51 +569,51 @@ export function AdminOnboardingTour({
           if (!nextOpen) handleDismiss()
         }}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto border-primary/30 bg-card p-0 shadow-2xl sm:rounded-3xl">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto border-primary/30 bg-card p-0 shadow-2xl sm:rounded-3xl">
           <div className="h-1.5 w-full gold-gradient" aria-hidden="true" />
 
-          <div className="space-y-6 p-6 sm:p-8">
-            <div className="space-y-2.5 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-success-soft text-success-strong ring-1 ring-success-border">
-                <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+          <div className="space-y-5 p-6 sm:p-7">
+            <div className="space-y-2 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-success-soft text-success-strong ring-1 ring-success-border">
+                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
-              <DialogTitle className="font-display text-2xl font-medium text-foreground sm:text-3xl">
+              <DialogTitle className="font-display text-2xl font-medium text-foreground">
                 ¡Panel dominado, <em className="not-italic text-primary-strong">{firstName}</em>!
               </DialogTitle>
-              <DialogDescription className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Ya conoces todas las herramientas de administración. ¿Por dónde te gustaría empezar ahora?
+              <DialogDescription className="text-sm text-muted-foreground">
+                ¿Por dónde te gustaría empezar ahora?
               </DialogDescription>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {[
                 {
                   href: "/admin/content/formations",
                   icon: BookOpen,
                   title: "Gestionar formaciones y lecciones",
-                  subtitle: "Crea contenido nuevo, sube vídeos o reordena el temario.",
+                  subtitle: "Crea contenido nuevo o reordena el temario.",
                 },
                 {
                   href: "/admin/users",
                   icon: Users,
                   title: "Revisar usuarios y accesos",
-                  subtitle: "Gestiona roles, suscripciones y accesos permanentes.",
+                  subtitle: "Roles, suscripciones y accesos permanentes.",
                 },
                 {
                   href: "/admin/mentorship",
                   icon: CalendarDays,
                   title: "Configurar agenda de mentoría",
-                  subtitle: "Define horarios disponibles y revisa próximas sesiones.",
+                  subtitle: "Define horarios disponibles y próximas citas.",
                 },
               ].map((action) => (
                 <button
                   key={action.href}
                   type="button"
                   onClick={() => handleQuickNavigate(action.href)}
-                  className="group flex w-full items-center gap-3.5 rounded-2xl border border-border/40 bg-secondary/70 p-3.5 text-left transition-all hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group flex w-full items-center gap-3 rounded-2xl border border-border/40 bg-secondary/70 p-3 text-left transition-all hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary-strong transition-transform group-hover:scale-105">
-                    <action.icon className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary-strong">
+                    <action.icon className="h-4.5 w-4.5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground">
@@ -710,7 +641,7 @@ export function AdminOnboardingTour({
                 Quedarme en el resumen
               </Button>
               <p className="text-xs text-muted-foreground">
-                Puedes volver a abrir esta guía cuando quieras desde «Guía del panel» en el menú lateral.
+                Puedes repetir esta guía cuando quieras desde «Guía del panel».
               </p>
             </div>
           </div>

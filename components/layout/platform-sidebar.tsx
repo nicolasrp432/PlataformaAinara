@@ -37,12 +37,16 @@ import { PLATFORM_NAV, isNavItemActive } from "@/lib/navigation"
 import { PLATFORM_TOUR_OPEN_EVENT } from "@/lib/onboarding"
 
 const NAV_TOUR_IDS: Record<string, string> = {
+  "/dashboard": "nav-dashboard",
   "/library": "nav-library",
   "/reflexion": "nav-reflexion",
   "/rueda-de-la-vida": "nav-wheel",
+  "/quest": "nav-quest",
   "/taberna": "nav-taberna",
+  "/messages": "nav-messages",
   "/mentorship": "nav-mentorship",
   "/assistant": "nav-assistant",
+  "/profile": "nav-profile",
 }
 
 interface SidebarUser {
