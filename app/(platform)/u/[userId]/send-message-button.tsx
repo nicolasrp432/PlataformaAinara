@@ -5,9 +5,15 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Loader2, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { startConversationAction } from "../../messages/actions"
 
-export function SendMessageButton({ userId }: { userId: string }) {
+interface SendMessageButtonProps {
+  userId: string
+  className?: string
+}
+
+export function SendMessageButton({ userId, className }: SendMessageButtonProps) {
   const router = useRouter()
   const [isPending, startTransition] = React.useTransition()
 
@@ -31,17 +37,19 @@ export function SendMessageButton({ userId }: { userId: string }) {
   return (
     <Button
       type="button"
-      size="sm"
       onClick={handleClick}
       disabled={isPending}
-      className="gap-2 w-full h-11 sm:h-9 text-sm shadow-md font-medium"
+      className={cn(
+        "h-10 w-full shrink-0 gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-accent sm:w-auto",
+        className
+      )}
     >
       {isPending ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
       ) : (
-        <MessageSquare className="h-4 w-4" />
+        <MessageSquare className="h-4 w-4" aria-hidden="true" />
       )}
-      Enviar mensaje
+      <span>Enviar mensaje</span>
     </Button>
   )
 }

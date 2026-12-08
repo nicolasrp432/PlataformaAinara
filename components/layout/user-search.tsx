@@ -257,63 +257,76 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
               exit={{ opacity: 0, scale: 0.96, y: -8 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               className={cn(
-                "relative w-full max-w-lg overflow-hidden rounded-2xl border border-primary/25 bg-card/95",
-                "backdrop-blur-2xl shadow-2xl shadow-black/50 flex flex-col pt-3"
+                "relative w-full max-w-lg overflow-hidden rounded-3xl border border-primary/30 bg-card",
+                "shadow-2xl shadow-black/25 flex flex-col"
               )}
             >
-              {/* Search bar inside dialog */}
-              <div className="flex items-center gap-2.5 px-4 pb-3 border-b border-border/60">
-                <Search className="h-4.5 w-4.5 text-primary shrink-0" />
-                <input
-                  ref={inputRef}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  type="text"
-                  placeholder="Busca exploradores por nombre..."
-                  className="w-full bg-transparent border-none text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-0 py-1"
-                />
-                {isLoading && (
-                  <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
-                )}
-                {query && !isLoading && (
+              {/* Search bar inside dialog — rounded capsule prevents square focus outline */}
+              <div className="p-3.5 pb-3 border-b border-border/30">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-border/35 bg-secondary/75 px-3.5 py-2 transition-all focus-within:border-primary-strong/60 focus-within:bg-card focus-within:ring-2 focus-within:ring-primary/30">
+                  <Search className="h-4 w-4 text-primary-strong shrink-0" aria-hidden="true" />
+                  <input
+                    ref={inputRef}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    type="text"
+                    placeholder="Busca exploradores por nombre..."
+                    aria-label="Buscar exploradores por nombre"
+                    style={{ outline: "none", boxShadow: "none" }}
+                    className="w-full bg-transparent border-0 text-foreground placeholder:text-muted-foreground text-sm py-0.5 outline-none! focus:outline-none! focus-visible:outline-none! focus:ring-0"
+                  />
+                  {isLoading && (
+                    <Loader2 className="h-4 w-4 animate-spin text-primary-strong shrink-0" />
+                  )}
+                  {query && !isLoading && (
+                    <button
+                      type="button"
+                      onClick={handleClear}
+                      aria-label="Limpiar búsqueda"
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={handleClear}
-                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Cerrar buscador"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-4 w-4" />
                   </button>
-                )}
+                </div>
               </div>
 
               {/* Search Results list */}
               <div
                 ref={resultsRef}
-                className="max-h-[380px] overflow-y-auto p-2 space-y-1"
+                className="max-h-[380px] overflow-y-auto p-2.5 space-y-1"
               >
                 {/* Categoría o estado */}
                 {results.length > 0 && (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 text-3xs font-bold text-muted-foreground/90 tracking-wider uppercase">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 text-3xs font-bold text-muted-foreground tracking-wider uppercase">
                     {isSuggested ? (
                       <>
-                        <Sparkles className="h-3 w-3 text-primary" />
+                        <Sparkles className="h-3 w-3 text-primary-strong" aria-hidden="true" />
                         <span>Exploradores destacados</span>
                       </>
                     ) : (
                       <>
-                        <User className="h-3 w-3 text-primary" />
-                        <span>Resultados de búsqueda</span>
+                        <User className="h-3 w-3 text-primary-strong" aria-hidden="true" />
+                        <span>Resultados</span>
                       </>
                     )}
                   </div>
                 )}
 
                 {query.trim() && !isLoading && results.length === 0 && (
-                  <div className="text-center py-12 text-muted-foreground space-y-2">
-                    <Search className="h-8 w-8 mx-auto opacity-30 text-primary" />
-                    <p className="text-xs font-semibold">No se encontraron exploradores</p>
-                    <p className="text-3xs opacity-70">Comprueba la ortografía o intenta con otro nombre.</p>
+                  <div className="text-center py-10 text-muted-foreground space-y-1.5">
+                    <Search className="h-7 w-7 mx-auto opacity-30 text-primary-strong" />
+                    <p className="text-sm font-medium text-foreground">Sin resultados</p>
+                    <p className="text-xs">Prueba con otro nombre.</p>
                   </div>
                 )}
 
@@ -328,51 +341,51 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
                       onClick={() => handleSelectUser(user.id)}
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={cn(
-                        "group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3 rounded-xl cursor-pointer transition-all duration-150",
-                        isSelected 
-                          ? "bg-primary/10 border border-primary/25 shadow-xs" 
-                          : "border border-transparent hover:bg-muted/40"
+                        "group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 rounded-2xl cursor-pointer transition-all duration-150",
+                        isSelected
+                          ? "bg-primary/15 border border-primary/35 shadow-2xs"
+                          : "border border-transparent hover:bg-secondary/80"
                       )}
                     >
                       {/* Avatar e info de usuario */}
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         <Avatar className={cn(
-                          "h-10 w-10 shrink-0 border-2 transition-transform duration-200",
-                          isSelected ? "border-primary/60 scale-105" : "border-background"
+                          "h-10 w-10 shrink-0 ring-2 transition-transform duration-200",
+                          isSelected ? "ring-primary/60 scale-[1.03]" : "ring-border/20"
                         )}>
                           <AvatarImage src={user.avatar_url ?? undefined} alt={user.full_name ?? undefined} className="object-cover" />
-                          <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
+                          <AvatarFallback className="bg-primary/15 text-primary-strong font-semibold text-xs">
                             {getInitials(user.full_name || "?")}
                           </AvatarFallback>
                         </Avatar>
-                        
+
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <p className={cn(
                               "text-sm font-semibold truncate leading-tight",
-                              isSelected ? "text-primary" : "text-foreground"
+                              isSelected ? "text-primary-strong" : "text-foreground"
                             )}>
-                              {user.full_name}
+                              {user.full_name || "Miembro de Mitra"}
                             </p>
                             {user.role === "mentor" && (
-                              <Badge variant="secondary" className="text-3xs px-1.5 py-0 bg-primary/15 text-primary border-none font-medium">
-                                Mentor
+                              <Badge variant="secondary" className="text-3xs px-2 py-0 bg-primary/20 text-primary-strong border-none font-semibold rounded-full">
+                                Mentoría
                               </Badge>
                             )}
                             {user.role === "admin" && (
-                              <Badge variant="secondary" className="text-3xs px-1.5 py-0 bg-primary/15 text-primary border-none font-medium">
+                              <Badge variant="secondary" className="text-3xs px-2 py-0 bg-primary/20 text-primary-strong border-none font-semibold rounded-full">
                                 Admin
                               </Badge>
                             )}
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-3xs text-muted-foreground font-medium">
+                            <span className="text-xs text-muted-foreground">
                               Nivel {user.level || 1}
                             </span>
-                            <span className="text-3xs text-muted-foreground/40">·</span>
-                            <span className="text-3xs text-muted-foreground flex items-center gap-1 font-medium">
-                              <Star className="h-2.5 w-2.5 text-primary fill-primary/30" />
-                              {(user.xp || 0).toLocaleString()} XP
+                            <span className="text-xs text-muted-foreground/40">·</span>
+                            <span className="text-xs text-muted-foreground flex items-center gap-1">
+                              <Star className="h-3 w-3 text-primary-strong fill-primary/40" aria-hidden="true" />
+                              {(user.xp || 0).toLocaleString("es-ES")} XP
                             </span>
                           </div>
                         </div>
@@ -388,10 +401,10 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
                             disabled={isMessagingThisUser}
                             onClick={(e) => handleDirectMessage(e, user)}
                             className={cn(
-                              "h-8 px-2.5 text-xs gap-1.5 rounded-lg shadow-xs transition-all font-medium",
+                              "h-8 px-3 text-xs gap-1.5 rounded-full shadow-2xs transition-all font-medium",
                               isSelected
-                                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                                : "border-border/60 hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                                ? "bg-primary text-primary-foreground hover:bg-accent"
+                                : "border-border/50 bg-card hover:border-primary/60 hover:bg-primary/10 hover:text-foreground"
                             )}
                             title="Enviar mensaje directo"
                           >
@@ -404,7 +417,7 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
                           </Button>
                         ) : (
                           <span
-                            className="flex items-center gap-1 text-3xs text-muted-foreground/60 px-2 py-1 rounded-md bg-muted/30"
+                            className="flex items-center gap-1 text-3xs text-muted-foreground px-2.5 py-1 rounded-full bg-secondary"
                             title="No acepta mensajes directos"
                           >
                             <Lock className="h-3 w-3" />
@@ -418,12 +431,12 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
               </div>
 
               {/* Footer hint */}
-              <div className="bg-muted/40 border-t border-border/50 px-4 py-2.5 flex items-center justify-between text-3xs text-muted-foreground shrink-0 rounded-b-2xl">
+              <div className="bg-secondary/60 border-t border-border/30 px-4 py-2.5 flex items-center justify-between text-3xs text-muted-foreground shrink-0">
                 <span className="flex items-center gap-1.5">
-                  <span className="font-medium text-foreground/70">↑↓</span>
+                  <span className="font-semibold text-foreground/80">↑↓</span>
                   <span>navegar</span>
                   <span className="opacity-40">·</span>
-                  <span className="font-medium text-foreground/70">Enter</span>
+                  <span className="font-semibold text-foreground/80">Enter</span>
                   <span>ver perfil</span>
                 </span>
                 <span>ESC para cerrar</span>
