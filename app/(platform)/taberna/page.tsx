@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getAuthUser, getUserProfile, getReflections } from "@/lib/data-access";
 import { hasFullAccess, resolveAccessTier } from "@/lib/access";
-import { PageHeader } from "@/components/layout/page-header";
+import { Users } from "lucide-react";
 import { TabernaFeed } from "./taberna-feed";
 import { TestimonialUploadForm } from "./testimonial-upload-form";
 import {
@@ -70,7 +70,7 @@ export default async function TabernaPage() {
   const currentUser = {
     id: user.id,
     full_name:
-      profile?.full_name || user.user_metadata?.full_name || "Aventurero",
+      profile?.full_name || user.user_metadata?.full_name || "Miembro",
     avatarUrl:
       (profile ? profile.avatar_url : user.user_metadata?.avatar_url) ?? null,
   };
@@ -108,18 +108,25 @@ export default async function TabernaPage() {
     });
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto pb-10 relative">
-      <PageHeader
-        eyebrow="La Taberna · Comunidad"
-        title={
-          <>
-            Un camino <em>compartido.</em>
-          </>
-        }
-        description="Comparte tus preguntas, escucha otras experiencias y encuentra compañía en el proceso."
-      />
+    <div className="space-y-6 max-w-3xl mx-auto pb-12 relative">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/12 text-primary-strong">
+            <Users className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-foreground leading-tight">
+              La Taberna
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              Comparte, pregunta y conecta con la comunidad.
+            </p>
+          </div>
+        </div>
 
-      <TestimonialUploadForm />
+        <TestimonialUploadForm />
+      </header>
+
       <TestimonialGallery testimonials={testimonials} />
 
       <Suspense fallback={<FeedSkeleton />}>

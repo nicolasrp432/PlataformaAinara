@@ -1,101 +1,144 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
+  CheckCircle2,
+  Compass,
   Feather,
+  Heart,
   Lock,
   PenLine,
-  Quote,
-  Trash2,
-  Sparkles,
   Share2,
-  Heart,
-  Compass,
-  Lightbulb,
+  Sparkles,
   Target,
-  Clock,
+  Trash2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { DailyReflectionEntry } from "@/lib/data-access"
-import { phraseForDate } from "@/lib/daily-phrases"
+import { useUserStore } from "@/lib/store/user-store"
 import { MoodPicker } from "./mood-picker"
-import { MOOD_ICONS, MOOD_LABELS, MOOD_TONES } from "./moods"
+import { MOODS, MOOD_ICONS, MOOD_LABELS, MOOD_TONES } from "./moods"
 import { deleteDailyReflection, upsertDailyReflection } from "./actions"
-import { useRouter } from "next/navigation"
+
+export interface DailyPriorityContext {
+  focusLabel: string
+  intention: string
+}
 
 interface EntryEditorProps {
   date: string
   entry: DailyReflectionEntry | null
   isToday: boolean
-  /** El editor se monta dentro de una hoja inferior en móvil. */
+  /** Foco real de la Rueda de la Vida del usuario para adaptar su pregunta de prioridad. */
+  wheelFocus?: DailyPriorityContext | null
   inSheet?: boolean
   onSaved?: () => void
 }
 
-const GUIDED_PROMPTS = [
-  {
-    id: "gratitude",
-    label: "Gratitud",
-    icon: Heart,
-    prompt: "Hoy agradezco profundamente...",
-    hint: "¿Por qué pequeño detalle sonreíste hoy?",
-  },
-  {
-    id: "shadow",
-    label: "Sombra",
-    icon: Compass,
-    prompt: "Una emoción o situación que me desafió hoy y su lección es...",
-    hint: "¿Qué emoción intenté evadir o postergar?",
-  },
-  {
-    id: "insight",
-    label: "Revelación",
-    icon: Lightbulb,
-    prompt: "Lo que hoy comprendí sobre mí mismo/a es...",
-    hint: "¿Qué verdad incómoda pero liberadora vi hoy?",
-  },
-  {
-    id: "intention",
-    label: "Intención",
-    icon: Target,
-    prompt: "Mi intención consciente para integrar en mi vida diaria es...",
-    hint: "¿Cómo elijo actuar y estar a partir de mañana?",
-  },
-]
+const PRIORITY_PREFIX = "Prioridad de hoy:"
+const GRATITUDE_PREFIX = "Agradezco:"
+const NOTE_PREFIX = "Nota:"
+
+function parseStructuredContent(raw: string): {
+  structured: boolean
+  priority: string
+  gratitude: string
+  note: string
+} {
+  if (!raw.trim()) {
+    return { structured: true, priority: "", gratitude: "", note: "" }
+  }
+  const hasMarkers =
+    raw.includes(PRIORITY_PREFIX) ||
+    raw.includes(GRATITUDE_PREFIX) ||
+    raw.includes(NOTE_PREFIX)
+  if (!hasMarkers) {
+    return { structured: false, priority: "", gratitude: "", note: raw }
+  }
+
+  let priority = ""
+  let gratitude = ""
+  let note = ""
+  let current: "priority" | "gratitude" | "note" | null = null
+
+  for (const line of raw.split("\n")) {
+    if (line.startsWith(PRIORITY_PREFIX)) {
+      current = "priority"
+      priority = line.slice(PRIORITY_PREFIX.length).trim()
+    } else if (line.startsWith(GRATITUDE_PREFIX)) {
+      current = "gratitude"
+      gratitude = line.slice(GRATITUDE_PREFIX.length).trim()
+    } else if (line.startsWith(NOTE_PREFIX)) {
+      current = "note"
+      note = line.slice(NOTE_PREFIX.length).trim()
+    } else if (current === "priority") {
+      priority = priority ? `${priority}\n${line}` : line
+    } else if (current === "gratitude") {
+      gratitude = gratitude ? `${gratitude}\n${line}` : line
+    } else if (current === "note") {
+      note = note ? `${note}\n${line}` : line
+    }
+  }
+
+  return {
+    structured: true,
+    priority: priority.trim(),
+    gratitude: gratitude.trim(),
+    note: note.trim(),
+  }
+}
+
+function serializeStructuredContent(
+  priority: string,
+  gratitude: string,
+  note: string
+): string {
+  const parts: string[] = []
+  if (priority.trim()) parts.push(`${PRIORITY_PREFIX} ${priority.trim()}`)
+  if (gratitude.trim()) parts.push(`${GRATITUDE_PREFIX} ${gratitude.trim()}`)
+  if (note.trim()) parts.push(`${NOTE_PREFIX} ${note.trim()}`)
+  return parts.join("\n\n").slice(0, 2000)
+}
 
 export function EntryEditor({
   date,
   entry,
   isToday,
+  wheelFocus,
   inSheet,
   onSaved,
 }: EntryEditorProps) {
   const router = useRouter()
+  const { addXP } = useUserStore()
+  const parsedInitial = React.useMemo(
+    () => parseStructuredContent(entry?.content ?? ""),
+    [entry?.content]
+  )
+
   const [isEditing, setIsEditing] = React.useState(!entry && isToday)
+  const [mode, setMode] = React.useState<"guided" | "free">(
+    parsedInitial.structured ? "guided" : "free"
+  )
   const [mood, setMood] = React.useState<string | null>(entry?.mood ?? null)
-  const [content, setContent] = React.useState(entry?.content ?? "")
+  const [priority, setPriority] = React.useState(parsedInitial.priority)
+  const [gratitude, setGratitude] = React.useState(parsedInitial.gratitude)
+  const [note, setNote] = React.useState(parsedInitial.note)
+  const [freeText, setFreeText] = React.useState(entry?.content ?? "")
   const [isPending, startTransition] = React.useTransition()
-  const [activePromptId, setActivePromptId] = React.useState<string | null>(null)
-  const textareaRef = React.useRef<HTMLTextAreaElement>(null)
-  const fieldId = React.useId()
 
-  // Rehidratar al cambiar de día
   React.useEffect(() => {
+    const parsed = parseStructuredContent(entry?.content ?? "")
     setMood(entry?.mood ?? null)
-    setContent(entry?.content ?? "")
+    setPriority(parsed.priority)
+    setGratitude(parsed.gratitude)
+    setNote(parsed.note)
+    setFreeText(entry?.content ?? "")
+    setMode(parsed.structured ? "guided" : "free")
     setIsEditing(!entry && isToday)
-    setActivePromptId(null)
   }, [date, entry, isToday])
-
-  // Auto-crecimiento del textarea
-  React.useEffect(() => {
-    const el = textareaRef.current
-    if (!el || !isEditing) return
-    el.style.height = "auto"
-    el.style.height = `${Math.min(el.scrollHeight, 480)}px`
-  }, [content, isEditing])
 
   const dateLabel = new Date(`${date}T12:00:00`).toLocaleDateString("es-ES", {
     weekday: "long",
@@ -103,26 +146,22 @@ export function EntryEditor({
     month: "long",
   })
 
-  const prompt = phraseForDate(new Date(`${date}T12:00:00`))
+  const selectedMoodObj = MOODS.find((m) => m.id === mood)
 
-  const handleApplyPrompt = (promptId: string, promptText: string) => {
-    setActivePromptId(promptId)
-    if (content && !content.endsWith("\n\n") && !content.endsWith(" ")) {
-      setContent((prev) => `${prev}\n\n${promptText} `)
-    } else {
-      setContent((prev) => `${prev}${promptText} `)
-    }
-    textareaRef.current?.focus()
-  }
+  const composeContent = () =>
+    mode === "guided"
+      ? serializeStructuredContent(priority, gratitude, note)
+      : freeText.trim().slice(0, 2000)
 
   function handleSave() {
     if (!mood) {
-      toast.error("Selecciona cómo te sentías hoy para registrar tu clima interior.")
+      toast.error("Elige una carita para registrar cómo te sientes hoy.")
       return
     }
+    const finalContent = composeContent()
     const formData = new FormData()
     formData.set("mood", mood)
-    formData.set("content", content)
+    formData.set("content", finalContent)
     formData.set("entry_date", date)
 
     startTransition(async () => {
@@ -133,29 +172,31 @@ export function EntryEditor({
       }
       setIsEditing(false)
       if (result?.xpAwarded) {
-        toast.success(`¡Reflexión guardada! · +${result.xpAwarded} XP`, {
-          description: "Has fortalecido tu constancia y racha de autoconocimiento.",
+        addXP(result.xpAwarded, Boolean(result.leveledUp))
+        toast.success(`Guardado · +${result.xpAwarded} XP`, {
+          description: "Tu racha y progreso se han actualizado.",
         })
       } else {
-        toast.success("Reflexión actualizada correctamente.")
+        toast.success("Entrada actualizada.")
       }
+      router.refresh()
       onSaved?.()
     })
   }
 
   function handleShareToCommunity() {
-    if (!content.trim()) {
-      toast.info("Escribe algo en tu reflexión para compartirlo con la comunidad.")
+    const textToShare = entry?.content?.trim()
+    if (!textToShare) {
+      toast.info("Añade una respuesta para compartirla en Comunidad.")
       return
     }
     sessionStorage.setItem(
       "taberna_draft",
       JSON.stringify({
-        content: `💭 Reflexión personal (${dateLabel}):\n\n"${content}"`,
-        source: `Reflexión Diaria`,
+        content: textToShare,
+        source: "Mi diario",
       })
     )
-    toast.success("Abriendo La Taberna con tu reflexión lista...")
     router.push("/taberna")
   }
 
@@ -167,26 +208,25 @@ export function EntryEditor({
         return
       }
       setMood(null)
-      setContent("")
+      setPriority("")
+      setGratitude("")
+      setNote("")
+      setFreeText("")
       setIsEditing(isToday)
       toast.success("Entrada eliminada.")
+      router.refresh()
       onSaved?.()
     })
   }
 
-  const wordsCount = content.trim() ? content.trim().split(/\s+/).length : 0
-  const readingTimeMin = Math.max(1, Math.ceil(wordsCount / 180))
-
   if (!entry && !isToday) {
     return (
-      <div className="flex flex-col items-center gap-2.5 py-12 text-center text-muted-foreground">
-        <div className="h-12 w-12 rounded-2xl bg-muted/40 flex items-center justify-center">
-          <Lock className="h-6 w-6 opacity-40 text-primary" />
+      <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-secondary">
+          <Lock className="h-5 w-5 text-muted-foreground/60" />
         </div>
-        <p className="text-sm capitalize text-foreground font-semibold">{dateLabel}</p>
-        <p className="max-w-xs text-xs text-muted-foreground/80 leading-relaxed">
-          No registraste entrada en esta fecha. La reflexión diaria está disponible para el día en curso para nutrir tu constancia.
-        </p>
+        <p className="text-sm font-semibold capitalize text-foreground">{dateLabel}</p>
+        <p className="max-w-xs text-xs">Sin registro en esta fecha.</p>
       </div>
     )
   }
@@ -194,30 +234,36 @@ export function EntryEditor({
   const SavedMoodIcon = entry ? MOOD_ICONS[entry.mood] : null
 
   if (!isEditing && entry) {
+    const savedParts = parseStructuredContent(entry.content)
     return (
-      <div className="space-y-5">
-        <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-primary/10 border border-primary/25 shadow-xs">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-secondary/70 p-4">
           <div className="flex min-w-0 items-center gap-3">
             {SavedMoodIcon && (
-              <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-xs", MOOD_TONES[entry.mood])}>
-                <SavedMoodIcon className="h-5 w-5" />
+              <div
+                className={cn(
+                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border",
+                  MOOD_TONES[entry.mood]
+                )}
+              >
+                <SavedMoodIcon className="h-6 w-6" />
               </div>
             )}
             <div className="min-w-0">
-              <p className="truncate text-xs capitalize text-muted-foreground font-medium">
+              <p className="truncate text-xs font-medium capitalize text-muted-foreground">
                 {dateLabel}
               </p>
-              <p className="text-sm sm:text-base font-bold text-foreground">
-                {MOOD_LABELS[entry.mood]}
+              <p className="text-base font-bold text-foreground">
+                {MOOD_LABELS[entry.mood] ?? entry.mood}
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setIsEditing(true)}
-              className="gap-1.5 border-primary/30 text-primary hover:bg-primary/10 rounded-lg text-xs font-semibold h-8"
+              className="h-8 gap-1.5 rounded-xl border-border/50 px-3 text-xs font-semibold"
             >
               <PenLine className="h-3.5 w-3.5" />
               Editar
@@ -228,7 +274,7 @@ export function EntryEditor({
               onClick={handleDelete}
               disabled={isPending}
               aria-label="Eliminar entrada"
-              className="text-muted-foreground hover:text-destructive rounded-lg h-8 w-8"
+              className="h-8 w-8 rounded-xl text-muted-foreground hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -236,32 +282,65 @@ export function EntryEditor({
         </div>
 
         {entry.content ? (
-          <div className="space-y-3.5">
-            <blockquote className="whitespace-pre-wrap rounded-xl border border-border/80 bg-card/75 p-5 text-sm sm:text-base leading-relaxed text-foreground shadow-xs">
+          savedParts.structured ? (
+            <div className="space-y-2.5">
+              {savedParts.priority && (
+                <div className="rounded-2xl border border-border/35 bg-card p-4">
+                  <p className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-primary-strong">
+                    <Target className="h-3.5 w-3.5" />
+                    Prioridad de hoy
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                    {savedParts.priority}
+                  </p>
+                </div>
+              )}
+              {savedParts.gratitude && (
+                <div className="rounded-2xl border border-border/35 bg-card p-4">
+                  <p className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-primary-strong">
+                    <Heart className="h-3.5 w-3.5" />
+                    Agradezco
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                    {savedParts.gratitude}
+                  </p>
+                </div>
+              )}
+              {savedParts.note && (
+                <div className="rounded-2xl border border-border/35 bg-card p-4">
+                  <p className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Feather className="h-3.5 w-3.5" />
+                    Nota personal
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                    {savedParts.note}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <blockquote className="whitespace-pre-wrap rounded-2xl border border-border/35 bg-card p-4 text-sm leading-relaxed text-foreground">
               {entry.content}
             </blockquote>
-
-            <div className="flex items-center justify-between flex-wrap gap-2 pt-1 text-3xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                <span>{wordsCount} palabras · ~{readingTimeMin} min de lectura</span>
-              </span>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleShareToCommunity}
-                className="border-primary/30 text-primary hover:bg-primary/10 rounded-lg text-xs h-8 ml-auto font-medium"
-              >
-                <Share2 className="h-3.5 w-3.5 mr-1.5" />
-                Compartir en La Taberna
-              </Button>
-            </div>
-          </div>
+          )
         ) : (
-          <p className="text-sm italic text-muted-foreground text-center py-6">
-            Registraste tu clima interior sin texto adicional.
+          <p className="py-4 text-center text-xs text-muted-foreground">
+            Estado de ánimo registrado.
           </p>
+        )}
+
+        {entry.content && (
+          <div className="flex justify-end">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleShareToCommunity}
+              className="h-8 gap-1.5 rounded-xl border-border/50 text-xs font-medium"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              Compartir en Comunidad
+            </Button>
+          </div>
         )}
       </div>
     )
@@ -269,119 +348,173 @@ export function EntryEditor({
 
   return (
     <div className="space-y-5">
-      {/* Frase / Oráculo del día */}
-      <div className="flex gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 shadow-xs">
-        <Quote className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-        <div className="space-y-0.5">
-          <span className="text-3xs uppercase tracking-wider font-bold text-primary">
-            Una pregunta para empezar
-          </span>
-          <p className="font-display text-sm sm:text-base italic leading-relaxed text-foreground/90">
-            {prompt}
-          </p>
-        </div>
-      </div>
-
-      {/* Selector de Estado */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <p className="text-xs sm:text-sm font-semibold text-foreground">
+      {/* 1. Estado de ánimo con caritas */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold text-foreground">
             {isToday ? "¿Cómo te sientes hoy?" : "¿Cómo te sentías?"}
           </p>
-          <span className="text-2xs text-muted-foreground">Clima interior</span>
+          <span className="inline-flex items-center gap-1 text-3xs font-medium text-muted-foreground">
+            <Lock className="h-3 w-3" aria-hidden="true" />
+            Solo tú lo ves
+          </span>
         </div>
-        <p className="text-xs text-muted-foreground">Primero reconoce tu emoción. Después, escribe si lo necesitas.</p>
         <MoodPicker value={mood} onChange={setMood} disabled={isPending} />
       </div>
 
-      {/* Prompts Guiados con descripción inspiradora */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
-          <span>Preguntas guía de introspección</span>
+      {/* Selector discreto: preguntas rápidas vs nota libre */}
+      <div className="flex items-center justify-between gap-2 border-t border-border/30 pt-4">
+        <span className="text-xs font-semibold text-foreground">
+          Preguntas rápidas del día
+        </span>
+        <div className="inline-flex rounded-xl bg-secondary p-0.5 text-3xs font-semibold">
+          <button
+            type="button"
+            onClick={() => setMode("guided")}
+            className={cn(
+              "rounded-lg px-2.5 py-1 transition-colors",
+              mode === "guided"
+                ? "bg-card text-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Prioridades
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (mode === "guided") {
+                const combined = serializeStructuredContent(priority, gratitude, note)
+                if (combined) setFreeText(combined)
+              }
+              setMode("free")
+            }}
+            className={cn(
+              "rounded-lg px-2.5 py-1 transition-colors",
+              mode === "free"
+                ? "bg-card text-foreground shadow-2xs"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Nota libre
+          </button>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {GUIDED_PROMPTS.map((p) => {
-            const isChosen = activePromptId === p.id
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => handleApplyPrompt(p.id, p.prompt)}
-                title={p.hint}
-                className={cn(
-                  "flex flex-col items-start gap-1 p-2.5 rounded-lg border text-left transition-all duration-150 active:scale-95 shadow-xs",
-                  isChosen
-                    ? "border-primary bg-primary/15 text-primary shadow-xs"
-                    : "border-border/70 bg-card/60 hover:border-primary/40 hover:bg-primary/5 text-foreground"
-                )}
+      </div>
+
+      {mode === "guided" ? (
+        <div className="space-y-3.5">
+          {/* Pregunta 1: Prioridad diaria (adaptada a su Rueda de la Vida si existe) */}
+          <div className="space-y-1.5 rounded-2xl border border-border/35 bg-secondary/45 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="daily-priority"
+                className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
               >
-                <div className="flex items-center gap-1.5">
-                  <p.icon className="h-3.5 w-3.5 text-primary" />
-                  <span className="text-xs font-semibold">{p.label}</span>
-                </div>
-                <span className="text-3xs text-muted-foreground line-clamp-1">
-                  {p.hint}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
+                <Target className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
+                1. ¿Cuál es tu prioridad hoy?
+              </label>
+              {wheelFocus && (
+                <button
+                  type="button"
+                  onClick={() => setPriority(wheelFocus.intention)}
+                  className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-semibold text-primary-strong transition-colors hover:bg-primary/30"
+                  title="Usar tu paso semanal de la Rueda de la Vida"
+                >
+                  <Compass className="h-3 w-3" aria-hidden="true" />
+                  Foco: {wheelFocus.focusLabel}
+                </button>
+              )}
+            </div>
+            <input
+              id="daily-priority"
+              type="text"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              maxLength={300}
+              disabled={isPending}
+              placeholder={
+                wheelFocus?.intention ||
+                "Ej. Terminar 1 clase, caminar 20 min, descansar a tiempo…"
+              }
+              className="w-full rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+            />
+          </div>
 
-      {/* Textarea con bordes limpios (rounded-lg) y padding generoso */}
-      <div className="space-y-1.5">
-        <label
-          htmlFor={fieldId}
-          className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-foreground"
-        >
-          <Feather className="h-4 w-4 text-primary" />
-          ¿Qué necesitas expresar hoy?
-        </label>
-        <p className="text-xs text-muted-foreground">La nota es opcional: también puedes guardar solo tu estado emocional.</p>
-        <textarea
-          ref={textareaRef}
-          id={fieldId}
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          maxLength={2000}
-          rows={8}
-          placeholder="Escribe lo que sientes, tus comprensiones o lo que quieres soltar con total libertad..."
-          className={cn(
-            "w-full resize-none rounded-lg border border-border/80 bg-card px-4 py-3",
-            "min-h-[220px] text-base leading-loose text-foreground",
-            "placeholder:text-muted-foreground/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30",
-            "transition-colors shadow-xs"
-          )}
-        />
-        <div className="flex items-center justify-between text-2xs text-muted-foreground pt-0.5">
-          <span className="flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            <span>{wordsCount} palabras</span>
-            {wordsCount > 0 && <span>· ~{readingTimeMin} min</span>}
-          </span>
-          <span>{content.length}/2000</span>
-        </div>
-      </div>
+          {/* Pregunta 2: Gratitud rápida */}
+          <div className="space-y-1.5 rounded-2xl border border-border/35 bg-secondary/45 p-3.5">
+            <label
+              htmlFor="daily-gratitude"
+              className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+            >
+              <Heart className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
+              2. ¿Algo bueno que agradeces hoy?
+            </label>
+            <input
+              id="daily-gratitude"
+              type="text"
+              value={gratitude}
+              onChange={(e) => setGratitude(e.target.value)}
+              maxLength={300}
+              disabled={isPending}
+              placeholder="Un detalle, una conversación, un momento de calma…"
+              className="w-full rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+            />
+          </div>
 
-      {/* Botones de acción */}
+          {/* Pregunta 3: Reflexión / pregunta dinámica según la carita elegida */}
+          <div className="space-y-1.5 rounded-2xl border border-border/35 bg-secondary/45 p-3.5">
+            <label
+              htmlFor="daily-note"
+              className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
+              3. {selectedMoodObj?.question ?? "¿Algo más que quieras anotar? (opcional)"}
+            </label>
+            <textarea
+              id="daily-note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              maxLength={1200}
+              disabled={isPending}
+              placeholder="Opcional: escribe libremente lo que necesites soltar o recordar…"
+              className="w-full resize-none rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <textarea
+            value={freeText}
+            onChange={(e) => setFreeText(e.target.value)}
+            maxLength={2000}
+            rows={6}
+            disabled={isPending}
+            aria-label="Nota libre del diario"
+            placeholder="Escribe libremente cómo te sientes o qué quieres recordar hoy…"
+            className="min-h-[160px] w-full resize-none rounded-2xl border border-border/45 bg-card px-4 py-3 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+          />
+          <p className="text-right text-3xs text-muted-foreground">
+            {freeText.length}/2000
+          </p>
+        </div>
+      )}
+
+      {/* Acciones */}
       <div
         className={cn(
           "flex items-center justify-end gap-2.5 pt-1",
           inSheet &&
-            "sticky bottom-0 -mx-4 border-t border-border bg-card px-4 py-3 backdrop-blur-xl"
+            "sticky bottom-0 -mx-4 border-t border-border/40 bg-card px-4 py-3 backdrop-blur-xl"
         )}
       >
         {entry && (
           <Button
             variant="ghost"
-            onClick={() => {
-              setIsEditing(false)
-              setMood(entry.mood)
-              setContent(entry.content)
-            }}
+            size="sm"
+            onClick={() => setIsEditing(false)}
             disabled={isPending}
-            className="rounded-lg h-9 text-xs"
+            className="h-9 rounded-xl text-xs"
           >
             Cancelar
           </Button>
@@ -389,9 +522,14 @@ export function EntryEditor({
         <Button
           onClick={handleSave}
           disabled={isPending || !mood}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 rounded-lg h-9 text-xs shadow-xs transition-transform active:scale-95"
+          className="h-10 gap-1.5 rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-accent"
         >
-          {isPending ? "Guardando…" : entry ? "Actualizar Reflexión" : "Guardar Reflexión · +XP"}
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          {isPending
+            ? "Guardando…"
+            : entry
+              ? "Guardar cambios"
+              : "Guardar mi día · +25 XP"}
         </Button>
       </div>
     </div>

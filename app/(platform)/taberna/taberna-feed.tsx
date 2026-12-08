@@ -84,19 +84,66 @@ const HASHTAG_REGEX = /(#[\wáéíóúÁÉÍÓÚñÑ]+)/g
 type FeedFilter = {
   id: "all" | ReflectionCategory
   name: string
-  description: string
+  singular: string
   icon: typeof Sparkles
-  color: string
+  badgeClass: string
+  activeClass: string
 }
 
 const FEED_FILTERS: FeedFilter[] = [
-  { id: "all", name: "Todas", description: "Toda la comunidad", icon: Sparkles, color: "text-primary bg-primary/10" },
-  { id: "reflection", name: "Reflexiones", description: "Ideas y aprendizajes", icon: Lightbulb, color: "text-amber-700 bg-amber-500/10 dark:text-amber-300" },
-  { id: "question", name: "Preguntas", description: "Dudas para conversar", icon: CircleHelp, color: "text-sky-700 bg-sky-500/10 dark:text-sky-300" },
-  { id: "practice", name: "Prácticas", description: "Acciones y ejercicios", icon: Target, color: "text-emerald-700 bg-emerald-500/10 dark:text-emerald-300" },
-  { id: "gratitude", name: "Gratitud", description: "Motivos para agradecer", icon: Heart, color: "text-rose-700 bg-rose-500/10 dark:text-rose-300" },
-  { id: "testimonial", name: "Testimonios", description: "Experiencias del camino", icon: Quote, color: "text-violet-700 bg-violet-500/10 dark:text-violet-300" },
+  {
+    id: "all",
+    name: "Todas",
+    singular: "Todas",
+    icon: Sparkles,
+    badgeClass: "text-primary-strong bg-primary/12",
+    activeClass: "border-primary/60 bg-primary/15 text-primary-strong",
+  },
+  {
+    id: "reflection",
+    name: "Reflexiones",
+    singular: "Reflexión",
+    icon: Lightbulb,
+    badgeClass: "text-amber-800 bg-amber-500/12 dark:text-amber-300",
+    activeClass: "border-amber-400/60 bg-amber-500/12 text-amber-800 dark:text-amber-300",
+  },
+  {
+    id: "question",
+    name: "Preguntas",
+    singular: "Pregunta",
+    icon: CircleHelp,
+    badgeClass: "text-sky-800 bg-sky-500/12 dark:text-sky-300",
+    activeClass: "border-sky-400/60 bg-sky-500/12 text-sky-800 dark:text-sky-300",
+  },
+  {
+    id: "practice",
+    name: "Prácticas",
+    singular: "Práctica",
+    icon: Target,
+    badgeClass: "text-emerald-800 bg-emerald-500/12 dark:text-emerald-300",
+    activeClass: "border-emerald-400/60 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
+  },
+  {
+    id: "gratitude",
+    name: "Gratitud",
+    singular: "Gratitud",
+    icon: Heart,
+    badgeClass: "text-rose-800 bg-rose-500/12 dark:text-rose-300",
+    activeClass: "border-rose-400/60 bg-rose-500/12 text-rose-800 dark:text-rose-300",
+  },
+  {
+    id: "testimonial",
+    name: "Testimonios",
+    singular: "Testimonio",
+    icon: Quote,
+    badgeClass: "text-violet-800 bg-violet-500/12 dark:text-violet-300",
+    activeClass: "border-violet-400/60 bg-violet-500/12 text-violet-800 dark:text-violet-300",
+  },
 ]
+
+const CATEGORY_META = Object.fromEntries(
+  FEED_FILTERS.filter((f): f is FeedFilter & { id: ReflectionCategory } => f.id !== "all").map((f) => [f.id, f])
+) as Record<ReflectionCategory, FeedFilter>
 
 export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProps) {
   const router = useRouter()
@@ -158,7 +205,7 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
 
   const handleShare = async (reflection: ReflectionItem, authorName: string) => {
     const shareData = {
-      title: `Reflexión de ${authorName} en Plataforma Ainara`,
+      title: `Publicación de ${authorName} en Mitra`,
       text: `«${reflection.content.slice(0, 140)}...» — ${authorName}`,
       url: window.location.href,
     }
@@ -174,9 +221,9 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
 
     try {
       await navigator.clipboard.writeText(
-        `«${reflection.content}»\n— ${authorName} en Plataforma Ainara (${window.location.href})`
+        `«${reflection.content}»\n— ${authorName} en Mitra (${window.location.href})`
       )
-      toast.success("Reflexión copiada al portapapeles para compartir.")
+      toast.success("Copiado al portapapeles.")
     } catch {
       toast.error("No se pudo copiar el enlace.")
     }
@@ -346,65 +393,61 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
   }
 
   return (
-    <>
+    <div className="space-y-5">
       <ReflectionForm user={currentUser} onOptimisticReflection={handleOptimisticReflection} />
 
       <div className="space-y-4">
-        {/* Cabecera y Filtros */}
-        <div className="space-y-3 border-b border-border/70 pb-4">
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-foreground">
-              Voces de la Comunidad
-            </h2>
-          </div>
-
-          <div className="flex snap-x snap-mandatory items-stretch gap-2 overflow-x-auto pb-2" role="group" aria-label="Filtrar publicaciones por categoría" tabIndex={0}>
-            {FEED_FILTERS.map((filter) => {
-              const isSelected = activeFilter === filter.id
-              const Icon = filter.icon
-              const count = filter.id === "all" ? reflections.length : categoryCounts[filter.id]
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  onClick={() => setActiveFilter(filter.id)}
-                  aria-pressed={isSelected}
-                  aria-label={`${filter.name}: ${filter.description}. ${count} publicaciones`}
-                  className={cn(
-                    "group min-w-[148px] snap-start rounded-xl border p-3 text-left transition-all duration-150 active:scale-[.98] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                    isSelected
-                      ? "border-primary/50 bg-primary/10 shadow-sm"
-                      : "border-border/60 bg-card/60 hover:border-primary/30 hover:bg-card"
-                  )}
-                >
-                  <span className="flex items-center justify-between gap-3">
-                    <span className={cn("rounded-lg p-1.5", filter.color)}><Icon className="h-4 w-4" aria-hidden="true" /></span>
-                    <span className="rounded-full bg-background/80 px-2 py-0.5 text-2xs font-bold tabular-nums text-muted-foreground">{count}</span>
-                  </span>
-                  <span className="mt-2 block text-xs font-bold text-foreground">{filter.name}</span>
-                  <span className="mt-0.5 block text-3xs text-muted-foreground">{filter.description}</span>
-                </button>
-              )
-            })}
-          </div>
+        {/* Filtros compactos por tema */}
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-1"
+          role="group"
+          aria-label="Filtrar publicaciones por categoría"
+          tabIndex={0}
+        >
+          {FEED_FILTERS.map((filter) => {
+            const isSelected = activeFilter === filter.id
+            const Icon = filter.icon
+            const count = filter.id === "all" ? reflections.length : categoryCounts[filter.id]
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                onClick={() => setActiveFilter(filter.id)}
+                aria-pressed={isSelected}
+                aria-label={`${filter.name}. ${count} publicaciones`}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  isSelected
+                    ? cn(filter.activeClass, "font-semibold shadow-2xs")
+                    : "border-border/65 bg-card/70 text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                )}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{filter.name}</span>
+                <span className="rounded-full bg-background/80 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+                  {count}
+                </span>
+              </button>
+            )
+          })}
         </div>
 
         {filteredReflections.length === 0 ? (
-          <div className="text-center py-12 px-4 border border-dashed border-border/80 rounded-xl bg-card/20 backdrop-blur-sm">
-            <MessageCircle className="w-10 h-10 mx-auto text-muted-foreground/40 mb-2.5" />
-            <h3 className="text-base font-semibold text-foreground">Aún no hay publicaciones en este tema</h3>
-            <p className="text-muted-foreground text-xs max-w-sm mx-auto mt-1">
-              Sé el primero en compartir tu experiencia o aprendizaje con los demás exploradores.
+          <div className="text-center py-10 px-4 border border-dashed border-border/80 rounded-2xl bg-card/30">
+            <MessageCircle className="w-8 h-8 mx-auto text-muted-foreground/40 mb-2" />
+            <p className="text-sm font-medium text-foreground">Sin publicaciones en este tema</p>
+            <p className="text-muted-foreground text-xs mt-0.5">
+              Comparte la primera arriba.
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3.5">
             {filteredReflections.map((reflection) => {
               const authorProfile = Array.isArray(reflection.profiles)
                 ? reflection.profiles[0]
                 : reflection.profiles
               const authorId = authorProfile?.id
-              const authorName = authorProfile?.full_name || "Explorador"
+              const authorName = authorProfile?.full_name || "Miembro"
               const authorAvatar = authorProfile?.avatar_url || ""
               const isAuthorAdmin = authorProfile?.role === "admin"
               const isAuthorMentor = authorProfile?.role === "mentor"
@@ -412,18 +455,20 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
               const isReplying = replyingTo === reflection.id
               const replies: ReflectionReply[] = reflection.replies || []
               const hasReplies = replies.length > 0
-              const isThreadExpanded = expandedThreads[reflection.id] ?? true // expandido por defecto
+              const isThreadExpanded = expandedThreads[reflection.id] ?? true
+              const catMeta = CATEGORY_META[reflection.category] ?? CATEGORY_META.reflection
+              const CatIcon = catMeta.icon
 
               return (
                 <Card
                   key={reflection.id}
-                  className={`border border-border/70 bg-card/75 backdrop-blur-md rounded-xl shadow-xs overflow-hidden transition-all duration-200 ${
-                    isTemp ? "opacity-70 animate-pulse" : "hover:border-primary/40 hover:shadow-sm"
-                  }`}
+                  className={cn(
+                    "border border-border/75 bg-card/85 backdrop-blur-md rounded-2xl shadow-2xs overflow-hidden transition-all duration-200",
+                    isTemp ? "opacity-70 animate-pulse" : "hover:border-primary/35 hover:shadow-xs"
+                  )}
                 >
                   <CardContent className="p-4 sm:p-5">
                     <div className="flex gap-3">
-                      {/* Avatar enlazado al perfil del usuario */}
                       {authorId ? (
                         <Link
                           href={`/u/${authorId}`}
@@ -432,7 +477,7 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
                         >
                           <Avatar className="h-9 w-9 ring-1 ring-primary/20 group-hover/avatar:ring-primary/60 transition-all duration-200">
                             <AvatarImage src={authorAvatar} className="object-cover" />
-                            <AvatarFallback className="bg-primary/15 text-primary font-bold text-xs">
+                            <AvatarFallback className="bg-primary/15 text-primary-strong font-bold text-xs">
                               {authorName.charAt(0).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
@@ -440,20 +485,19 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
                       ) : (
                         <Avatar className="h-9 w-9 shrink-0 ring-1 ring-primary/20">
                           <AvatarImage src={authorAvatar} className="object-cover" />
-                          <AvatarFallback className="bg-primary/15 text-primary font-bold text-xs">
+                          <AvatarFallback className="bg-primary/15 text-primary-strong font-bold text-xs">
                             {authorName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                       )}
 
                       <div className="flex-1 min-w-0">
-                        {/* Cabecera del post con autor, roles y enlace a perfil */}
-                        <div className="flex items-center justify-between mb-1 text-sm">
-                          <div className="flex items-center gap-2 truncate pr-2">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                             {authorId ? (
                               <Link
                                 href={`/u/${authorId}`}
-                                className="font-semibold text-foreground truncate text-xs sm:text-sm hover:text-primary transition-colors"
+                                className="font-semibold text-foreground truncate text-xs sm:text-sm hover:text-primary-strong transition-colors"
                               >
                                 {authorName}
                               </Link>
@@ -466,7 +510,7 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
                             {isAuthorAdmin && (
                               <Badge
                                 variant="secondary"
-                                className="bg-primary/20 text-primary border-none cursor-default py-0 px-1.5 h-4 text-3xs uppercase font-bold tracking-wider rounded"
+                                className="bg-primary/15 text-primary-strong border-none cursor-default py-0 px-1.5 h-4 text-[10px] uppercase font-bold tracking-wider rounded-full"
                               >
                                 Guía
                               </Badge>
@@ -474,39 +518,43 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
                             {isAuthorMentor && !isAuthorAdmin && (
                               <Badge
                                 variant="secondary"
-                                className="bg-success-soft text-success-strong border-none cursor-default py-0 px-1.5 h-4 text-3xs uppercase font-bold tracking-wider rounded"
+                                className="bg-success-soft text-success-strong border-none cursor-default py-0 px-1.5 h-4 text-[10px] uppercase font-bold tracking-wider rounded-full"
                               >
-                                Mentor
+                                Mentoría
                               </Badge>
                             )}
 
-                            <span className="text-muted-foreground text-2xs hidden sm:inline">
-                              &bull; {formatTimeAgo(reflection.created_at)}
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium",
+                                catMeta.badgeClass
+                              )}
+                            >
+                              <CatIcon className="h-2.5 w-2.5" aria-hidden="true" />
+                              {catMeta.singular}
+                            </span>
+
+                            <span className="text-muted-foreground text-[11px]">
+                              · {formatTimeAgo(reflection.created_at)}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
-                            {/* Botón de mensaje directo si no es uno mismo */}
-                            {authorId && (currentUser.id ? authorId !== currentUser.id : authorName !== currentUser.full_name) && (
-                              <button
-                                type="button"
-                                onClick={() => handleDirectMessage(authorId, authorName)}
-                                disabled={messagingUserId === authorId}
-                                className="text-muted-foreground hover:text-primary transition-colors p-1 rounded-md hover:bg-muted/40"
-                                title={`Enviar mensaje a ${authorName}`}
-                              >
-                                {messagingUserId === authorId ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                ) : (
-                                  <MessageSquare className="w-3.5 h-3.5" />
-                                )}
-                              </button>
-                            )}
-
-                            <span className="text-muted-foreground text-3xs sm:hidden">
-                              {formatTimeAgo(reflection.created_at)}
-                            </span>
-                          </div>
+                          {authorId && (currentUser.id ? authorId !== currentUser.id : authorName !== currentUser.full_name) && (
+                            <button
+                              type="button"
+                              onClick={() => handleDirectMessage(authorId, authorName)}
+                              disabled={messagingUserId === authorId}
+                              className="shrink-0 text-muted-foreground hover:text-primary-strong transition-colors p-1.5 rounded-full hover:bg-primary/10"
+                              title={`Enviar mensaje a ${authorName}`}
+                              aria-label={`Enviar mensaje a ${authorName}`}
+                            >
+                              {messagingUserId === authorId ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <MessageSquare className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
                         </div>
 
                         {reflection.lessons && (
@@ -706,6 +754,6 @@ export function TabernaFeed({ initialReflections, currentUser }: TabernaFeedProp
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }

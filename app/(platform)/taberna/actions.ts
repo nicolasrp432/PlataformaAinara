@@ -7,6 +7,7 @@ import { getAccessTier } from "@/lib/data-access"
 import { hasFullAccess } from "@/lib/access"
 import { createNotification } from "@/lib/services/notifications"
 import { REFLECTION_CATEGORIES } from "@/lib/reflection-categories"
+import { awardXP } from "@/lib/services/xpService"
 
 export async function createReflection(formData: FormData) {
   const supabase = await createClient()
@@ -75,10 +76,10 @@ export async function createReflection(formData: FormData) {
           .eq("id", user.id)
           .single()
 
-        const responderName = authorProfile?.full_name || "Un explorador"
+        const responderName = authorProfile?.full_name || "Alguien de la comunidad"
 
         await createNotification(parent.user_id, "comment_reply", {
-          title: `${responderName} ha respondido a tu reflexión`,
+          title: `${responderName} respondió a tu publicación`,
           body: content.trim().slice(0, 100),
           link: "/taberna",
           createdBy: user.id,
@@ -89,8 +90,23 @@ export async function createReflection(formData: FormData) {
     }
   }
 
+  let xpAwarded = 0
+  let leveledUp = false
+  if (!parentId) {
+    try {
+      const today = new Date().toISOString().slice(0, 10)
+      const xpRes = await awardXP(user.id, 20, "community_reflection", today)
+      xpAwarded = xpRes?.xpEarned ?? 0
+      leveledUp = xpRes?.leveledUp ?? false
+    } catch {
+      // No bloquear la publicación si falla el XP
+    }
+  }
+
   revalidatePath("/taberna")
-  return { success: true }
+  revalidatePath("/quest")
+  revalidatePath("/dashboard")
+  return { success: true, xpAwarded, leveledUp }
 }
 
 export async function resonarReflection(reflectionId: string) {

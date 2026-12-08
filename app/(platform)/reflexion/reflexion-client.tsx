@@ -4,7 +4,6 @@ import * as React from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { Flame, NotebookPen, ChevronLeft, ChevronRight, Filter } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import {
   Sheet,
   SheetContent,
@@ -17,7 +16,7 @@ import { useIsMobile } from "@/lib/hooks/use-is-mobile"
 import type { DailyReflectionEntry } from "@/lib/data-access"
 import { ReflectionCalendar } from "./reflection-calendar"
 import { MoodSummary } from "./mood-summary"
-import { EntryEditor } from "./entry-editor"
+import { EntryEditor, type DailyPriorityContext } from "./entry-editor"
 import { MOOD_ICONS, MOOD_LABELS, MOOD_TONES } from "./moods"
 
 interface ReflexionClientProps {
@@ -25,6 +24,7 @@ interface ReflexionClientProps {
   recent: DailyReflectionEntry[]
   streak: number
   today: string
+  wheelFocus?: DailyPriorityContext | null
 }
 
 function shortDate(iso: string) {
@@ -45,6 +45,7 @@ export function ReflexionClient({
   recent,
   streak,
   today,
+  wheelFocus,
 }: ReflexionClientProps) {
   const reduceMotion = useReducedMotion()
   const [selected, setSelected] = React.useState(today)
@@ -106,40 +107,31 @@ export function ReflexionClient({
       {/* Ambient glow */}
       <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-96 w-[min(24rem,100%)] -translate-x-1/2 rounded-full bg-primary/5 blur-[120px]" />
 
-      {/* Header */}
+      {/* Header compacto y directo */}
       <motion.div
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
-        className="ainara-page-header flex flex-col gap-3"
+        className="ainara-page-header flex items-center justify-between gap-4 pb-5"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <Badge className="mb-2 border border-primary/25 bg-primary/15 px-3 py-1 text-3xs uppercase tracking-widest text-primary hover:bg-primary/20">
-              Diario privado
-            </Badge>
-            <h1 className="text-2xl font-light tracking-tight text-foreground sm:text-4xl">
-              Un momento <span className="font-semibold text-primary">para ti.</span>
-            </h1>
-            <p className="mt-1 font-display text-base capitalize text-muted-foreground sm:text-lg">
-              {dateLabel}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+            Mi diario
+          </h1>
+          <p className="mt-1 font-display text-sm capitalize text-muted-foreground sm:text-base">
+            {dateLabel}
+          </p>
+        </div>
 
-          <div className="flex shrink-0 items-center gap-2 self-start rounded-2xl border border-primary/20 bg-primary/5 px-4 py-2 sm:flex-col sm:gap-1 sm:py-3 shadow-xs">
-            <Flame className="h-5 w-5 text-primary" />
-            <span className="text-xl font-bold leading-none text-foreground">
-              {streak}
-            </span>
-            <span className="text-3xs uppercase tracking-wider text-muted-foreground font-medium">
-              {streak === 1 ? "día" : "días"} de racha
+        <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-primary/25 bg-primary/10 px-3.5 py-2 shadow-2xs">
+          <Flame className="h-4.5 w-4.5 text-primary-strong" aria-hidden="true" />
+          <div className="leading-none">
+            <span className="text-base font-bold text-foreground">{streak}</span>
+            <span className="ml-1 text-xs text-muted-foreground">
+              {streak === 1 ? "día" : "días"}
             </span>
           </div>
         </div>
-
-        <p className="max-w-lg text-sm text-muted-foreground leading-relaxed">
-          Un espacio íntimo y seguro para volver a ti. Registra tu verdad diaria; solo tú tienes acceso a estas reflexiones.
-        </p>
       </motion.div>
 
       {/* Calendario */}
@@ -206,6 +198,7 @@ export function ReflexionClient({
               date={inlineDate}
               entry={inlineEntry}
               isToday={inlineDate === today}
+              wheelFocus={wheelFocus}
             />
           </CardContent>
         </Card>
@@ -322,6 +315,7 @@ export function ReflexionClient({
             date={selected}
             entry={selectedEntry}
             isToday={selected === today}
+            wheelFocus={wheelFocus}
             inSheet
             onSaved={() => setSheetOpen(false)}
           />

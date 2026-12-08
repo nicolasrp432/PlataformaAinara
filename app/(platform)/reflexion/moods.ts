@@ -1,9 +1,9 @@
 import {
-  Cloud,
-  CloudRain,
-  Minus,
-  Sparkles,
-  Sun,
+  Annoyed,
+  Frown,
+  Laugh,
+  Meh,
+  Smile,
   type LucideIcon,
 } from "lucide-react"
 
@@ -15,13 +15,47 @@ export interface Mood {
   question: string
 }
 
-/** Los 5 estados válidos del CHECK de `daily_reflections.mood`. */
+/**
+ * Los 5 estados válidos del CHECK de `daily_reflections.mood`.
+ * Se mantienen los mismos IDs en base de datos para 100 % de compatibilidad,
+ * representados con iconos de caritas amigables y cercanos.
+ */
 export const MOODS: Mood[] = [
-  { id: "radiante", label: "Radiante", icon: Sun, description: "Alegría, entusiasmo", question: "¿Qué te dio alegría y cómo podrías hacerle espacio otra vez?" },
-  { id: "en_calma", label: "En calma", icon: Sparkles, description: "Paz, tranquilidad", question: "¿Qué te ayudó a sentir calma hoy?" },
-  { id: "neutral", label: "Neutral", icon: Minus, description: "Estabilidad, equilibrio", question: "¿Qué notas en ti al detenerte un momento?" },
-  { id: "nublado", label: "Nublado", icon: Cloud, description: "Tristeza, cansancio", question: "¿Qué te está pesando y qué apoyo necesitas?" },
-  { id: "tormenta", label: "Tormenta", icon: CloudRain, description: "Tensión, agobio", question: "¿Qué te sobrepasó y qué pequeño gesto podría cuidarte ahora?" },
+  {
+    id: "radiante",
+    label: "Genial",
+    icon: Laugh,
+    description: "Con alegría y energía",
+    question: "¿Qué te ha hecho sentir así hoy?",
+  },
+  {
+    id: "en_calma",
+    label: "Bien",
+    icon: Smile,
+    description: "En paz y a gusto",
+    question: "¿Qué te ayuda a mantener esta calma?",
+  },
+  {
+    id: "neutral",
+    label: "Normal",
+    icon: Meh,
+    description: "Tranquilo, sin más",
+    question: "¿Qué pequeña cosa mejoraría tu día hoy?",
+  },
+  {
+    id: "nublado",
+    label: "Bajón",
+    icon: Frown,
+    description: "Cansancio o tristeza",
+    question: "¿Qué necesitas soltar o pedir hoy para cuidarte?",
+  },
+  {
+    id: "tormenta",
+    label: "Agobio",
+    icon: Annoyed,
+    description: "Tensión o saturación",
+    question: "¿Cuál es el único paso pequeño que sí puedes dar ahora?",
+  },
 ]
 
 export const MOOD_ICONS: Record<string, LucideIcon> = Object.fromEntries(
@@ -32,11 +66,11 @@ export const MOOD_LABELS: Record<string, string> = Object.fromEntries(
   MOODS.map((m) => [m.id, m.label])
 )
 
-/** Color del estado en el calendario, coherente con la paleta del sistema. */
+/** Color suave y legible de cada estado de ánimo (caritas). */
 export const MOOD_TONES: Record<string, string> = {
-  radiante: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
-  en_calma: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300",
-  neutral: "bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300",
-  nublado: "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
-  tormenta: "bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300",
+  radiante: "bg-amber-100/90 text-amber-900 border-amber-300/70",
+  en_calma: "bg-emerald-100/90 text-emerald-900 border-emerald-300/70",
+  neutral: "bg-stone-100 text-stone-800 border-stone-300/70",
+  nublado: "bg-sky-100/90 text-sky-900 border-sky-300/70",
+  tormenta: "bg-rose-100/90 text-rose-900 border-rose-300/70",
 }

@@ -11,37 +11,49 @@ interface MoodPickerProps {
 }
 
 export function MoodPicker({ value, onChange, disabled }: MoodPickerProps) {
-  const selectedMood = MOODS.find((m) => m.id === value)
   return (
-    <div className="space-y-3">
-      <div role="group" aria-label="Elige tu clima emocional" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {MOODS.map((m) => {
-          const Icon = m.icon
-          const selected = value === m.id
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => onChange(m.id)}
-              disabled={disabled}
-              aria-pressed={selected}
+    <div
+      role="group"
+      aria-label="¿Cómo te sientes hoy?"
+      className="grid grid-cols-5 gap-2"
+    >
+      {MOODS.map((m) => {
+        const Icon = m.icon
+        const selected = value === m.id
+        return (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => onChange(m.id)}
+            disabled={disabled}
+            aria-pressed={selected}
+            title={m.description}
+            className={cn(
+              "relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-center transition-all duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+              selected
+                ? cn(MOOD_TONES[m.id], "ring-2 ring-primary-strong/40 shadow-sm scale-[1.02]")
+                : "border-border/35 bg-secondary/50 text-muted-foreground hover:border-primary/40 hover:bg-secondary hover:text-foreground"
+            )}
+          >
+            {selected && (
+              <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-card/90 text-current shadow-2xs">
+                <Check aria-hidden="true" className="h-2.5 w-2.5 stroke-[3]" />
+              </span>
+            )}
+            <Icon
+              aria-hidden="true"
               className={cn(
-                "relative flex min-h-28 flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 motion-reduce:transition-none",
-                selected ? "border-current ring-1 ring-current shadow-sm" : "border-transparent hover:border-current",
-                MOOD_TONES[m.id]
+                "h-7 w-7 transition-transform sm:h-8 sm:w-8",
+                selected && "scale-110"
               )}
-            >
-              {selected && <Check aria-hidden="true" className="absolute right-2 top-2 h-3.5 w-3.5" />}
-              <Icon aria-hidden="true" className="h-7 w-7" />
-              <span className="text-xs font-semibold">{m.label}</span>
-              <span className="text-[11px] leading-snug">{m.description}</span>
-            </button>
-          )
-        })}
-      </div>
-      <div aria-live="polite" className="rounded-xl border border-border bg-muted/30 p-3 text-sm leading-relaxed">
-        {selectedMood ? selectedMood.question : "No hay emociones buenas o malas. Elige el estado que más se acerque a lo que sientes; puedes cambiarlo antes de guardar."}
-      </div>
+              strokeWidth={selected ? 2.2 : 1.75}
+            />
+            <span className="text-[11px] font-semibold leading-tight sm:text-xs">
+              {m.label}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }

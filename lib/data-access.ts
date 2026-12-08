@@ -835,28 +835,121 @@ export const getLessonPageData = cache(
   }
 )
 
-// ─── Quest Data (3 sequential queries → 1 parallel batch) ─────────────
+// ─── Quest & Daily Routine Data (1 parallel batch) ────────────────────
 
-export const getQuestData = cache(async (userId: string) => {
+export interface QuestData {
+  level: number
+  xp: number
+  streakDays: number
+  lessonsCount: number
+  reflectionsCount: number
+  enrollmentsCount: number
+  dailyReflectionsCount: number
+  lifeWheelCount: number
+  hasReflection: boolean
+  hasCompletedLesson: boolean
+  todayHasJournal: boolean
+  todayHasLesson: boolean
+  todayHasCommunityPost: boolean
+  latestWheel: {
+    focus: string
+    intention: string
+    createdAt: string
+  } | null
+  activeFormation: {
+    title: string
+    slug: string
+  } | null
+}
+
+export const getQuestData = cache(async (userId: string): Promise<QuestData> => {
   const supabase = await createClient()
+  const now = new Date()
+  const today = now.toISOString().slice(0, 10)
+  const startOfTodayISO = `${today}T00:00:00.000Z`
 
-  const [profile, { count: reflexCount }, { count: lessonsCount }, { count: enrollmentsCount }] =
-    await Promise.all([
-      getUserProfile(userId),
-      supabase
-        .from("reflections")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", userId),
-      supabase
-        .from("user_progress")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .eq("is_completed", true),
-      supabase
-        .from("enrollments")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", userId),
-    ])
+  const [
+    profile,
+    { count: reflexCount },
+    { count: lessonsCount },
+    { count: enrollmentsCount },
+    { count: dailyReflectionsCount },
+    { data: todayJournal },
+    { data: wheelRows, count: lifeWheelCount },
+    { count: todayLessonsCount },
+    { count: todayCommunityCount },
+    { data: activeEnrollments },
+  ] = await Promise.all([
+    getUserProfile(userId),
+    supabase
+      .from("reflections")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId),
+    supabase
+      .from("user_progress")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("is_completed", true),
+    supabase
+      .from("enrollments")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId),
+    supabase
+      .from("daily_reflections")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", userId),
+    supabase
+      .from("daily_reflections")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("entry_date", today)
+      .maybeSingle(),
+    supabase
+      .from("life_wheel_entries")
+      .select("focus, intention, created_at", { count: "exact" })
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1),
+    supabase
+      .from("user_progress")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("is_completed", true)
+      .gte("completed_at", startOfTodayISO),
+    supabase
+      .from("reflections")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("is_public", true)
+      .is("parent_id", null)
+      .gte("created_at", startOfTodayISO),
+    supabase
+      .from("enrollments")
+      .select("formation:formations (title, slug)")
+      .eq("user_id", userId)
+      .is("completed_at", null)
+      .order("enrolled_at", { ascending: false })
+      .limit(1),
+  ])
+
+  const latestWheelRow = wheelRows?.[0]
+  const latestWheel = latestWheelRow
+    ? {
+        focus: latestWheelRow.focus as string,
+        intention: (latestWheelRow.intention as string) || "",
+        createdAt: latestWheelRow.created_at as string,
+      }
+    : null
+
+  const firstEnrollment = activeEnrollments?.[0] as
+    | { formation: { title: string; slug: string } | { title: string; slug: string }[] | null }
+    | undefined
+  const rawFormation = firstEnrollment?.formation
+  const formationObj = Array.isArray(rawFormation) ? rawFormation[0] : rawFormation
+  const activeFormation =
+    formationObj?.title && formationObj?.slug
+      ? { title: formationObj.title, slug: formationObj.slug }
+      : null
 
   return {
     level: profile?.level || 1,
@@ -865,8 +958,15 @@ export const getQuestData = cache(async (userId: string) => {
     lessonsCount: lessonsCount || 0,
     reflectionsCount: reflexCount || 0,
     enrollmentsCount: enrollmentsCount || 0,
+    dailyReflectionsCount: dailyReflectionsCount || 0,
+    lifeWheelCount: lifeWheelCount || 0,
     hasReflection: (reflexCount || 0) > 0,
     hasCompletedLesson: (lessonsCount || 0) > 0,
+    todayHasJournal: Boolean(todayJournal),
+    todayHasLesson: (todayLessonsCount || 0) > 0,
+    todayHasCommunityPost: (todayCommunityCount || 0) > 0,
+    latestWheel,
+    activeFormation,
   }
 })
 

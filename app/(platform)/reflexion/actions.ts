@@ -74,14 +74,19 @@ export async function upsertDailyReflection(formData: FormData) {
 
   // XP solo la primera vez del día actual.
   let xpAwarded = 0
+  let leveledUp = false
   if (isToday && !existing) {
     const result = await awardXP(user.id, 25, "daily_reflection", entryDate)
-    if (result) xpAwarded = result.xpEarned
+    if (result) {
+      xpAwarded = result.xpEarned
+      leveledUp = result.leveledUp
+    }
   }
 
   revalidatePath("/reflexion")
   revalidatePath("/dashboard")
-  return { success: true, xpAwarded }
+  revalidatePath("/quest")
+  return { success: true, xpAwarded, leveledUp }
 }
 
 export async function deleteDailyReflection(entryDate: string) {

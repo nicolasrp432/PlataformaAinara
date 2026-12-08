@@ -4,8 +4,8 @@ import { requireContentAccess } from "@/lib/guards"
 import { QuestClient } from "./quest-client"
 
 export const metadata: Metadata = {
-  title: "Logros",
-  description: "Cumple tus misiones, gana experiencia y desbloquea insignias de tu evolución.",
+  title: "Rutina y Logros",
+  description: "Tu rutina diaria adaptada, constancia real e insignias de avance.",
 }
 
 export default async function QuestPage() {
