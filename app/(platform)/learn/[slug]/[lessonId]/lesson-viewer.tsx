@@ -637,8 +637,13 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
               <div
                 className={cn(
                   "mx-auto transition-[max-width] duration-300 ease-out",
-                  focusMode ? "max-w-[1400px]" : "max-w-[1120px]",
-                  lesson.contentType === "audio" ? "px-4 py-8 sm:px-6" : "lg:px-6 lg:py-6",
+                  lesson.contentType === "audio"
+                    ? "max-w-[1120px] px-4 py-8 sm:px-6"
+                    : "lg:px-6 lg:py-6 " +
+                      // El reproductor nunca supera la altura visible: así el título queda a la vista.
+                      (focusMode
+                        ? "lg:max-w-[min(1400px,calc((100dvh-9rem)*1.7778+3rem))]"
+                        : "lg:max-w-[min(1120px,calc((100dvh-9rem)*1.7778+3rem))]"),
                 )}
               >
                 <div
