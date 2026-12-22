@@ -199,7 +199,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
   const charsLeft = MAX_CHARS - content.length
 
   return (
-    <Card className="rounded-2xl border-hairline bg-card shadow-sm sm:rounded-3xl">
+    <Card className="mitra-surface rounded-3xl border-hairline shadow-none">
       <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <Avatar className="size-11">
@@ -233,7 +233,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
                 onClick={() => setCategory(item.id)} aria-pressed={category === item.id}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-                  category === item.id ? item.activeClass : "border-[#b8c5bd] text-muted-foreground hover:text-foreground"
+                  category === item.id ? item.activeClass : "border-hairline text-muted-foreground hover:text-foreground"
                 )}>
                 <Icon className="size-4" aria-hidden />{item.label}
               </button>
@@ -265,7 +265,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
               <button key={kind} type="button" aria-pressed={kind === support}
                 onClick={() => setSupport(kind === support ? null : kind)}
                 className={cn("inline-flex min-h-11 items-center gap-2 rounded-2xl border px-3 text-sm transition-colors",
-                  kind === support ? "border-forest bg-forest text-white" : "border-[#b8c5bd] hover:bg-muted")}>
+                  kind === support ? "border-forest bg-forest text-white" : "border-hairline hover:bg-muted")}>
                 <SupportLabel kind={kind} />
               </button>
             ))}

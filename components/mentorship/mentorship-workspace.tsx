@@ -278,7 +278,7 @@ export function MentorshipWorkspace({
   )
   return (
     <section className="min-w-0 space-y-4">
-      {!admin && <h2 className="font-display text-2xl">Tu agenda de mentoría</h2>}
+      {!admin && <h2 className="font-display text-2xl font-medium text-forest">Tu agenda de mentoría</h2>}
       <Tabs defaultValue={defaultTab} className="space-y-5">
         <TabsList aria-label="Gestión de mentorías" className="flex h-auto flex-wrap justify-start gap-1">
           <TabsTrigger className="min-h-11" value="calendar">Hoy · {groups.today.length}</TabsTrigger>

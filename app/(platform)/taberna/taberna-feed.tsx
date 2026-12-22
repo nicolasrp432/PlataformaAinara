@@ -524,8 +524,8 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                 <Card
                   key={reflection.id}
                   className={cn(
-                    "border border-border/75 bg-[#fffdf9] dark:bg-card rounded-3xl shadow-2xs overflow-hidden transition-colors duration-200",
-                    isTemp ? "opacity-70 animate-pulse" : "hover:border-primary/35 hover:shadow-xs"
+                    "mitra-surface overflow-hidden rounded-3xl transition-[border-color,box-shadow] duration-200",
+                    isTemp ? "opacity-70 animate-pulse" : "hover:border-primary/40 hover:shadow-[0_8px_24px_#1b2b2910]"
                   )}
                 >
                   <CardContent className="p-4 sm:p-5">

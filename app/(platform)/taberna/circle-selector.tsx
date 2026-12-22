@@ -68,8 +68,8 @@ export function CircleSelector({ skill, owner, initialFollows, onNavigate }: {
       {skill ? (
         <div className="space-y-2 rounded-2xl bg-[#eee9f9] p-4 text-forest sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl">{skills[skill].theme}</h2>
-            {following && <Button onClick={changeFollow} disabled={pending} className="min-h-11 rounded-full bg-forest text-white hover:bg-[#26574d]">
+            <h2 className="font-display text-2xl font-medium">{skills[skill].theme}</h2>
+            {following && <Button onClick={changeFollow} disabled={pending} className="min-h-11 rounded-full bg-forest text-white transition-colors hover:bg-forest-muted">
               {followed ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
               {pending ? "Guardando…" : followed ? "Dejar de seguir" : "Seguir círculo"}
             </Button>}
