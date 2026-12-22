@@ -9,20 +9,18 @@ import {
   ChevronRight,
   CheckCircle2,
   List,
-  MessageSquare,
   Send,
   Paperclip,
   Bot,
-  Lightbulb,
   Lock,
+  PanelRightClose,
+  PanelRightOpen,
 } from "lucide-react";
 import type { ContentType } from "@/types";
 import { Button } from "@/components/ui/button";
 import { SkillLinks } from "@/components/practice/skill-links";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UpgradeButton } from "@/components/access/upgrade-button";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -114,6 +112,30 @@ interface LessonViewerProps {
 
 type Curriculum = LessonViewerProps["data"]["curriculum"];
 
+/* ── Anillo de progreso ──────────────────────────────────────────────── */
+
+function ProgressRing({ value, size = 28 }: { value: number; size?: number }) {
+  const stroke = 3;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="-rotate-90">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-hairline" />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - Math.min(100, Math.max(0, value)) / 100)}
+        className="stroke-primary transition-[stroke-dashoffset] duration-500 ease-out"
+      />
+    </svg>
+  );
+}
+
 /* ── Panel de Curriculum ─────────────────────────────────────────────── */
 
 function CurriculumPanel({
@@ -126,75 +148,79 @@ function CurriculumPanel({
   progressPercent: number;
 }) {
   return (
-    <div className="space-y-4">
-      {/* Progress */}
-      <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
-        <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-          <span className="text-muted-foreground uppercase tracking-wider">Tu Progreso</span>
-          <span className="text-primary-strong">{progressPercent}%</span>
+    <div className="space-y-5">
+      <div className="flex items-center gap-3">
+        <ProgressRing value={progressPercent} size={36} />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold leading-tight text-forest">{progressPercent}% completado</p>
+          <p className="text-xs text-muted-foreground">Tu avance en el curso</p>
         </div>
-        <Progress aria-label="Progreso del curso" value={progressPercent} className="h-1.5" />
       </div>
 
-      {/* Modules */}
-      <div className="space-y-3.5">
-        {curriculum.map((mod) => (
-          <div key={mod.id} className="space-y-1.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
-              Módulo {mod.order}: {mod.title}
-            </h4>
-            <div className="space-y-1">
-              {mod.lessons.map((l, lessonIndex) => (
-                <Link
-                  key={l.id}
-                  aria-current={l.isCurrent ? "page" : undefined}
-                  prefetch={false}
-                  // Una lección bloqueada sigue enlazando a su URL: la página
-                  // responde con el muro de pago, que nombra la clase. Es más
-                  // útil que un enlace muerto, y el servidor sigue siendo
-                  // quien decide, así que no se puede colar nadie.
-                  href={`/learn/${formationSlug}/${l.id}`}
-                  className={cn(
-                    "flex min-h-11 items-center gap-2.5 p-2 rounded-lg text-sm font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity]",
-                    l.isCurrent
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : l.isLocked
-                        ? "text-muted-foreground hover:bg-primary/5"
-                        : "hover:bg-primary/5 text-foreground hover:text-primary",
-                  )}
-                >
-                  <div
-                    className={cn(
-                      "w-5 h-5 rounded-full flex items-center justify-center text-3xs font-semibold shrink-0 transition-colors",
-                      l.isCompleted
-                        ? "bg-success-soft text-success-strong dark:text-success"
-                        : l.isCurrent
-                          ? "bg-white/20 text-primary-foreground"
-                          : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {l.isCompleted ? <CheckCircle2 className="h-3.5 w-3.5" /> : lessonIndex + 1}
-                  </div>
-                  <span
-                    className={cn(
-                      "truncate flex-1 text-xs",
-                      l.isCurrent ? "text-primary-foreground font-semibold" : "text-foreground",
-                      l.isLocked && !l.isCurrent && "text-muted-foreground",
-                    )}
-                  >
-                    {l.title}
-                  </span>
-                  {l.isLocked && !l.isCurrent && (
-                    <Lock
-                      className="h-3 w-3 shrink-0 text-muted-foreground"
-                      aria-label="Requiere acceso completo"
-                    />
-                  )}
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div className="space-y-1">
+        {curriculum.map((mod) => {
+          const hasCurrent = mod.lessons.some((l) => l.isCurrent);
+          const done = mod.lessons.filter((l) => l.isCompleted).length;
+          return (
+            <details key={mod.id} open={hasCurrent || undefined} className="group">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-2 py-2 transition-colors hover:bg-secondary [&::-webkit-details-marker]:hidden">
+                <ChevronRight
+                  aria-hidden
+                  className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-90"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="mitra-eyebrow block">Módulo {mod.order}</span>
+                  <span className="block truncate text-sm font-semibold text-forest">{mod.title}</span>
+                </span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {done}/{mod.lessons.length}
+                </span>
+              </summary>
+              <ul className="mt-0.5 space-y-0.5 pb-2 pl-2">
+                {mod.lessons.map((l, lessonIndex) => (
+                  <li key={l.id}>
+                    <Link
+                      aria-current={l.isCurrent ? "page" : undefined}
+                      prefetch={false}
+                      // Una lección bloqueada sigue enlazando a su URL: la página
+                      // responde con el muro de pago, que nombra la clase. Es más
+                      // útil que un enlace muerto, y el servidor sigue siendo
+                      // quien decide, así que no se puede colar nadie.
+                      href={`/learn/${formationSlug}/${l.id}`}
+                      className={cn(
+                        "relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors",
+                        l.isCurrent
+                          ? "bg-secondary font-semibold text-forest before:absolute before:inset-y-2.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
+                          : "text-foreground/80 hover:bg-secondary hover:text-forest",
+                        l.isLocked && !l.isCurrent && "text-muted-foreground",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "flex size-5 shrink-0 items-center justify-center rounded-full text-3xs font-semibold tabular-nums",
+                          l.isCompleted
+                            ? "bg-success-soft text-success-strong"
+                            : l.isCurrent
+                              ? "bg-primary text-primary-foreground"
+                              : "border border-hairline text-muted-foreground",
+                        )}
+                      >
+                        {l.isCompleted ? <CheckCircle2 className="size-3.5" aria-hidden /> : lessonIndex + 1}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{l.title}</span>
+                      {l.isLocked && !l.isCurrent && (
+                        <Lock
+                          className="size-3 shrink-0 text-muted-foreground"
+                          aria-label="Requiere acceso completo"
+                        />
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
       </div>
     </div>
   );
@@ -223,14 +249,14 @@ function CommentsPanel({
 }) {
   return (
     <div className="space-y-4">
-      <div className="bg-card/70 border border-border rounded-xl p-3.5 shadow-sm">
+      <div className="mitra-surface p-4">
         <form onSubmit={onSubmit} className="space-y-2.5">
           <Textarea
             value={commentText}
             onChange={(e) => onCommentTextChange(e.target.value)}
             aria-label="Comentario público de la clase"
             placeholder="Comparte tu pregunta o reflexión con el grupo…"
-            className="w-full resize-none rounded-lg border-border bg-background px-3.5 py-2.5 text-base sm:text-sm placeholder:text-muted-foreground/60 leading-relaxed"
+            className="w-full resize-none rounded-xl border-hairline bg-background px-3.5 py-2.5 text-base sm:text-sm placeholder:text-muted-foreground/60 leading-relaxed"
             rows={3}
             disabled={isPending}
           />
@@ -240,7 +266,7 @@ function CommentsPanel({
               type="submit"
               size="sm"
               disabled={isPending || !commentText.trim()}
-              className="rounded-lg px-4 min-h-11 text-xs bg-primary hover:bg-primary/90 text-primary-foreground ml-auto"
+              className="ml-auto min-h-11 rounded-full px-5 text-xs"
             >
               <Send className="w-3.5 h-3.5 mr-1" />
               {isPending ? "Publicando..." : "Publicar"}
@@ -277,7 +303,7 @@ function AssistantPanel({
   return (
     <div
       className={cn(
-        "flex flex-col border border-border rounded-xl p-3.5 bg-card/60 shadow-sm",
+        "mitra-surface flex flex-col p-4",
         className,
       )}
     >
@@ -317,7 +343,7 @@ function ResourcesPanel({
                 href={resource.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-full items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm font-medium hover:bg-primary/10"
+                className="mitra-surface flex h-full items-start gap-3 p-4 text-sm font-medium transition-colors hover:bg-secondary"
               >
                 <Paperclip className="h-4 w-4 shrink-0 text-primary" />
                 <span className="break-words">
@@ -331,12 +357,12 @@ function ResourcesPanel({
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+        <p className="mitra-surface p-5 text-sm text-muted-foreground">
           Esta lección no tiene materiales descargables añadidos.
         </p>
       )}
       {transcript && (
-        <section className="space-y-3 rounded-xl border border-border bg-card p-5">
+        <section className="mitra-surface space-y-3 p-5">
           <h3 className="font-semibold">Texto de la lección</h3>
           <RichText text={transcript} />
         </section>
@@ -365,6 +391,8 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
 
   // Bottom-sheet state (mobile)
   const [openContenido, setOpenContenido] = useState(false);
+  // Modo enfoque (escritorio): pliega el temario y deja el vídeo a todo el ancho.
+  const [focusMode, setFocusMode] = useState(false);
   useEffect(() => {
     setComments(data.comments || []);
   }, [data.comments]);
@@ -523,152 +551,187 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
       ? Boolean(lesson.transcript || lesson.description)
       : Boolean(lesson.videoUrl));
 
+  const showStage =
+    (lesson.contentType === "video" || lesson.contentType === "audio") && Boolean(lesson.videoUrl);
+  const showSummary =
+    Boolean(lesson.description) &&
+    !["text", "exercise"].includes(lesson.contentType) &&
+    lesson.description?.trim() !== lesson.transcript?.trim();
+  const tabTrigger =
+    "relative shrink-0 rounded-none bg-transparent px-0 pb-3 pt-2 text-sm font-medium text-muted-foreground shadow-none after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-200 hover:text-forest data-[state=active]:bg-transparent data-[state=active]:text-forest data-[state=active]:shadow-none data-[state=active]:after:scale-x-100";
+
   return (
     <div className="min-h-screen bg-background [overflow-wrap:anywhere]">
-      {/* ── Top Header ────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 bg-card/95 backdrop-blur-xl border-b border-[#dee5da]">
-        <div className="flex items-center justify-between h-14 px-3 sm:px-6 gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      {/* ── Barra superior ────────────────────────────────────── */}
+      <header className="sticky top-0 z-30 border-b border-hairline bg-background/85 backdrop-blur-xl">
+        <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-6">
+          <nav aria-label="Ubicación" className="flex min-w-0 items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
-              className="shrink-0 text-muted-foreground hover:text-foreground px-2 sm:px-2.5 rounded-lg h-11 min-w-11"
+              className="size-11 shrink-0 rounded-full p-0 text-muted-foreground hover:text-forest"
               asChild
             >
               <Link href={`/formations/${formation.slug}`} aria-label="Volver al temario del curso">
-                <ArrowLeft className="h-4 w-4" />
-                <span className="hidden sm:inline ml-1 text-xs font-semibold">Formación</span>
+                <ArrowLeft className="size-[18px]" />
               </Link>
             </Button>
-            <Separator orientation="vertical" className="h-4 bg-border shrink-0 hidden sm:block" />
-            <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-semibold truncate max-w-[170px] sm:max-w-[260px] md:max-w-[360px] text-foreground">
-                {formation.title}
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-semibold text-forest">{formation.title}</p>
+              <p className="hidden truncate text-xs text-muted-foreground sm:block">
+                Módulo {module.order} · {module.title}
               </p>
             </div>
-          </div>
+          </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="hidden md:flex items-center gap-2">
-              <span className="text-2xs font-medium text-muted-foreground">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div
+              className="mr-1 hidden items-center gap-2 md:flex"
+              role="img"
+              aria-label={`${completedCount} de ${totalCount} clases completadas`}
+            >
+              <ProgressRing value={progressPercent} />
+              <span className="text-xs font-medium tabular-nums text-muted-foreground">
                 {completedCount}/{totalCount}
               </span>
-              <Progress
-                aria-label="Progreso del curso"
-                value={progressPercent}
-                className="w-24 h-1.5"
-              />
             </div>
-
+            {data.hasFullAccess && (
+              <Button asChild variant="ghost" className="hidden min-h-11 rounded-full text-sm lg:inline-flex">
+                <Link href="/taberna">Comunidad</Link>
+              </Button>
+            )}
             <Button
               variant="outline"
-              className="min-h-11 rounded-full border-[#b8c5bd] px-3 text-[#193f38] lg:hidden"
+              className="hidden min-h-11 rounded-full px-4 text-sm lg:inline-flex"
+              onClick={() => setFocusMode((v) => !v)}
+              aria-pressed={focusMode}
+            >
+              {focusMode ? (
+                <PanelRightOpen size={16} aria-hidden />
+              ) : (
+                <PanelRightClose size={16} aria-hidden />
+              )}
+              {focusMode ? "Temario" : "Enfoque"}
+            </Button>
+            <Button
+              variant="outline"
+              className="min-h-11 rounded-full px-4 text-sm lg:hidden"
               onClick={() => setOpenContenido(true)}
             >
               <List size={16} aria-hidden /> Temario
             </Button>
-            {data.hasFullAccess && (
-              <Button asChild variant="outline" className="hidden min-h-11 lg:inline-flex">
-                <Link href="/taberna">Comunidad</Link>
-              </Button>
-            )}
           </div>
         </div>
-        <Progress aria-label="Progreso del curso" value={progressPercent} className="h-1 rounded-none md:hidden" />
+        <Progress
+          aria-label="Progreso del curso"
+          value={progressPercent}
+          className="h-0.5 rounded-none bg-transparent md:hidden"
+        />
       </header>
 
-      <div className="flex">
-        {/* ── Main Content Area ──────────────────────────────── */}
-        <main className="min-w-0 flex-1">
-          <div className="mx-auto max-w-4xl space-y-2 px-4 py-6">
-            <p className="text-xs font-semibold text-[#416857] sm:text-sm">
-              Módulo {module.order} · {module.title}
-            </p>
-            <h1 className="font-display text-3xl leading-tight tracking-tight text-[#193f38] sm:text-4xl">{lesson.title}</h1>
-            {lessonCompleted ? (
-              <p className="inline-flex items-center gap-2 text-sm font-medium text-success-strong">
-                <CheckCircle2 size={16} aria-hidden /> Clase completada
-              </p>
-            ) : lesson.contentType === "quiz" ? (
-              <p className="text-sm text-muted-foreground">
-                Responde las preguntas y aprueba para completar la clase.
-              </p>
-            ) : (
-              lesson.xpReward > 0 && (
-                <p className="text-sm text-muted-foreground">+{lesson.xpReward} XP al completar</p>
-              )
-            )}
-          </div>
-          {lesson.contentType === "exercise" ? (
-            <ExerciseViewer
-              userId={currentUserId}
-              canShare={data.hasFullAccess}
-              lesson={{
-                id: lesson.id,
-                title: lesson.title,
-                description: lesson.description,
-                transcript: lesson.transcript,
-                xpReward: lesson.xpReward,
-                isCompleted: lessonCompleted,
-              }}
-              isCompleted={lessonCompleted}
-              onComplete={() => handleMarkComplete()}
-              isSaving={isSaving}
-            />
-          ) : lesson.contentType === "quiz" ? (
-            <QuizPlayer
-              lessonId={lesson.id}
-              formationSlug={formation.slug}
-              formationId={formation.id}
-              onPassed={(xp, leveledUp) => {
-                if (xp > 0) addXP(xp, leveledUp);
-                setLessonCompleted(true);
-                markLessonComplete(lesson.id);
-                router.refresh();
-              }}
-            />
-          ) : (
-            <ClassMaterial
-              lesson={lesson}
-              onProgress={handleVideoProgress}
-              onComplete={handleVideoComplete}
-            />
-          )}
+      <div className={cn("lg:grid", focusMode ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_21rem]")}>
+        {/* ── Contenido ─────────────────────────────────────── */}
+        <main className="min-w-0">
+          {showStage ? (
+            <div className="mitra-stage">
+              <div
+                className={cn(
+                  "mx-auto transition-[max-width] duration-300 ease-out",
+                  focusMode ? "max-w-[1400px]" : "max-w-[1120px]",
+                  lesson.contentType === "audio" ? "px-4 py-8 sm:px-6" : "lg:px-6 lg:py-6",
+                )}
+              >
+                <div
+                  className={cn(
+                    "overflow-hidden",
+                    lesson.contentType === "video" && "lg:rounded-3xl lg:shadow-[0_24px_64px_#00000066] lg:ring-1 lg:ring-white/10",
+                  )}
+                >
+                  <ClassMaterial
+                    lesson={lesson}
+                    onProgress={handleVideoProgress}
+                    onComplete={handleVideoComplete}
+                  />
+                </div>
+              </div>
+            </div>
+          ) : null}
 
-          <div className="mx-auto max-w-4xl space-y-5 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 lg:pb-10">
-            {lesson.description &&
-              !["text", "exercise"].includes(lesson.contentType) &&
-              lesson.description.trim() !== lesson.transcript?.trim() && (
-                <Card className="border border-border bg-card/70 rounded-xl shadow-sm">
-                  <CardHeader className="pb-2 pt-3.5 px-4 sm:px-5 border-b border-border/40">
-                    <CardTitle className="text-xs sm:text-sm font-semibold text-foreground flex items-center gap-1.5">
-                      <Lightbulb className="h-4 w-4 text-primary" />
-                      Sobre esta clase
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-4 sm:p-5">
-                    <RichText
-                      text={lesson.description}
-                      className="text-xs leading-relaxed text-muted-foreground sm:text-sm"
-                    />
-                  </CardContent>
-                </Card>
+          <div className="mx-auto max-w-3xl space-y-8 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-8 sm:px-6 lg:pb-16">
+            <div className="space-y-3">
+              <p className="mitra-eyebrow">
+                Módulo {module.order} · {module.title}
+              </p>
+              <h1 className="font-display text-3xl font-medium leading-[1.1] tracking-tight text-forest sm:text-4xl">
+                {lesson.title}
+              </h1>
+              {lessonCompleted ? (
+                <p className="inline-flex items-center gap-2 text-sm font-medium text-success-strong">
+                  <CheckCircle2 size={16} aria-hidden /> Clase completada
+                </p>
+              ) : lesson.contentType === "quiz" ? (
+                <p className="text-sm text-muted-foreground">
+                  Responde las preguntas y aprueba para completar la clase.
+                </p>
+              ) : (
+                lesson.xpReward > 0 && (
+                  <p className="text-sm text-muted-foreground">+{lesson.xpReward} XP al completar</p>
+                )
               )}
+            </div>
+
+            {lesson.contentType === "exercise" ? (
+              <ExerciseViewer
+                userId={currentUserId}
+                canShare={data.hasFullAccess}
+                lesson={{
+                  id: lesson.id,
+                  title: lesson.title,
+                  description: lesson.description,
+                  transcript: lesson.transcript,
+                  xpReward: lesson.xpReward,
+                  isCompleted: lessonCompleted,
+                }}
+                isCompleted={lessonCompleted}
+                onComplete={() => handleMarkComplete()}
+                isSaving={isSaving}
+              />
+            ) : lesson.contentType === "quiz" ? (
+              <QuizPlayer
+                lessonId={lesson.id}
+                formationSlug={formation.slug}
+                formationId={formation.id}
+                onPassed={(xp, leveledUp) => {
+                  if (xp > 0) addXP(xp, leveledUp);
+                  setLessonCompleted(true);
+                  markLessonComplete(lesson.id);
+                  router.refresh();
+                }}
+              />
+            ) : !showStage ? (
+              <ClassMaterial
+                lesson={lesson}
+                onProgress={handleVideoProgress}
+                onComplete={handleVideoComplete}
+              />
+            ) : null}
 
             <nav
               aria-label="Avance de la clase"
-              className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-2 border-t border-[#dee5da] bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] lg:static lg:bg-transparent lg:px-0"
+              className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-hairline bg-background/90 p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
             >
-              {previousLesson && (
-                <Button asChild variant="outline" className="min-h-11 px-3">
+              {previousLesson ? (
+                <Button asChild variant="outline" className="min-h-11 rounded-full px-4">
                   <Link href={`/learn/${formation.slug}/${previousLesson.id}`}>
                     <ChevronLeft size={16} aria-hidden /> <span className="max-[370px]:sr-only">Anterior</span>
                   </Link>
                 </Button>
+              ) : (
+                <span />
               )}
               {canMarkComplete ? (
                 <Button
-                  className="ml-auto min-h-11 px-3"
+                  className="min-h-11 rounded-full px-6"
                   disabled={isSaving}
                   onClick={() => handleMarkComplete()}
                 >
@@ -682,57 +745,61 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
                         : "Completar"}
                 </Button>
               ) : nextLesson ? (
-                <Button asChild className="ml-auto min-h-11 px-3">
+                <Button asChild className="min-h-11 rounded-full px-6">
                   <Link href={`/learn/${formation.slug}/${nextLesson.id}`}>
-                    {nextLesson.isLocked && (
-                      <Lock size={16} aria-label="Requiere acceso completo" />
-                    )}
+                    {nextLesson.isLocked && <Lock size={16} aria-label="Requiere acceso completo" />}
                     Siguiente <ChevronRight size={16} aria-hidden />
                   </Link>
                 </Button>
               ) : (
-                <Button asChild variant="outline" className="ml-auto min-h-11 px-3">
+                <Button asChild variant="outline" className="min-h-11 rounded-full px-6">
                   <Link href={`/formations/${formation.slug}`}>Volver al curso</Link>
                 </Button>
               )}
             </nav>
+
             {lessonCompleted && (
-              <details className="rounded-2xl bg-[#dfeee0] p-4 text-[#193f38]">
+              <details className="rounded-2xl bg-forest-soft p-4 text-forest">
                 <summary className="min-h-11 cursor-pointer py-2 font-semibold">
                   Llevarlo a mi día · Elegir una práctica
                 </summary>
-                <p className="mb-3 text-sm">Prueba una habilidad en una situación real. La clase ya está completada.</p>
+                <p className="mb-3 text-sm">
+                  Prueba una habilidad en una situación real. La clase ya está completada.
+                </p>
                 <SkillLinks />
               </details>
             )}
 
-            {/* Interactive Tabs */}
-            <Tabs defaultValue="comments" className="w-full">
-              <TabsList className="grid h-auto w-full grid-cols-3 gap-1 rounded-2xl bg-card p-1">
-                <TabsTrigger
-                  value="comments"
-                  className="min-h-12 min-w-0 flex-col gap-1 whitespace-normal rounded-xl px-1 py-2 text-xs data-[state=active]:bg-[#193f38] data-[state=active]:text-white sm:flex-row sm:gap-2 sm:text-sm"
-                >
-                  <MessageSquare className="size-4 shrink-0" />
-                  Comunidad ({totalCommentCount})
+            {/* Pestañas subrayadas */}
+            <Tabs key={lesson.id} defaultValue={showSummary ? "summary" : "comments"} className="w-full">
+              <TabsList className="flex h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b border-hairline bg-transparent p-0">
+                {showSummary && (
+                  <TabsTrigger value="summary" className={tabTrigger}>
+                    Resumen
+                  </TabsTrigger>
+                )}
+                <TabsTrigger value="comments" className={tabTrigger}>
+                  Comunidad
+                  <span className="ml-1.5 text-xs tabular-nums text-muted-foreground">{totalCommentCount}</span>
                 </TabsTrigger>
-                <TabsTrigger
-                  value="assistant"
-                  className="min-h-12 min-w-0 flex-col gap-1 whitespace-normal rounded-xl px-1 py-2 text-xs data-[state=active]:bg-[#193f38] data-[state=active]:text-white sm:flex-row sm:gap-2 sm:text-sm"
-                >
-                  <Bot className="size-4 shrink-0" />
-                  Asistente IA
+                <TabsTrigger value="assistant" className={tabTrigger}>
+                  Asistente
                 </TabsTrigger>
-                <TabsTrigger
-                  value="resources"
-                  className="min-h-12 min-w-0 flex-col gap-1 whitespace-normal rounded-xl px-1 py-2 text-xs data-[state=active]:bg-[#193f38] data-[state=active]:text-white sm:flex-row sm:gap-2 sm:text-sm"
-                >
-                  <Paperclip className="size-4 shrink-0" />
+                <TabsTrigger value="resources" className={tabTrigger}>
                   Recursos
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="comments" className="mt-3.5 outline-none">
+              {showSummary && (
+                <TabsContent value="summary" className="mt-6 outline-none">
+                  <RichText
+                    text={lesson.description ?? ""}
+                    className="text-sm leading-relaxed text-foreground/80 sm:text-base"
+                  />
+                </TabsContent>
+              )}
+
+              <TabsContent value="comments" className="mt-6 outline-none">
                 <CommentsPanel
                   comments={comments}
                   commentText={commentText}
@@ -745,7 +812,7 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
                 />
               </TabsContent>
 
-              <TabsContent value="assistant" className="mt-3.5 outline-none">
+              <TabsContent value="assistant" className="mt-6 outline-none">
                 <AssistantPanel
                   hasAccess={data.hasFullAccess}
                   lessonId={lesson.id}
@@ -754,7 +821,7 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
                 />
               </TabsContent>
 
-              <TabsContent value="resources" className="mt-3.5 outline-none">
+              <TabsContent value="resources" className="mt-6 outline-none">
                 <ResourcesPanel
                   resources={lesson.resources}
                   transcript={
@@ -766,36 +833,38 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
           </div>
         </main>
 
-        {/* ── Curriculum Sidebar (Desktop) ───────────────────── */}
-        <aside className="hidden lg:block lg:w-80 bg-card/80 border-l border-[#dee5da]">
-          <div className="sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto p-4 space-y-3.5">
-            <h3 className="font-semibold text-foreground text-xs uppercase tracking-wider">
-              Contenido del Curso
-            </h3>
-            <CurriculumPanel
-              curriculum={curriculum}
-              formationSlug={formation.slug}
-              progressPercent={progressPercent}
-            />
-          </div>
-        </aside>
+        {/* ── Temario (escritorio) ──────────────────────────── */}
+        {!focusMode && (
+          <aside className="hidden border-l border-hairline bg-card/60 lg:block">
+            <div className="sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto overscroll-contain p-5">
+              <h2 className="mitra-eyebrow mb-4">Temario</h2>
+              <CurriculumPanel
+                curriculum={curriculum}
+                formationSlug={formation.slug}
+                progressPercent={progressPercent}
+              />
+            </div>
+          </aside>
+        )}
       </div>
 
-      {/* ── Mobile Sheets ─────────────────────────────────── */}
+      {/* ── Temario (móvil) ─────────────────────────────────── */}
       <Sheet open={openContenido} onOpenChange={setOpenContenido}>
         <SheetContent
           side="bottom"
-          className="max-h-[85vh] rounded-t-2xl"
+          className="max-h-[85vh] rounded-t-3xl"
           contentClassName="px-4 pb-6"
         >
           <SheetHeader className="pb-2">
-            <SheetTitle className="text-left text-sm font-semibold">Temario del Curso</SheetTitle>
+            <SheetTitle className="text-left font-display text-lg font-medium text-forest">
+              Temario
+            </SheetTitle>
             <SheetDescription className="sr-only">
               Navega por las lecciones y consulta tu progreso en el curso.
             </SheetDescription>
           </SheetHeader>
           <div
-            className="overflow-y-auto max-h-[70vh] pb-4"
+            className="max-h-[70vh] overflow-y-auto pb-4"
             onClick={(e) => {
               const target = e.target as HTMLElement;
               if (target.closest("a")) setOpenContenido(false);

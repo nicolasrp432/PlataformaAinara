@@ -106,7 +106,7 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
         {/* ── Logo bar ──────────────────────────────────────── */}
         <div
           className={cn(
-            "flex h-16 items-center border-b border-sidebar-border",
+            "flex h-16 items-center",
             isCollapsed ? "justify-center px-1" : "justify-between px-4",
           )}
         >
@@ -120,9 +120,6 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
               <div className="min-w-0">
                 <span className="font-display text-xl font-semibold tracking-wide text-foreground leading-none block">
                   Mitra
-                </span>
-                <span className="text-3xs text-primary tracking-widest uppercase font-medium leading-none">
-                  Desde la raíz
                 </span>
               </div>
             )}
@@ -170,12 +167,12 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
             />
           </nav>
           {!isCollapsed && (
-            <div className="mt-7 rounded-lg bg-secondary px-4 py-4">
+            <div className="mt-7 rounded-2xl border border-hairline px-4 py-3.5">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <strong>Nivel {liveLevel}</strong>
                 <span>{liveXp.toLocaleString("es-ES")} XP</span>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
                 <div
                   className="gold-gradient h-full rounded-full"
                   style={{ width: progress + "%" }}
@@ -187,7 +184,7 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
             </div>
           )}
         </div>
-        <div className="space-y-1 border-t border-border/20 p-2 pb-3">
+        <div className="space-y-1 border-t border-hairline p-2 pb-3">
           <UserSearch variant={isCollapsed ? "compact" : "sidebar"} />
           <Link
             href="/messages"

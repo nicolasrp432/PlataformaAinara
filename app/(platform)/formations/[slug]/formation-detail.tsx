@@ -56,10 +56,10 @@ export function FormationDetail({ formation, preview = false }: { formation: For
           <ArrowLeft aria-hidden size={16} /> Todos los cursos
         </Link>
       )}
-      <header className="grid items-start gap-5 rounded-2xl bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:grid-cols-[1fr_34%]">
+      <header className="grid items-start gap-5 mitra-surface rounded-3xl p-5 sm:p-8 lg:grid-cols-[1fr_34%]">
         <div className="min-w-0 space-y-4">
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-[#416857]">
+            <p className="text-xs font-semibold text-forest-muted">
               {[
                 difficultyLabels[formation.difficulty],
                 countClasses(lessonsCount),
@@ -68,12 +68,12 @@ export function FormationDetail({ formation, preview = false }: { formation: For
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <h1 className="font-display text-3xl leading-tight tracking-tight text-[#193f38] sm:text-4xl">{formation.title}</h1>
+            <h1 className="font-display text-3xl font-medium leading-[1.1] tracking-tight text-forest sm:text-5xl">{formation.title}</h1>
           </div>
           {nextLesson ? (
-            <div className="space-y-3 rounded-xl bg-[#edf5eb] p-4 text-[#193f38]">
+            <div className="space-y-4 rounded-2xl bg-forest-soft p-5 text-forest">
               <p className="font-medium">
-                <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#416857]">
+                <span className="mb-1 block mitra-eyebrow">
                   {nextLesson.position > 0 ? "En curso" : "Siguiente clase"}
                 </span>
                 {nextLesson.title}
@@ -164,16 +164,16 @@ export function FormationDetail({ formation, preview = false }: { formation: For
       </header>
       {lessonsCount > 0 && (
         <section className="space-y-3">
-          <h2 className="font-display text-2xl">Temario</h2>
+          <h2 className="font-display text-2xl font-medium text-forest">Temario</h2>
           {formation.modules.map((module, index) => {
             const active = module.lessons.some((lesson) => lesson.id === nextLesson?.id)
             return (
               <details
                 key={module.id}
                 open={active || (!nextLesson && index === 0)}
-                className="group overflow-hidden rounded-2xl border border-[#dee5da] bg-card"
+                className="mitra-surface group overflow-hidden"
               >
-                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-4 text-[#193f38] hover:bg-[#edf5eb]">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 p-4 text-forest hover:bg-forest-soft">
                   <span className="flex-1">
                     <span className="block text-xs text-muted-foreground">
                       Módulo {index + 1} · {countClasses(module.lessons.length)}
@@ -188,7 +188,7 @@ export function FormationDetail({ formation, preview = false }: { formation: For
                     const done = completed.has(lesson.id)
                     const [label, Icon] = formats[lesson.content_type ?? "video"] ?? formats.video
                     const rowClass =
-                      "flex w-full min-h-14 items-center gap-3 border-t border-[#e7ece4] px-4 py-3 text-left hover:bg-[#edf5eb]"
+                      "flex w-full min-h-14 items-center gap-3 border-t border-hairline px-4 py-3 text-left hover:bg-forest-soft"
                     const row = (
                       <>
                         {open ? (
@@ -217,7 +217,7 @@ export function FormationDetail({ formation, preview = false }: { formation: For
                       </>
                     )
                     return (
-                      <li key={lesson.id} className={lesson.id === nextLesson?.id ? "bg-[#fff8de]" : undefined}>
+                      <li key={lesson.id} className={lesson.id === nextLesson?.id ? "bg-primary/10" : undefined}>
                         {preview ? (
                           open ? (
                             <Link

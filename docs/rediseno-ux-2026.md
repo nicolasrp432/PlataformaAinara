@@ -1,0 +1,92 @@
+# Rediseño UI/UX Mitra — propuesta pantalla por pantalla
+
+Estado: fase 1 (propuesta) + fase 2 (aplicación, ver "Qué se aplicó").
+Principio rector: **menos cromo, más contenido**. Cada pantalla tiene una sola acción
+dominante, jerarquía tipográfica clara y color usado con intención (verde bosque = tinta y
+estructura, oro = progreso y acción, marfil = lienzo).
+
+## Referencias y qué se toma de cada una
+
+| Referencia | Qué se toma | Dónde se aplica |
+|---|---|---|
+| **Linear** | Navegación densa pero silenciosa, estados activos sutiles (no bloques de color), atajos | Sidebar |
+| **MasterClass / Apple TV+** | Escenario oscuro para el vídeo, texto editorial debajo, nada compite con la imagen | Visor de clases |
+| **Coursera / Udemy (reproductor)** | Temario lateral colapsable, módulo actual abierto, progreso por módulo | Temario del visor |
+| **Skool** | Comunidad pegada a la clase, no en otra pantalla | Pestañas bajo el vídeo |
+| **Headspace / Calm** | Espacio en blanco, radios generosos, un solo CTA por vista | Hoy, Academia |
+| **Stripe Dashboard** | Hairlines de 1px en vez de sombras pesadas, microcopy sobrio | Tarjetas y paneles |
+| **Notion** | Tabs subrayadas en lugar de "pills" | Pestañas del visor |
+
+## Sistema (se mantiene la paleta, se endurece su uso)
+
+- **Tokens nuevos**: `forest` (tinta/estructura, antes `#193f38` repetido en +30 archivos),
+  `forest-soft`, `stage` (fondo del escenario de vídeo), `hairline` (borde de 1px cálido).
+- **Superficies**: una sola elevación (hairline + sombra casi imperceptible). Se acabaron las
+  tarjetas dentro de tarjetas.
+- **Radios**: 12 (controles) · 20 (tarjetas) · 28 (escenario). Nada intermedio.
+- **Movimiento**: 150–200 ms, `ease-out`, solo `opacity/transform`; `prefers-reduced-motion` ya respetado.
+- **Tipografía**: Fraunces solo en títulos de página/clase; todo lo demás Jakarta, con micro-etiquetas
+  en mayúsculas solo para metadatos.
+
+## Pantallas
+
+### 1. Visor de clases (rediseño completo) — prioridad máxima
+```
+┌──────────────────────────────────────────────────────────────┐
+│ ‹  Curso · Módulo 2                      ◔ 4/12   Temario ▸ │  barra 52px, sin borde pesado
+├──────────────────────────────────────────────┬───────────────┤
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │ TEMARIO       │
+│  ▓▓▓▓▓▓▓  ESCENARIO OSCURO (vídeo)  ▓▓▓▓▓▓▓▓ │ ◔ 33%         │
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ │ ▾ 1 Raíces    │
+├──────────────────────────────────────────────┤   ✓ Clase 1   │
+│ MÓDULO 2 · SER                               │   ✓ Clase 2   │
+│ Título de la clase (serif)                   │ ▸ 2 Cuerpo    │
+│ 12 min · +30 XP        [‹ Anterior][Siguiente ›]            │
+│ ─────────────────────────────────────────    │               │
+│ Resumen · Comunidad 4 · Asistente · Recursos │               │
+└──────────────────────────────────────────────┴───────────────┘
+```
+- Vídeo sobre **escenario oscuro** a todo el ancho; el contenido deja de competir con él.
+- **Modo enfoque**: el temario se pliega (botón en la barra) y el vídeo gana ancho.
+- Título y acciones **junto al vídeo** (anterior / completar / siguiente) — adiós a la barra fija
+  inferior en escritorio; en móvil se conserva, más baja y translúcida.
+- Pestañas **subrayadas** (Resumen · Comunidad · Asistente · Recursos). "Sobre esta clase" deja de ser
+  una tarjeta suelta y pasa a ser Resumen.
+- Temario: acordeón por módulo, módulo actual abierto, contador `2/5` por módulo, fila actual con
+  marca dorada lateral (no un bloque dorado macizo), candado discreto.
+- Cabecera: migas "Curso › Módulo", anillo de progreso numérico en lugar de barra + texto.
+
+### 2. Detalle de formación
+- Cabecera con **una** acción (Retomar/Continuar) y progreso en una línea.
+- Temario con la misma gramática que el visor (numeración, estados, candado) → coherencia.
+- Fuera hex sueltos; todo con tokens.
+
+### 3. Academia (biblioteca)
+- Rejilla de portadas más limpia: título + progreso fino, metadatos al hover.
+- "Continuar" arriba y único; filtros como chips discretos. *(propuesta; ver pendientes)*
+
+### 4. Hoy (dashboard)
+- Un bloque héroe "Tu siguiente paso" (retomar clase o práctica del día), debajo racha/rueda en tira.
+- Reducir de N tarjetas iguales a 1 principal + 3 secundarias. *(propuesta; ver pendientes)*
+
+### 5. Navegación
+- **Sidebar escritorio**: estado activo = fondo marfil + marca dorada de 2px + tinta bosque
+  (en lugar de bloque verde macizo); sin tagline; utilidades (buscar, mensajes, avisos) en una fila de
+  iconos; tarjeta de nivel más compacta.
+- **Móvil**: dock con estado activo ligero (icono dorado + etiqueta bosque), sin pastilla verde;
+  top-bar sin borde.
+
+### 6. Comunidad / Diario / Mi mapa / Rueda / Mentoría
+- Solo heredan los tokens y las superficies hairline. Sin cambios estructurales en esta ronda
+  (riesgo de regresión en producción > beneficio).
+
+## Qué se aplicó en esta ronda
+1. Tokens (`forest`, `stage`, `hairline`) y utilidades en `globals.css`.
+2. Visor de clases rediseñado (layout, escenario, pestañas, temario, modo enfoque).
+3. Detalle de formación tokenizado y afinado.
+4. Sidebar y dock móvil con nuevo estado activo.
+
+## Pendientes recomendados (siguiente ronda)
+- Academia y Hoy según los bocetos 3 y 4.
+- Sustituir los `#193f38`/`#dee5da` restantes (≈30 archivos) por tokens.
+- Medir con usuarios reales el modo enfoque antes de hacerlo por defecto.

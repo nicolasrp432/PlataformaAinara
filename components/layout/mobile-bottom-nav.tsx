@@ -32,7 +32,7 @@ export function MobileBottomNav(props: MobileBottomNavProps) {
         className="mitra-dock pointer-events-none fixed inset-x-0 bottom-0 z-40 md:hidden"
         aria-label="Navegación principal"
       >
-        <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-center rounded-[1.65rem] bg-card p-1.5 shadow-[0_6px_32px_#2420181c] ring-1 ring-black/5">
+        <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-center rounded-[1.65rem] bg-card/90 p-1.5 shadow-[0_8px_32px_#2420181a] ring-1 ring-black/5 backdrop-blur-xl">
           {PRIMARY_NAV.map(({ href, icon: Icon, name, shortName }) => (
             <Link
               key={href}
