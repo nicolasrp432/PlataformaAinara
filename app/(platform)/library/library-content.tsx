@@ -88,20 +88,22 @@ export function LibraryContent({
       {resume?.nextLesson && (
         <Link
           href={`/learn/${resume.slug}/${resume.nextLesson.id}`}
-          className="group relative isolate block overflow-hidden rounded-3xl bg-stage text-white shadow-[0_16px_48px_#0e1a2a33]"
+          className="group relative block overflow-hidden rounded-3xl bg-stage text-white shadow-[0_16px_48px_#0e1a2a33]"
         >
-          <MediaImage
-            src={resume.thumbnailUrl}
-            seed={resume.slug}
-            alt=""
-            fill
-            sizes="(min-width: 1152px) 1100px, 100vw"
-            className="-z-20 object-cover opacity-60 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-          />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-stage via-stage/80 to-stage/10" />
-          <div className="flex min-h-[11rem] items-end gap-4 p-5 sm:min-h-[13rem] sm:p-8">
+          <div aria-hidden className="absolute inset-0 z-0 overflow-hidden opacity-60 transition-transform duration-700 ease-out group-hover:scale-[1.03] [&_img]:object-cover">
+            <MediaImage
+              src={resume.thumbnailUrl}
+              seed={resume.slug}
+              alt=""
+              fill
+              sizes="(min-width: 1152px) 1100px, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div aria-hidden className="absolute inset-0 z-10 bg-gradient-to-r from-stage via-stage/85 to-stage/20" />
+          <div className="relative z-20 flex min-h-[11rem] items-end gap-4 p-5 sm:min-h-[13rem] sm:p-8">
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary-soft">
                 Retomar · {resume.progress}% completado
               </p>
               <p className="line-clamp-2 max-w-xl font-display text-2xl font-medium leading-tight [overflow-wrap:anywhere] sm:text-3xl">
