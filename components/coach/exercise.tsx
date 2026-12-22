@@ -76,7 +76,7 @@ function Session({ owner, skill, brief, context }: Props) {
   if (saved)
     return (
       <section
-        className={card + " mx-auto max-w-lg text-center text-[#193f38] [overflow-wrap:anywhere]"}
+        className={card + " mx-auto max-w-lg text-center text-forest [overflow-wrap:anywhere]"}
       >
         <div className="flex justify-center">
           <PracticeArt index={11} size={104} />
@@ -103,7 +103,7 @@ function Session({ owner, skill, brief, context }: Props) {
       </section>
     )
   return (
-    <div className="mx-auto max-w-4xl space-y-3 pb-8 sm:space-y-4 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="mx-auto max-w-4xl space-y-3 pb-8 sm:space-y-4 text-forest [overflow-wrap:anywhere]">
       <div className="flex items-center justify-between gap-2 text-sm font-bold dark:text-foreground">
         <span>
           <span className="block text-xs font-medium sm:inline sm:text-sm">
@@ -178,7 +178,7 @@ function Session({ owner, skill, brief, context }: Props) {
               <label className="flex min-h-11 items-center gap-3 text-sm">
                 <input
                   type="checkbox"
-                  className="size-5 shrink-0 accent-[#193f38]"
+                  className="size-5 shrink-0 accent-forest"
                   checked={followup}
                   onChange={(e) => setFollowup(e.target.checked)}
                 />

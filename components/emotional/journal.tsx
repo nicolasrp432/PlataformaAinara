@@ -140,7 +140,7 @@ export function MomentJournal({
   return (
     <section
       id="momentos"
-      className="col-span-full min-w-0 scroll-mt-20 space-y-4 text-[#193f38] [overflow-wrap:anywhere]"
+      className="col-span-full min-w-0 scroll-mt-20 space-y-4 text-forest [overflow-wrap:anywhere]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-3xl">

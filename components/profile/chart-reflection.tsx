@@ -50,7 +50,7 @@ export function ChartReflection({ chart, owner }: { chart: NatalChartRecord | nu
   }
 
   return (
-    <section className="grid overflow-hidden rounded-3xl bg-[#eee9f9] text-[#193f38] md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+    <section className="grid overflow-hidden rounded-3xl bg-[#eee9f9] text-forest md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="relative grid min-h-40 place-items-center overflow-hidden bg-[#1a2945] p-4 text-white">
         <Image src="/mitra/noche.webp" alt="" fill sizes="(max-width: 760px) 100vw, 460px" className="object-cover" />
         {chart?.planets?.length ? (
@@ -72,7 +72,7 @@ export function ChartReflection({ chart, owner }: { chart: NatalChartRecord | nu
           <div className="flex flex-wrap gap-1" role="group" aria-label="Explorar por">
             {categories.map(key => <button type="button" key={key} disabled={busy} aria-pressed={group === key}
               onClick={() => choose(key, 0)}
-              className={`min-h-11 rounded-xl px-3 text-sm font-semibold hover:underline ${group === key ? "bg-[#193f38] text-white" : "bg-white"}`}>
+              className={`min-h-11 rounded-xl px-3 text-sm font-semibold hover:underline ${group === key ? "bg-forest text-white" : "bg-white"}`}>
               {key}
             </button>)}
           </div>
@@ -84,7 +84,7 @@ export function ChartReflection({ chart, owner }: { chart: NatalChartRecord | nu
               return (
                 <button type="button" key={item.theme} disabled={busy} aria-pressed={item === current}
                   onClick={() => choose(group, i)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-[#193f38]/20 px-3 text-sm font-medium hover:border-[#193f38] ${item === current ? "bg-[#193f38] text-white" : "bg-white"}`}>
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/20 px-3 text-sm font-medium hover:border-forest ${item === current ? "bg-forest text-white" : "bg-white"}`}>
                   <Icon size={17} aria-hidden /> {item.title}
                 </button>
               )
@@ -93,7 +93,7 @@ export function ChartReflection({ chart, owner }: { chart: NatalChartRecord | nu
         ) : (
           <div className="space-y-2">
             <p className="text-sm">{explanation[group]}</p>
-            <select className="block min-h-12 w-full rounded-xl border border-[#193f38]/20 bg-white px-2 font-semibold"
+            <select className="block min-h-12 w-full rounded-xl border border-forest/20 bg-white px-2 font-semibold"
               value={entries.indexOf(current)} aria-label={group} disabled={busy}
               onChange={event => choose(group, Number(event.target.value))}>
               {entries.map((item, i) => <option key={i} value={i}>{item.title}</option>)}

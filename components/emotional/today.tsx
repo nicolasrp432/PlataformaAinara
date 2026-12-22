@@ -72,7 +72,7 @@ export function FocusCard({
     }
   }
   return (
-    <div className="grid min-w-0 items-start gap-4 text-[#193f38] lg:grid-cols-2 lg:gap-5">
+    <div className="grid min-w-0 items-start gap-4 text-forest lg:grid-cols-2 lg:gap-5">
       <div className="min-w-0 space-y-3">
         <header
           data-tour="dashboard-header"
@@ -92,7 +92,7 @@ export function FocusCard({
           />
           <div className="w-2/3 sm:w-3/5">
             <TodayDate />
-            <h1 className="mt-1 font-display text-3xl font-semibold leading-tight tracking-tight text-[#193f38] sm:text-4xl xl:text-5xl">
+            <h1 className="mt-1 font-display text-3xl font-semibold leading-tight tracking-tight text-forest sm:text-4xl xl:text-5xl">
               Hola{name ? ", " + name : ""}.
             </h1>
           </div>
@@ -169,7 +169,7 @@ export function FocusCard({
             <History size={16} aria-hidden />
             {review ? "Para retomar" : "Tu próxima práctica"}
           </div>
-          <h2 className="font-display text-2xl text-[#193f38] sm:text-3xl">
+          <h2 className="font-display text-2xl text-forest sm:text-3xl">
             {review ? "¿Cómo te fue?" : practice ? skills[practice].title : "Ensaya a tu ritmo"}
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-[#486156]">

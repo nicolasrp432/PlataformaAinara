@@ -64,8 +64,8 @@ export function MapExercise({ owner, section, history }: {
         <p className="text-sm">Puedes omitir preguntas o volver a pulsar una respuesta para quitarla.</p>
       </header>
 
-      <div className="grid items-start gap-5 text-[#193f38] lg:grid-cols-[1.25fr_1fr]">
-        <div className={`divide-y divide-[#193f38]/15 rounded-3xl px-5 sm:px-7 ${section === "temperamento" ? "bg-[#eee9f9]" : "bg-[#dfeee0]"}`}>
+      <div className="grid items-start gap-5 text-forest lg:grid-cols-[1.25fr_1fr]">
+        <div className={`divide-y divide-forest/15 rounded-3xl px-5 sm:px-7 ${section === "temperamento" ? "bg-[#eee9f9]" : "bg-[#dfeee0]"}`}>
           {exercise.fields.map(({ id, label, question, choices }) => (
             <div key={id} className="py-5">
               <fieldset disabled={busy} className="min-w-0">
@@ -79,7 +79,7 @@ export function MapExercise({ owner, section, history }: {
                     return (
                       <button key={choice} type="button" aria-pressed={active}
                         onClick={() => change(id, active ? "" : choice)}
-                        className={`inline-flex min-h-11 items-center gap-1 rounded-full border border-[#193f38]/20 px-4 text-sm font-medium hover:border-[#193f38] ${active ? "bg-[#193f38] text-white" : "bg-white/90"}`}>
+                        className={`inline-flex min-h-11 items-center gap-1 rounded-full border border-forest/20 px-4 text-sm font-medium hover:border-forest ${active ? "bg-forest text-white" : "bg-white/90"}`}>
                         {active && <Check size={15} aria-hidden />}{choice}
                       </button>
                     )
@@ -103,11 +103,11 @@ export function MapExercise({ owner, section, history }: {
             <textarea id="observation" aria-describedby="observation-hint" rows={4} maxLength={1000}
               value={values.note ?? ""} onChange={event => change("note", event.target.value)}
               placeholder="Escribe si te apetece…" disabled={busy}
-              className="block w-full resize-y rounded-2xl border border-[#193f38]/30 bg-[#fffdf9] p-3 placeholder:text-[#56665f]" />
+              className="block w-full resize-y rounded-2xl border border-forest/30 bg-[#fffdf9] p-3 placeholder:text-[#56665f]" />
             <p className="flex items-start gap-2 text-sm"><LockKeyhole className="mt-0.5 shrink-0" size={16} aria-hidden />Cada vez que guardes se añadirá una observación privada a Mi mapa.</p>
             {!history ? <p role="alert">No se pudo abrir tu historial. Puedes explorar las preguntas, pero tendrás que recargar la página para poder guardar.</p> :
               <button type="button" disabled={busy || !hasAnswers || Boolean(saved)} onClick={save}
-                className="min-h-12 w-full rounded-full bg-[#193f38] px-4 font-semibold text-white hover:bg-[#26594e] disabled:opacity-60">
+                className="min-h-12 w-full rounded-full bg-forest px-4 font-semibold text-white hover:bg-[#26594e] disabled:opacity-60">
                 {busy ? "Guardando…" : saved ? "Observación guardada" : "Guardar observación"}
               </button>}
             <div role="status" className="empty:hidden">
@@ -128,12 +128,12 @@ export function MapExercise({ owner, section, history }: {
             {exercise.next.label} <ArrowRight size={17} className="shrink-0" aria-hidden />
           </Link>
           {recent.length > 0 && (
-            <section className="rounded-3xl border border-[#193f38]/15 bg-[#fffdf9] p-5">
+            <section className="rounded-3xl border border-forest/15 bg-[#fffdf9] p-5">
               <h2 className="mb-2 flex items-center gap-2 font-serif text-xl"><History size={18} aria-hidden /> Observaciones recientes</h2>
               {recent.map(entry => {
                 const previous = mapAnswers(section, entry.payload)
                 return (
-                  <details key={entry.id} className="border-t border-[#193f38]/10">
+                  <details key={entry.id} className="border-t border-forest/10">
                     <summary className="cursor-pointer py-3 text-sm font-semibold">
                       <time dateTime={entry.created_at} suppressHydrationWarning>
                         {new Date(entry.created_at).toLocaleString("es", { dateStyle: "long", timeStyle: "short" })}

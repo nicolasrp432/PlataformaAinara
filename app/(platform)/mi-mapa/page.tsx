@@ -64,7 +64,7 @@ export default async function MapPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-8 text-[#193f38] [overflow-wrap:anywhere] dark:text-foreground">
+    <div className="mx-auto max-w-5xl space-y-4 pb-8 text-forest [overflow-wrap:anywhere] dark:text-foreground">
       <Link
         href="/mi-mapa"
         className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"
@@ -89,7 +89,7 @@ async function MapHome({ owner }: { owner: string }) {
   const focus = LIFE_AREAS.find((area) => area.key === data?.focus)?.label
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-8 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="mx-auto max-w-5xl space-y-6 pb-8 text-forest [overflow-wrap:anywhere]">
       <header className="space-y-2 dark:text-foreground">
         <p className="text-xs font-bold uppercase tracking-[.15em]">Autoconocimiento</p>
         <h1 className="font-serif text-4xl sm:text-5xl">Mi mapa</h1>
@@ -141,7 +141,7 @@ async function MapHome({ owner }: { owner: string }) {
           />
         </section>
         <div className="space-y-5">
-          <section className="space-y-3 rounded-3xl border border-[#193f38]/10 bg-[#fffdf9] p-3.5 sm:p-7">
+          <section className="space-y-3 rounded-3xl border border-forest/10 bg-[#fffdf9] p-3.5 sm:p-7">
             <h2 className="flex items-center gap-2 pb-2 font-serif text-2xl">
               <Fingerprint aria-hidden /> Cómo suelo reaccionar
             </h2>
@@ -177,7 +177,7 @@ async function MapHome({ owner }: { owner: string }) {
             </div>
             <Link
               href="/mi-mapa?vista=carta"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#193f38] px-4 font-semibold text-white hover:bg-[#26594e]"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-forest px-4 font-semibold text-white hover:bg-[#26594e]"
             >
               <MoonStar size={18} aria-hidden /> Abrir la carta <ArrowRight size={18} aria-hidden />
             </Link>
@@ -208,7 +208,7 @@ function Destination({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-3 rounded-2xl border border-[#193f38]/10 bg-white/80 p-3 transition-colors hover:border-[#193f38]/50 hover:bg-white sm:p-4"
+      className="group flex items-center gap-3 rounded-2xl border border-forest/10 bg-white/80 p-3 transition-colors hover:border-forest/50 hover:bg-white sm:p-4"
     >
       {art === undefined ? (
         <span className="grid size-11 shrink-0 sm:size-14 place-items-center rounded-full bg-[#ffedb4]">

@@ -79,12 +79,12 @@ export function EmotionalPatterns({
     <section
       id="patrones"
       aria-labelledby="patrones-title"
-      className="scroll-mt-24 space-y-4 text-[#193f38] [overflow-wrap:anywhere]"
+      className="scroll-mt-24 space-y-4 text-forest [overflow-wrap:anywhere]"
     >
       <h2 id="patrones-title" className="font-serif text-3xl dark:text-foreground">
         Patrones emocionales
       </h2>
-      <div className="space-y-4 rounded-3xl border border-[#193f38]/15 bg-[#fffdf9] p-5 sm:p-6">
+      <div className="space-y-4 rounded-3xl border border-forest/15 bg-[#fffdf9] p-5 sm:p-6">
         <div className="grid items-start gap-5 lg:grid-cols-2">
           {mood.rows.length ? (
             <Distribution label="Emociones registradas" group={mood} />
@@ -130,7 +130,7 @@ export function EmotionalPatterns({
           </div>
         </div>
         {details.length > 0 && (
-          <details className="group border-t border-[#193f38]/15 pt-2">
+          <details className="group border-t border-forest/15 pt-2">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold">
               Comparar contexto, cuerpo y necesidades
               <ChevronDown size={18} aria-hidden className="shrink-0 group-open:rotate-180" />
@@ -156,7 +156,7 @@ export function EmotionalPatterns({
             <Link
               prefetch={false}
               href={"/itinerario?habilidad=" + skill}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#193f38] px-4 py-2 text-sm font-bold text-white hover:bg-[#26594e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-4 py-2 text-sm font-bold text-white hover:bg-[#26594e]"
             >
               {skills[skill].theme} <ArrowRight size={16} className="shrink-0" aria-hidden />
             </Link>

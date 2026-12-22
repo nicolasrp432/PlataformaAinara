@@ -285,7 +285,7 @@ export function PracticeSession({
                 <label className="flex min-h-11 items-center gap-3 text-sm">
                   <input
                     type="checkbox"
-                    className="size-5 shrink-0 accent-[#193f38]"
+                    className="size-5 shrink-0 accent-forest"
                     checked={keepPhrase}
                     onChange={(event) => setKeepPhrase(event.target.checked)}
                   />
@@ -295,7 +295,7 @@ export function PracticeSession({
               <label className="flex min-h-11 items-center gap-3 text-sm">
                 <input
                   type="checkbox"
-                  className="size-5 shrink-0 accent-[#193f38]"
+                  className="size-5 shrink-0 accent-forest"
                   checked={followup}
                   onChange={(event) => setFollowup(event.target.checked)}
                 />

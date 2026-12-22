@@ -98,7 +98,7 @@ export function MonthReflection({ owner, period }: { owner: string; period: stri
               placeholder="Quiero recordar…"
               value={text}
               onChange={(e) => write({ ...drafts, [index]: e.target.value })}
-              className="mt-2 block w-full resize-y rounded-xl border border-[#193f38]/25 bg-[#fffdf9] p-4 font-normal"
+              className="mt-2 block w-full resize-y rounded-xl border border-forest/25 bg-[#fffdf9] p-4 font-normal"
             />
           </label>
           <div className="flex flex-wrap items-center justify-between gap-3">

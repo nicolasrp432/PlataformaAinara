@@ -113,22 +113,22 @@ export default async function ProfilePage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-8 sm:space-y-5 [overflow-wrap:anywhere]">
-      <header className="grid gap-4 rounded-2xl bg-[#e1efe4] p-4 text-[#193f38] sm:rounded-3xl sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="grid gap-4 rounded-2xl bg-[#e1efe4] p-4 text-forest sm:rounded-3xl sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <Avatar className="size-14 shrink-0 border-2 border-white bg-card sm:size-16">
             <AvatarImage alt="" src={userData.avatarUrl || undefined} />
-            <AvatarFallback className="bg-[#193f38] font-semibold text-white">
+            <AvatarFallback className="bg-forest font-semibold text-white">
               {getInitials(userData.full_name)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest">Mi perfil</p>
             <h1 className="font-display text-2xl leading-tight sm:text-3xl">{userData.full_name}</h1>
-            <p className="text-sm text-[#416857]">{userData.email}</p>
+            <p className="text-sm text-forest-muted">{userData.email}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild className="min-h-11 rounded-full bg-[#193f38] px-3 text-white hover:bg-[#26574d]">
+          <Button asChild className="min-h-11 rounded-full bg-forest px-3 text-white hover:bg-[#26574d]">
             <Link href="/mi-mapa"><Compass size={16} aria-hidden /> Mi mapa</Link>
           </Button>
           <Button asChild variant="outline" className="min-h-11 rounded-full border-transparent bg-card px-3">
@@ -137,14 +137,14 @@ export default async function ProfilePage({
             </Link>
           </Button>
         </div>
-        <dl className="grid grid-cols-3 gap-1 border-t border-[#193f38]/15 pt-3 text-center tabular-nums lg:col-span-2">
+        <dl className="grid grid-cols-3 gap-1 border-t border-forest/15 pt-3 text-center tabular-nums lg:col-span-2">
           {[
             { label: "Nivel", value: userData.level, Icon: Sprout },
             { label: "XP", value: userData.xp.toLocaleString("es-ES"), Icon: Star },
             { label: "Racha", value: `${userData.streak} ${userData.streak === 1 ? "día" : "días"}`, Icon: CalendarDays },
           ].map(({ label, value, Icon }) => (
-            <div key={label} className="border-[#193f38]/15 not-last:border-r">
-              <dt className="inline-flex items-center gap-1 text-xs font-medium text-[#416857]">
+            <div key={label} className="border-forest/15 not-last:border-r">
+              <dt className="inline-flex items-center gap-1 text-xs font-medium text-forest-muted">
                 <Icon size={14} aria-hidden />{label}
               </dt>
               <dd className="font-bold">{value}</dd>
@@ -163,7 +163,7 @@ export default async function ProfilePage({
             scroll={false}
             href={`/profile?tab=${id}`}
             aria-current={active.id === id ? "page" : undefined}
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl p-1 text-center text-xs font-medium text-[#193f38] hover:bg-[#edf5eb] aria-[current=page]:bg-[#193f38] aria-[current=page]:text-white sm:text-sm"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl p-1 text-center text-xs font-medium text-forest hover:bg-forest-soft aria-[current=page]:bg-forest aria-[current=page]:text-white sm:text-sm"
           >
             <Icon size={17} aria-hidden />
             {label}
@@ -224,7 +224,7 @@ async function ActivityPanel({ userData }: { userData: Identity }) {
 
   return (
     <section className="space-y-5">
-      <Card className="border-[#dee5da] bg-card">
+      <Card className="border-hairline bg-card">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg font-medium">
             <Award className="w-5 h-5 text-primary" /> Insignias
@@ -264,7 +264,7 @@ async function ActivityPanel({ userData }: { userData: Identity }) {
           </div>
         </div>
       )}
-      <Card className="border-[#dee5da] bg-card">
+      <Card className="border-hairline bg-card">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-primary" /> Últimas lecciones completadas
@@ -274,7 +274,7 @@ async function ActivityPanel({ userData }: { userData: Identity }) {
           {activity.recentLessons.length === 0 ? (
             <div className="space-y-1 py-2 text-center text-sm text-muted-foreground">
               <p>Aún no has completado lecciones.</p>
-              <Link href="/library#cursos" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#193f38] hover:underline">
+              <Link href="/library#cursos" className="inline-flex min-h-11 items-center gap-2 font-semibold text-forest hover:underline">
                 Explorar cursos <ArrowRight size={16} aria-hidden />
               </Link>
             </div>
@@ -301,7 +301,7 @@ async function ActivityPanel({ userData }: { userData: Identity }) {
         </CardContent>
       </Card>
 
-      <Card className="border-[#dee5da] bg-card">
+      <Card className="border-hairline bg-card">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-primary" /> Tus reflexiones recientes
@@ -514,7 +514,7 @@ async function MessagesPanel({ userData }: { userData: Identity }) {
           Abrir mensajes <ArrowRight size={16} aria-hidden />
         </Link>
       </Button>
-      <Card className="border-[#dee5da] bg-card">
+      <Card className="border-hairline bg-card">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-primary" /> Tus conversaciones

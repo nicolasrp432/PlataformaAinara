@@ -179,7 +179,7 @@ export function Itinerary({
       </div>
       {skill && item && focus && next && path ? (
         <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.13fr]">
-          <section className="space-y-5 rounded-xl bg-white ring-1 ring-[#193f38]/[.07] p-5 sm:p-6">
+          <section className="space-y-5 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6">
             <h2 className="font-display text-2xl sm:text-3xl">A tu manera</h2>
             <fieldset disabled={busy} className="min-w-0 space-y-5">
               <Choices
@@ -213,7 +213,7 @@ export function Itinerary({
               type="button"
               onClick={save}
               disabled={busy || active || !canSave}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#194d42] px-4 py-3 font-semibold text-white disabled:bg-[#dfeee0] disabled:text-[#193f38]"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#194d42] px-4 py-3 font-semibold text-white disabled:bg-[#dfeee0] disabled:text-forest"
             >
               {active ? (
                 <>
@@ -263,7 +263,7 @@ export function Itinerary({
                 <ArrowRight size={17} />
               </Link>
             </section>
-            <section className="space-y-4 rounded-xl bg-white ring-1 ring-[#193f38]/[.07] p-5">
+            <section className="space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5">
               <h2 className="font-display text-2xl">Tu recorrido</h2>
               <ol className="space-y-3">
                 {[

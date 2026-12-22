@@ -109,14 +109,14 @@ export function SettingsClient({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Privacidad */}
-      <Card className="border-[#dee5da] bg-card">
+      <Card className="border-hairline bg-card">
         <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-[#193f38]">
+          <CardTitle className="flex items-center gap-2 text-lg text-forest">
             <Eye className="w-5 h-5 text-primary-strong" /> Privacidad
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#edf5eb] p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-forest-soft p-3">
             <div className="flex items-center gap-3">
               <Eye className="w-4 h-4 text-muted-foreground shrink-0" />
               <div>
@@ -136,7 +136,7 @@ export function SettingsClient({
             </Select>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-[#edf5eb] p-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-forest-soft p-3">
             <div className="flex items-center gap-3">
               <MessageCircle className="w-4 h-4 text-muted-foreground" />
               <div>
@@ -158,7 +158,7 @@ export function SettingsClient({
 
       <Card>
         <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-[#193f38]"><Bell size={18} /> Notificaciones</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-lg text-forest"><Bell size={18} /> Notificaciones</CardTitle>
         </CardHeader>
         <CardContent>
           <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4">
@@ -184,9 +184,9 @@ export function SettingsClient({
       </Card>
 
       {/* Security */}
-      <Card className="border-[#dee5da] bg-card">
+      <Card className="border-hairline bg-card">
         <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-[#193f38]">
+          <CardTitle className="flex items-center gap-2 text-lg text-forest">
             <ShieldCheck className="w-5 h-5 text-primary-strong" /> Seguridad
           </CardTitle>
           <CardDescription>
@@ -232,7 +232,7 @@ export function SettingsClient({
       {/* Tus datos — derechos RGPD */}
       <Card>
         <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-[#193f38]">
+          <CardTitle className="flex items-center gap-2 text-lg text-forest">
             <Download className="w-5 h-5 text-primary-strong" /> Tus datos
           </CardTitle>
           <CardDescription>

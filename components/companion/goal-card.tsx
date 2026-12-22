@@ -10,9 +10,9 @@ import { changeGoal } from "@/app/(platform)/acompanamiento/actions"
 
 type Request = Parameters<typeof changeGoal>[1]
 const field =
-  "mt-1 block min-h-12 w-full rounded-[16px] border border-[#193f38]/25 bg-[#f9faf7] px-3 py-2 font-normal text-[#193f38]"
+  "mt-1 block min-h-12 w-full rounded-[16px] border border-forest/25 bg-[#f9faf7] px-3 py-2 font-normal text-forest"
 const action =
-  "min-h-11 rounded-full border border-[#193f38]/25 px-4 py-2 text-sm font-bold hover:bg-[#f5f1e7] disabled:opacity-60"
+  "min-h-11 rounded-full border border-forest/25 px-4 py-2 text-sm font-bold hover:bg-[#f5f1e7] disabled:opacity-60"
 const primary =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#194d42] px-5 py-3 font-semibold text-white hover:bg-[#236553] disabled:opacity-60"
 function label(key: LifeAreaKey) {
@@ -92,7 +92,7 @@ export function GoalCard({
   return (
     <section
       id="objetivo"
-      className="scroll-mt-24 space-y-4 rounded-xl bg-white ring-1 ring-[#193f38]/[.07] p-5 text-[#193f38] sm:p-6"
+      className="scroll-mt-24 space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 text-forest sm:p-6"
     >
       <h2 className="flex items-center gap-2 font-display text-2xl sm:text-3xl">
         <Goal size={23} aria-hidden />
@@ -266,7 +266,7 @@ export function GoalCard({
                     key={n}
                     aria-pressed={target === n}
                     aria-label={n + (n === 1 ? " día" : " días")}
-                    className="min-h-11 rounded-xl border border-[#193f38]/20 font-bold aria-pressed:bg-[#194d42] aria-pressed:text-white"
+                    className="min-h-11 rounded-xl border border-forest/20 font-bold aria-pressed:bg-[#194d42] aria-pressed:text-white"
                     onClick={() => aim(n)}
                   >
                     {n}

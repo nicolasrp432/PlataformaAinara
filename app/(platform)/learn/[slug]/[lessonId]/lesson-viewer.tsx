@@ -709,11 +709,13 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
                 }}
               />
             ) : !showStage ? (
-              <ClassMaterial
-                lesson={lesson}
-                onProgress={handleVideoProgress}
-                onComplete={handleVideoComplete}
-              />
+              <div className="[&_article]:px-0">
+                <ClassMaterial
+                  lesson={lesson}
+                  onProgress={handleVideoProgress}
+                  onComplete={handleVideoComplete}
+                />
+              </div>
             ) : null}
 
             <nav

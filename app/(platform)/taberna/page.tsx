@@ -97,7 +97,7 @@ export default async function TabernaPage({ searchParams }: { searchParams: Prom
   if (experience && skill) {
     return (
       <div className="mx-auto max-w-3xl space-y-5 pb-12 [overflow-wrap:anywhere]">
-        <header id="experiencia" className="space-y-3 rounded-2xl bg-[#dfeee0] p-4 text-[#193f38] sm:space-y-4 sm:rounded-3xl sm:p-7">
+        <header id="experiencia" className="space-y-3 rounded-2xl bg-[#dfeee0] p-4 text-forest sm:space-y-4 sm:rounded-3xl sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
             <p className="inline-flex items-center gap-2">
               <UsersRound aria-hidden className="size-5" />{skills[skill].theme}
@@ -162,14 +162,14 @@ export default async function TabernaPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="space-y-4 max-w-3xl mx-auto pb-12 sm:space-y-5">
-      <header className="relative overflow-hidden rounded-2xl bg-[#dfeee0] p-4 text-[#193f38] sm:rounded-3xl sm:p-6">
+      <header className="relative overflow-hidden rounded-2xl bg-[#dfeee0] p-4 text-forest sm:rounded-3xl sm:p-6">
         <Image src={`/mitra/${skill ? skills[skill].art : 10}.webp`} width={180} height={180} alt="" className="absolute right-3 top-1 w-[4.25rem] mix-blend-multiply sm:right-6 sm:top-1/2 sm:w-36 sm:-translate-y-1/2" />
         <div className="relative sm:pr-44">
           <p className="pr-16 text-xs font-semibold uppercase tracking-widest">Comunidad</p>
           <h1 className="mb-2 mt-1 pr-14 font-display text-3xl font-normal tracking-tight sm:text-4xl">Círculos</h1>
           <p className="max-w-md text-sm leading-relaxed sm:text-base">Lee a tu ritmo, pide apoyo o comparte cómo te fue al practicar.</p>
           {!post && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold">
-            <a href="#conversaciones" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#193f38] px-4 py-2 text-white hover:bg-[#26574d]">
+            <a href="#conversaciones" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-4 py-2 text-white hover:bg-[#26574d]">
               Leer conversaciones <ArrowDown aria-hidden className="size-4" />
             </a>
             <Link href={practiceURL(skill ?? "tiempo")}

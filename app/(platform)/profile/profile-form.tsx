@@ -81,9 +81,9 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   }
 
   return (
-    <Card className="border-[#dee5da] bg-card shadow-sm">
+    <Card className="border-hairline bg-card shadow-sm">
       <CardHeader className="p-4 sm:p-6">
-        <CardTitle className="font-display text-2xl font-normal text-[#193f38]">Datos personales</CardTitle>
+        <CardTitle className="font-display text-2xl font-normal text-forest">Datos personales</CardTitle>
         <CardDescription>Actualiza tu nombre, foto y presentación.</CardDescription>
       </CardHeader>
       <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
@@ -99,7 +99,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                 maxLength={100}
                 defaultValue={initialData.full_name}
                 placeholder="Ej. Alex Rivera"
-                className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
+                className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-forest-muted"
                 required
               />
               <p className="text-xs text-muted-foreground">
@@ -126,7 +126,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   disabled={isUploadingAvatar}
                   onChange={(e) => setAvatarUrl(e.target.value)}
                   placeholder="https://ejemplo.com/mifoto.jpg"
-                  className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857] flex-1"
+                  className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-forest-muted flex-1"
                 />
                 <Button
                   type="button"
@@ -183,7 +183,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                     name="birth_date"
                     type="date"
                     defaultValue={initialData.birth_date || ""}
-                    className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
+                    className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-forest-muted"
                   />
                 </div>
                 <div className="grid min-w-0 gap-2">
@@ -195,7 +195,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                     name="birth_time"
                     type="time"
                     defaultValue={initialData.birth_time || ""}
-                    className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
+                    className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-forest-muted"
                   />
                 </div>
               </div>
@@ -209,7 +209,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   type="text"
                   placeholder="Ej. Madrid, España"
                   defaultValue={initialData.birth_city || ""}
-                  className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
+                  className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-forest-muted"
                 />
               </div>
             </details>

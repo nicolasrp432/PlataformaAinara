@@ -2,7 +2,7 @@ import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export const card =
-  "min-w-0 space-y-4 rounded-xl bg-white p-4 text-[#193f38] ring-1 ring-[#193f38]/[.07] sm:space-y-5 sm:p-6"
+  "min-w-0 space-y-4 rounded-xl bg-white p-4 text-forest ring-1 ring-forest/[.07] sm:space-y-5 sm:p-6"
 export const heading =
   "scroll-mt-24 text-balance font-display text-[1.7rem] leading-[1.15] tracking-tight sm:text-4xl"
 export const subheading =

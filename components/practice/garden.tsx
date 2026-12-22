@@ -24,7 +24,7 @@ export function GardenBadges({ progress }: { progress: SkillProgress[] }) {
   return (
     <section
       aria-label="Distintivos privados"
-      className="space-y-4 rounded-xl bg-[#eee9f9] p-5 text-[#193f38] sm:p-6"
+      className="space-y-4 rounded-xl bg-[#eee9f9] p-5 text-forest sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={subheading}>Distintivos privados</h2>
@@ -50,7 +50,7 @@ export function GardenBadges({ progress }: { progress: SkillProgress[] }) {
                   <Check
                     size={18}
                     strokeWidth={3}
-                    className="absolute -bottom-0.5 -right-0.5 rounded-full bg-[#193f38] p-0.5 text-white"
+                    className="absolute -bottom-0.5 -right-0.5 rounded-full bg-forest p-0.5 text-white"
                     aria-hidden
                   />
                 )}
@@ -117,7 +117,7 @@ export function GardenPlant({
   return (
     <article
       aria-label={skill.theme}
-      className="flex min-w-0 flex-col gap-4 rounded-xl bg-white p-5 ring-1 ring-[#193f38]/[.07] sm:p-6"
+      className="flex min-w-0 flex-col gap-4 rounded-xl bg-white p-5 ring-1 ring-forest/[.07] sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-1">
@@ -158,7 +158,7 @@ export function GardenPlant({
           {skill.title} <ArrowRight size={16} className="shrink-0" aria-hidden />
         </Link>
       </div>
-      <div className="rounded-[18px] bg-[#edf5eb] px-4 pt-3">
+      <div className="rounded-[18px] bg-forest-soft px-4 pt-3">
         <p className={eyebrow}>Reto opcional</p>
         <p className="mt-1 text-sm">{challenges[type]}</p>
         <Link href={links.challenge} className={textButton} prefetch={false}>
@@ -173,7 +173,7 @@ export function GardenPlant({
 export function QuestGarden({ progress }: { progress: SkillProgress[] | null }) {
   const { started, blooming, reviewed } = gardenSummary(progress ?? [])
   return (
-    <section className="space-y-3 rounded-3xl border border-[#dee5da] bg-[#fffdf9] p-5 text-[#193f38]">
+    <section className="space-y-3 rounded-3xl border border-hairline bg-[#fffdf9] p-5 text-forest">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className={subheading}>Tu jardín de habilidades</h2>

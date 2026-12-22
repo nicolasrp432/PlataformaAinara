@@ -32,7 +32,7 @@ export function ReviewButton({ skill, content, author, replyTo, support, pending
     <Dialog>
       <DialogTrigger asChild>
         <Button type="button" disabled={pending || !text || content.length > 4000}
-          className="min-h-11 rounded-full bg-[#193f38] px-4 text-white hover:bg-[#26574d] dark:bg-[#ffda64] dark:text-[#193f38]">
+          className="min-h-11 rounded-full bg-forest px-4 text-white hover:bg-[#26574d] dark:bg-[#ffda64] dark:text-forest">
           <Eye aria-hidden />{pending ? "Publicando…" : label}
         </Button>
       </DialogTrigger>
@@ -53,7 +53,7 @@ export function ReviewButton({ skill, content, author, replyTo, support, pending
           <DialogClose asChild><Button type="button" variant="outline" className="min-h-11 rounded-full">Seguir editando</Button></DialogClose>
           <DialogClose asChild>
             <Button type="button" disabled={pending} onClick={onConfirm}
-              className="min-h-11 rounded-full bg-[#ffda64] text-[#193f38] hover:bg-[#ffcf33]">
+              className="min-h-11 rounded-full bg-[#ffda64] text-forest hover:bg-[#ffcf33]">
               <Send aria-hidden />{replyTo ? "Publicar respuesta" : "Publicar en Círculos"}
             </Button>
           </DialogClose>
