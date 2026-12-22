@@ -26,7 +26,9 @@ async function Feed({
   post,
   skill,
   experience,
+  rail,
 }: {
+  rail?: React.ReactNode;
   post?: string;
   skill?: Skill;
   experience?: CircleExperience;
@@ -39,7 +41,7 @@ async function Feed({
   return (
     <TabernaFeed key={currentUser.id + (post ?? skill ?? "") + (page.error ? "-error" : "")} initialReflections={page.items ?? []}
       skill={skill} experience={experience} skillsReady={page.skillsReady ?? false} initialFollows={follows?.skills ?? null}
-      circlesReady={page.circlesReady ?? false} initialCursor={page.next ?? null} initialError={page.error} post={post} currentUser={currentUser} />
+      circlesReady={page.circlesReady ?? false} initialCursor={page.next ?? null} initialError={page.error} post={post} rail={rail} currentUser={currentUser} />
   );
 }
 
@@ -160,35 +162,35 @@ export default async function TabernaPage({ searchParams }: { searchParams: Prom
       };
     });
 
+  const rail = (
+    <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+      {!post && (
+        <Link href={practiceURL(skill ?? "tiempo")} className="inline-flex min-h-11 items-center gap-1 font-semibold text-forest hover:underline">
+          {skill ? skills[skill].title : "Ensayar cómo pedir tiempo"} <ArrowUpRight aria-hidden className="size-4 shrink-0" />
+        </Link>
+      )}
+      <div role="note" aria-label="Acuerdos de convivencia" className="flex items-start gap-2">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary-strong" aria-hidden />
+        <p>Habla desde tu experiencia, evita diagnósticos, respeta la privacidad y pide permiso antes de aconsejar.{" "}
+          <Link className="font-semibold text-primary-strong underline underline-offset-4" href="/ayuda">Ayuda urgente</Link>
+        </p>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="space-y-4 max-w-3xl mx-auto pb-12 sm:space-y-5">
+    <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <header className="flex items-start justify-between gap-4 border-b border-hairline pb-6">
         <div className="min-w-0">
           <p className="mitra-eyebrow">Comunidad</p>
           <h1 className="mb-2 mt-2 font-display text-4xl font-medium leading-[1.05] tracking-tight text-forest sm:text-5xl">Círculos</h1>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">Lee a tu ritmo, pide apoyo o comparte cómo te fue al practicar.</p>
-          {!post && <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold">
-            <a href="#conversaciones" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-5 py-2 text-white transition-colors hover:bg-forest-muted">
-              Leer conversaciones <ArrowDown aria-hidden className="size-4" />
-            </a>
-            <Link href={practiceURL(skill ?? "tiempo")}
-            className="inline-flex min-h-11 items-center gap-1 px-1 text-forest hover:underline">
-              {skill ? skills[skill].title : "Ensayar cómo pedir tiempo"} <ArrowUpRight aria-hidden className="size-4 shrink-0" />
-            </Link>
-          </div>}
         </div>
-        <Image src={`/mitra/${skill ? skills[skill].art : 10}.webp`} width={180} height={180} alt="" className="w-16 shrink-0 mix-blend-multiply sm:w-28" />
+        <Image src={`/mitra/${skill ? skills[skill].art : 10}.webp`} width={180} height={180} alt="" className="w-16 shrink-0 mix-blend-multiply sm:w-24" />
       </header>
 
-      <aside className="flex items-start gap-3 px-1 text-sm leading-relaxed text-muted-foreground" aria-label="Acuerdos de convivencia">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary-strong" aria-hidden />
-        <p>Habla desde tu experiencia, evita diagnósticos, respeta la privacidad y pide permiso antes de aconsejar.{" "}
-          <Link className="font-semibold text-primary-strong underline underline-offset-4" href="/ayuda">Ayuda urgente</Link>
-        </p>
-      </aside>
-
       <Suspense key={post ?? skill ?? "all"} fallback={<FeedSkeleton />}>
-        <Feed currentUser={currentUser} post={post} skill={skill} />
+        <Feed currentUser={currentUser} post={post} skill={skill} rail={rail} />
       </Suspense>
 
       <section className="space-y-4 border-t border-hairline pt-8">

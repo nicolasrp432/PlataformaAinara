@@ -44,7 +44,7 @@ function Entry({ record }: { record: EmotionalRecord }) {
     }
   }
   return (
-    <details className="rounded-2xl border bg-[#fffdf9] px-4 py-2">
+    <details className="rounded-2xl border border-hairline bg-card px-4 py-2">
       <summary className="flex min-h-14 cursor-pointer items-center gap-3">
         <Image
           unoptimized
@@ -147,9 +147,6 @@ export function MomentJournal({
           <LockKeyhole size={19} /> Mis momentos
         </h2>
         <div className="flex flex-wrap items-center gap-x-4 text-sm font-bold">
-          <a className="py-3 underline" href="#today-editor">
-            Reflexión del día
-          </a>
           <Link className="rounded-full bg-[#ffdc68] px-4 py-3" href="/momento?modo=rapido">
             ＋ Registro rápido
           </Link>
@@ -158,10 +155,10 @@ export function MomentJournal({
       {!records ? (
         <p role="alert">No se han podido consultar tus momentos. Vuelve a cargar la página.</p>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid items-start gap-4 md:grid-cols-[1.4fr_1fr]">
           <div className="min-w-0 space-y-2">
             {!records.length && (
-              <p className="rounded-2xl border bg-[#fffdf9] p-5">
+              <p className="rounded-2xl border border-hairline bg-card p-5">
                 Puedes guardar varios momentos en un día. Cada uno tendrá su propia nota privada.
               </p>
             )}
@@ -179,7 +176,7 @@ export function MomentJournal({
               )}
             </div>
           </div>
-          <div id="patrones" className="scroll-mt-20 space-y-3 rounded-3xl bg-[#e1efe2] p-5">
+          <div id="patrones" className="scroll-mt-20 space-y-3 rounded-3xl bg-forest-soft p-5">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
               <ChartNoAxesCombined size={17} /> Últimos 7 días
             </p>

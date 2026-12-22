@@ -106,6 +106,9 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
   const [next, setNext] = useState("")
   const content = experience ? experienceText(share, next) : share
   const [draft, setDraft] = useState("")
+  // En reposo solo se ve una línea; las opciones aparecen al empezar a escribir.
+  const [expanded, setExpanded] = useState(false)
+  const open = expanded || Boolean(content) || Boolean(experience)
   const [support, setSupport] = useState<SupportKind | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [category, setCategory] = useState<ReflectionCategory>(experience ? "practice" : "reflection")
@@ -180,6 +183,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
           setShare("")
           setNext("")
           setSupport(null)
+          setExpanded(false)
           const xp = result.xpAwarded ?? 0
           if (xp > 0) {
             addXP(xp, Boolean(result.leveledUp))
@@ -208,10 +212,10 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
           </Avatar>
           <div className="min-w-0">
             <h2 className="font-display text-xl leading-tight text-forest sm:text-2xl">{experience ? "¿Qué te gustaría contar?" : skill ? `Compartir en ${skills[skill].theme}` : "¿Qué te gustaría compartir?"}</h2>
-            <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+            {open && <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
               <UsersRound className="size-4 shrink-0" aria-hidden />
               <span className="[overflow-wrap:anywhere]">Para toda la comunidad con acceso · Desde tu cuenta, {user.full_name}</span>
-            </p>
+            </p>}
           </div>
         </div>
 
@@ -225,7 +229,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
           {content && <p>Vacía el editor para abrir la copia.</p>}
         </div>}
 
-        {!experience && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tipo de publicación">
+        {open && !experience && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tipo de publicación">
           {CATEGORY_OPTIONS.map(item => {
             const Icon = item.icon
             return (
@@ -248,7 +252,8 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
         <label className="block space-y-2">
           {experience && <span className="text-sm font-semibold">¿Qué notaste al probarlo?</span>}
           <Textarea aria-label="Tu publicación en la comunidad" maxLength={MAX_CHARS}
-            placeholder={experience?.starter ?? (skill && category === "reflection" ? circlePrompts[skill].starter : activeOption.placeholder)} className="min-h-28 rounded-2xl bg-background/80 px-4 py-3 text-base leading-relaxed"
+            placeholder={experience?.starter ?? (skill && category === "reflection" ? circlePrompts[skill].starter : activeOption.placeholder)} className={cn("rounded-2xl bg-background/80 px-4 py-3 text-base leading-relaxed transition-[min-height] duration-200 motion-reduce:transition-none", open ? "min-h-28" : "h-12 min-h-12 resize-none overflow-hidden whitespace-nowrap")}
+            rows={open ? undefined : 1} onFocus={() => setExpanded(true)}
             value={share} onChange={event => setShare(event.target.value)} disabled={isPending} />
         </label>
         {experience && <label className="block space-y-2">
@@ -258,7 +263,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
             value={next} onChange={event => setNext(event.target.value)} disabled={isPending} />
         </label>}
 
-        {circlesReady && <fieldset className="min-w-0" disabled={isPending}>
+        {open && circlesReady && <fieldset className="min-w-0" disabled={isPending}>
           <legend className="mb-2 text-sm font-medium">¿Qué apoyo quieres? <span className="font-normal text-muted-foreground">(opcional)</span></legend>
           <div className="flex flex-wrap gap-2">
             {SUPPORT_KINDS.map(kind => (
@@ -272,8 +277,11 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
           </div>
         </fieldset>}
 
+        {open && !experience && <p className="text-xs leading-relaxed text-muted-foreground lg:hidden">
+          Habla desde tu experiencia, evita diagnósticos y respeta la privacidad de otras personas.
+        </p>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3">
+        {open && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3">
           {content && <>
             <span className={cn("mr-auto text-xs tabular-nums", charsLeft < 0 ? "text-destructive" : "text-muted-foreground")}>
               {charsLeft < 0 ? `Quita ${-charsLeft} caracteres` : `${charsLeft} disponibles`}
@@ -284,7 +292,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
             </Button>
           </>}
           <ReviewButton skill={skill} content={content} pending={isPending} author={user.full_name} support={support} onConfirm={handleSubmit} />
-        </div>
+        </div>}
       </CardContent>
     </Card>
   )

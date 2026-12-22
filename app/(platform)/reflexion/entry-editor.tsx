@@ -373,7 +373,7 @@ export function EntryEditor({
       {/* Selector discreto: preguntas rápidas vs nota libre */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/30 pt-4">
         <span className="text-xs font-semibold text-foreground">
-          Preguntas rápidas del día
+          Tu día en palabras
         </span>
         <div className="inline-flex rounded-xl bg-secondary p-0.5 text-xs font-semibold">
           <button
@@ -408,16 +408,16 @@ export function EntryEditor({
       </div>
 
       {mode === "guided" ? (
-        <div className="space-y-3.5">
+        <div className="space-y-6">
           {/* Pregunta 1: Prioridad diaria (adaptada a su Rueda de la Vida si existe) */}
-          <div className="space-y-1.5 rounded-2xl border border-border/35 bg-secondary/45 p-3.5">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="daily-priority"
-                className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+                className="flex items-center gap-2 text-sm font-semibold text-foreground"
               >
                 <Target className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
-                1. ¿Cuál es tu prioridad hoy?
+                ¿Cuál es tu prioridad hoy?
               </label>
               {wheelFocus && (
                 <button
@@ -451,13 +451,13 @@ export function EntryEditor({
           </div>
 
           {/* Pregunta 2: Gratitud rápida */}
-          <div className="space-y-1.5 rounded-2xl border border-border/35 bg-secondary/45 p-3.5">
+          <div className="space-y-2">
             <label
               htmlFor="daily-gratitude"
-              className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+              className="flex items-center gap-2 text-sm font-semibold text-foreground"
             >
               <Heart className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
-              2. ¿Algo bueno que agradeces hoy?
+              ¿Algo bueno que agradeces hoy?
             </label>
             <input
               id="daily-gratitude"
@@ -472,13 +472,13 @@ export function EntryEditor({
           </div>
 
           {/* Pregunta 3: Reflexión / pregunta dinámica según la carita elegida */}
-          <div className="space-y-1.5 rounded-2xl border border-border/35 bg-secondary/45 p-3.5">
+          <div className="space-y-2">
             <label
               htmlFor="daily-note"
-              className="flex items-center gap-1.5 text-xs font-semibold text-foreground"
+              className="flex items-center gap-2 text-sm font-semibold text-foreground"
             >
               <Sparkles className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
-              3. {selectedMoodObj?.question ?? "¿Algo más que quieras anotar? (opcional)"}
+              {selectedMoodObj?.question ?? "¿Algo más que quieras anotar? (opcional)"}
             </label>
             <textarea
               id="daily-note"

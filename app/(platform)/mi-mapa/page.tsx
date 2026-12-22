@@ -6,16 +6,14 @@ import {
   ArrowLeft,
   ArrowRight,
   ChartPie,
-  ChevronRight,
-  Eye,
-  Fingerprint,
   MoonStar,
   Settings2,
 } from "lucide-react"
 import { getAuthUser, getUserProfile } from "@/lib/data-access"
 import { createClient } from "@/lib/supabase/server"
-import { LIFE_AREAS } from "@/lib/life-wheel"
+import { LIFE_AREAS, type LifeWheelInput } from "@/lib/life-wheel"
 import { readEmotionalRecords } from "@/lib/emotional/server"
+import { WheelChart } from "@/components/life-wheel/wheel-chart"
 import { ChartPanel } from "@/components/profile/chart-panel"
 import { isSection } from "@/components/profile/map-content"
 import { MapExercise } from "@/components/profile/map-exercise"
@@ -80,12 +78,13 @@ async function MapHome({ owner }: { owner: string }) {
   const db = await createClient()
   const { data } = await db
     .from("life_wheel_entries")
-    .select("focus")
+    .select("scores,focus")
     .eq("user_id", owner)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(1)
     .maybeSingle()
+  const scores = data?.scores as LifeWheelInput["scores"] | undefined
   const focus = LIFE_AREAS.find((area) => area.key === data?.focus)?.label
 
   return (
@@ -95,139 +94,92 @@ async function MapHome({ owner }: { owner: string }) {
         <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">Mi mapa</h1>
         <p className="text-muted-foreground">Hay muchas formas de conocerte. Elige la que te sirva hoy.</p>
       </header>
-      <a
-        href="/mi-mapa/evolucion"
-        className="group flex items-center gap-3 rounded-3xl bg-stage p-5 text-[#fffdf9] shadow-[0_16px_48px_#0e1a2a22] transition-transform duration-300 hover:-translate-y-0.5 sm:gap-5 sm:p-7"
-      >
-        <Image
-          src="/mitra/11.webp"
-          width={80}
-          height={80}
-          alt=""
-          className="size-12 shrink-0 rounded-full bg-[#fffdf9] object-contain p-1 sm:size-20"
-        />
-        <span className="grow">
-          <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary-soft">
-            Semana privada
+      {/* La rueda es el mapa de verdad: se enseña, no se enlaza en una lista. */}
+      <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+        <Link
+          href="/rueda-de-la-vida"
+          className="mitra-surface group grid items-center gap-4 rounded-3xl p-6 transition-shadow duration-300 hover:shadow-[0_12px_32px_#1b2b2914] sm:grid-cols-2 sm:p-8"
+        >
+          {scores ? (
+            <WheelChart scores={scores} />
+          ) : (
+            <span className="mx-auto grid size-32 place-items-center rounded-full bg-forest-soft">
+              <ChartPie size={56} strokeWidth={1.2} aria-hidden />
+            </span>
+          )}
+          <span>
+            <span className="mitra-eyebrow">Rueda de la vida</span>
+            <strong className="my-2 block font-display text-3xl font-medium leading-tight">
+              {focus ?? "Tu primer retrato"}
+            </strong>
+            <span className="block text-muted-foreground">
+              {focus ? "La prioridad que elegiste la última vez." : "Valora ocho áreas y elige una prioridad."}
+            </span>
+            <span className="mt-5 inline-flex items-center gap-2 font-semibold">
+              {focus ? "Abrir mi rueda" : "Empezar"} <ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            </span>
           </span>
-          <strong className="my-1 block font-display text-3xl font-medium">Mi evolución</strong>
-          <span>Compara tus emociones y prácticas semana a semana.</span>
-        </span>
-        <ArrowRight className="shrink-0" aria-hidden />
-      </a>
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <section className="mitra-surface space-y-2 rounded-3xl p-4 sm:p-7">
-          <h2 className="flex items-center gap-2 pb-2 font-display text-2xl font-medium">
-            <Eye aria-hidden /> Lo que observo
-          </h2>
-          <Destination
-            title="Mis patrones"
-            detail="Emociones, situaciones y necesidades"
-            art={6}
-            href="/reflexion#patrones"
+        </Link>
+        <a
+          href="/mi-mapa/evolucion"
+          className="group flex h-full flex-col justify-between gap-8 rounded-3xl bg-stage p-6 text-[#fffdf9] shadow-[0_16px_48px_#0e1a2a22] transition-transform duration-300 hover:-translate-y-0.5 sm:p-8"
+        >
+          <Image
+            src="/mitra/11.webp"
+            width={80}
+            height={80}
+            alt=""
+            className="size-12 shrink-0 rounded-full bg-[#fffdf9] object-contain p-1 sm:size-20"
           />
-          <Destination
-            title="Señales del cuerpo"
-            detail="Sensaciones, energía y descanso"
-            art={8}
-            href="/mi-mapa?vista=cuerpo"
-          />
-          <Destination
-            title="Rueda de la vida"
-            detail={
-              focus ? `Tu última prioridad · ${focus}` : "Ocho áreas para elegir una prioridad"
-            }
-            href="/rueda-de-la-vida"
-          />
-        </section>
-        <div className="space-y-5">
-          <section className="mitra-surface space-y-2 rounded-3xl p-4 sm:p-7">
-            <h2 className="flex items-center gap-2 pb-2 font-display text-2xl font-medium">
-              <Fingerprint aria-hidden /> Cómo suelo reaccionar
-            </h2>
-            <Destination
-              title="Personalidad"
-              detail="Cinco tendencias y sus matices"
-              art={11}
-              href="/mi-mapa?vista=personalidad"
-            />
-            <Destination
-              title="Temperamento"
-              detail="Intensidad, atención y recuperación"
-              art={0}
-              href="/mi-mapa?vista=temperamento"
-            />
-          </section>
-          <section className="mitra-surface space-y-3 rounded-3xl p-5 sm:p-7">
-            <p className="mitra-eyebrow">
-              Exploración simbólica · Opcional
-            </p>
-            <div className="flex items-center gap-4">
-              <Image
-                src="/mitra/7.webp"
-                width={84}
-                height={84}
-                alt=""
-                className="size-20 object-contain mix-blend-multiply"
-              />
-              <div>
-                <h2 className="font-display text-2xl font-medium">Carta natal</h2>
-                <p className="text-sm">Explora los símbolos y elige una pregunta para tu diario.</p>
-              </div>
-            </div>
-            <Link
-              href="/mi-mapa?vista=carta"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-forest px-4 font-semibold text-white transition-colors hover:bg-forest-muted"
-            >
-              <MoonStar size={18} aria-hidden /> Abrir la carta <ArrowRight size={18} aria-hidden />
-            </Link>
-          </section>
-          <Link
-            href="/profile/settings"
-            className="inline-flex min-h-11 items-center gap-2 hover:underline dark:text-foreground"
-          >
-            <Settings2 size={18} aria-hidden /> Privacidad y preferencias
-          </Link>
+          <span>
+            <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary-soft">
+              Semana privada
+            </span>
+            <strong className="my-1 block font-display text-3xl font-medium">Mi evolución</strong>
+            <span>Compara tus emociones y prácticas semana a semana.</span>
+          </span>
+          <span className="inline-flex items-center gap-2 font-semibold text-primary-soft">
+              Ver mis semanas <ArrowRight size={18} aria-hidden />
+            </span>
+        </a>
+      </div>
+
+      <section className="space-y-4 pt-2">
+        <h2 className="font-display text-2xl font-medium dark:text-foreground">Conocerme mejor</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+          <Tile title="Mis patrones" detail="Emociones, situaciones y necesidades" art={6} href="/reflexion#patrones" />
+          <Tile title="Señales del cuerpo" detail="Sensaciones, energía y descanso" art={8} href="/mi-mapa?vista=cuerpo" />
+          <Tile title="Personalidad" detail="Cinco tendencias y sus matices" art={11} href="/mi-mapa?vista=personalidad" />
+          <Tile title="Temperamento" detail="Intensidad, atención y recuperación" art={0} href="/mi-mapa?vista=temperamento" />
         </div>
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-hairline pt-4 dark:text-foreground">
+        <Link href="/mi-mapa?vista=carta" className="group inline-flex min-h-11 items-center gap-3">
+          <MoonStar size={20} aria-hidden />
+          <span>
+            <strong className="block">Carta natal</strong>
+            <span className="text-sm text-muted-foreground">Exploración simbólica · Opcional</span>
+          </span>
+          <ArrowRight size={18} aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" />
+        </Link>
+        <Link href="/profile/settings" className="inline-flex min-h-11 items-center gap-2 text-sm hover:underline">
+          <Settings2 size={18} aria-hidden /> Privacidad y preferencias
+        </Link>
       </div>
     </div>
   )
 }
 
-function Destination({
-  title,
-  detail,
-  href,
-  art,
-}: {
-  title: string
-  detail: string
-  href: string
-  art?: number
-}) {
+function Tile({ title, detail, href, art }: { title: string; detail: string; href: string; art: number }) {
   return (
     <Link
       href={href}
-      className="group flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-secondary sm:p-4"
+      className="mitra-surface flex flex-col rounded-3xl p-4 transition-shadow duration-300 hover:shadow-[0_12px_32px_#1b2b2914] sm:p-6"
     >
-      {art === undefined ? (
-        <span className="grid size-11 shrink-0 sm:size-14 place-items-center rounded-full bg-[#ffedb4]">
-          <ChartPie size={31} strokeWidth={1.6} aria-hidden />
-        </span>
-      ) : (
-        <Image
-          src={`/mitra/${art}.webp`}
-          alt=""
-          width={64}
-          height={64}
-          className="size-11 shrink-0 sm:size-14 object-contain mix-blend-multiply"
-        />
-      )}
-      <span className="min-w-0 flex-1">
-        <strong className="block text-base sm:text-lg">{title}</strong>
-        <span className="text-sm">{detail}</span>
-      </span>
-      <ChevronRight className="shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5" size={19} aria-hidden />
+      <Image src={`/mitra/${art}.webp`} alt="" width={96} height={96} className="mb-4 size-16 object-contain mix-blend-multiply sm:size-20" />
+      <strong className="block font-display text-lg font-medium leading-tight sm:text-xl">{title}</strong>
+      <span className="mt-1 text-sm text-muted-foreground">{detail}</span>
     </Link>
   )
 }

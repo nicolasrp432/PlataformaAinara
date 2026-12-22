@@ -11,6 +11,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/lib/hooks/use-is-mobile"
 import type { DailyReflectionEntry } from "@/lib/data-access"
@@ -28,6 +29,16 @@ interface ReflexionClientProps {
   streak: number
   today: string
   wheelFocus?: DailyPriorityContext | null
+}
+
+type JournalView = "hoy" | "momentos" | "historial"
+
+/** Los enlaces de otras pantallas llegan con estas anclas. */
+const VIEW_BY_HASH: Record<string, JournalView> = {
+  "#today-editor": "hoy",
+  "#momentos": "momentos",
+  "#patrones": "momentos",
+  "#historial": "historial",
 }
 
 function shortDate(iso: string) {
@@ -57,6 +68,22 @@ export function ReflexionClient({
   const [selected, setSelected] = React.useState(today)
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const isMobile = useIsMobile(768)
+  const [view, setView] = React.useState<JournalView>("hoy")
+  React.useEffect(() => {
+    const syncWithHash = () => {
+      const { hash } = window.location
+      const target = VIEW_BY_HASH[hash]
+      if (!target) return
+      setView(target)
+      // La vista estaba oculta al navegar: el salto del navegador no tuvo efecto.
+      if (hash === "#patrones") {
+        requestAnimationFrame(() => document.getElementById("patrones")?.scrollIntoView({ block: "start" }))
+      }
+    }
+    syncWithHash()
+    window.addEventListener("hashchange", syncWithHash)
+    return () => window.removeEventListener("hashchange", syncWithHash)
+  }, [])
   React.useEffect(() => {
     if (!isMobile) setSheetOpen(false)
   }, [isMobile])
@@ -89,6 +116,17 @@ export function ReflexionClient({
     }
   }
 
+  const changeView = (next: string) => {
+    setView(next as JournalView)
+    const hash = next === "hoy" ? window.location.pathname : `#${next}`
+    window.history.replaceState(window.history.state, "", hash)
+  }
+
+  const openFromHistory = (date: string) => {
+    if (!isMobile || date === today) changeView("hoy")
+    handleSelect(date)
+  }
+
   const handlePrevDay = () => {
     const prev = shiftDate(selected, -1)
     handleSelect(prev)
@@ -117,7 +155,7 @@ export function ReflexionClient({
   const inlineEntry = isMobile ? todayEntry : selectedEntry
 
   return (
-    <div className="relative mx-auto max-w-6xl space-y-8">
+    <div className="relative mx-auto max-w-3xl space-y-6">
       {/* Ambient glow */}
       <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-96 w-[min(24rem,100%)] -translate-x-1/2 rounded-full bg-primary/5 blur-[120px]" />
 
@@ -148,12 +186,18 @@ export function ReflexionClient({
         </div>
       </motion.div>
 
-      {moments}
+      {/* Una tarea por vista: escribir el día, revisar momentos o mirar atrás. */}
+      <Tabs value={view} onValueChange={changeView}>
+        <TabsList aria-label="Secciones del diario" className="mb-6 flex h-auto w-full justify-start gap-6 rounded-none border-b border-hairline bg-transparent p-0">
+          <TabsTrigger value="hoy" className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-0 text-base font-medium text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-forest data-[state=active]:shadow-none">Mi día</TabsTrigger>
+          <TabsTrigger value="momentos" className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-0 text-base font-medium text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-forest data-[state=active]:shadow-none">Momentos</TabsTrigger>
+          <TabsTrigger value="historial" className="min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-0 text-base font-medium text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-forest data-[state=active]:shadow-none">Historial</TabsTrigger>
+        </TabsList>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-x-10">
+        <TabsContent value="hoy" forceMount className="mt-0 space-y-5 data-[state=inactive]:hidden">
       {/* Calendario */}
       <motion.div
-        className="min-w-0 lg:col-start-2 lg:row-start-1"
+        className="min-w-0"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
@@ -169,7 +213,7 @@ export function ReflexionClient({
       {/* Editor principal */}
       <motion.div
         id="today-editor"
-        className="min-w-0 scroll-mt-16 lg:col-start-1 lg:row-start-1 lg:row-span-2"
+        className="min-w-0 scroll-mt-16"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
@@ -223,9 +267,15 @@ export function ReflexionClient({
         </Card>
       </motion.div>
 
-      {/* Historial con filtro por estado de ánimo */}
-      {recent.length > 0 && (
-        <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
+        </TabsContent>
+
+        <TabsContent value="momentos" forceMount className="mt-0 data-[state=inactive]:hidden">
+          {moments}
+        </TabsContent>
+
+        <TabsContent value="historial" className="mt-0 space-y-5">
+          {recent.length > 0 ? (
+          <>
           <MoodSummary entries={recent} />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="label-luxury flex items-center gap-2">
@@ -278,7 +328,7 @@ export function ReflexionClient({
                 <button
                   key={e.id}
                   type="button"
-                  onClick={() => handleSelect(e.entry_date)}
+                  onClick={() => openFromHistory(e.entry_date)}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color] duration-150 active:scale-[0.99]",
                     isCurrentSelected
@@ -314,9 +364,14 @@ export function ReflexionClient({
           {visible < filteredRecent.length && <button type="button" className="min-h-11 w-full text-sm font-semibold text-primary-strong" onClick={() => setVisible(count => count + 10)}>
             Ver entradas anteriores
           </button>}
-        </div>
-      )}
-      </div>
+          </>
+          ) : (
+            <p className="py-12 text-center text-muted-foreground">
+              Cuando guardes tu primer día, aparecerá aquí.
+            </p>
+          )}
+        </TabsContent>
+      </Tabs>
 
       {/* Hoja inferior móvil para un día concreto */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>

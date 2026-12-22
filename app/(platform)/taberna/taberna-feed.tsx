@@ -90,6 +90,8 @@ function formatTimeAgo(dateStr: string) {
 type Cursor = { id: string; created_at: string }
 
 interface TabernaFeedProps {
+  /** Contexto del círculo: columna lateral en escritorio, bajo los círculos en móvil. */
+  rail?: React.ReactNode
   experience?: CircleExperience
   initialCursor: Cursor | null
   initialError?: string
@@ -110,7 +112,6 @@ type FeedFilter = {
   singular: string
   icon: typeof Sparkles
   badgeClass: string
-  activeClass: string
 }
 
 const FEED_FILTERS: FeedFilter[] = [
@@ -120,7 +121,6 @@ const FEED_FILTERS: FeedFilter[] = [
     singular: "Todas",
     icon: Sparkles,
     badgeClass: "text-primary-strong bg-primary/12",
-    activeClass: "border-primary/60 bg-primary/15 text-primary-strong",
   },
   {
     id: "reflection",
@@ -128,7 +128,6 @@ const FEED_FILTERS: FeedFilter[] = [
     singular: "Reflexión",
     icon: Lightbulb,
     badgeClass: "text-amber-800 bg-amber-500/12 dark:text-amber-300",
-    activeClass: "border-amber-400/60 bg-amber-500/12 text-amber-800 dark:text-amber-300",
   },
   {
     id: "question",
@@ -136,7 +135,6 @@ const FEED_FILTERS: FeedFilter[] = [
     singular: "Pregunta",
     icon: CircleHelp,
     badgeClass: "text-sky-800 bg-sky-500/12 dark:text-sky-300",
-    activeClass: "border-sky-400/60 bg-sky-500/12 text-sky-800 dark:text-sky-300",
   },
   {
     id: "practice",
@@ -144,7 +142,6 @@ const FEED_FILTERS: FeedFilter[] = [
     singular: "Práctica",
     icon: Target,
     badgeClass: "text-emerald-800 bg-emerald-500/12 dark:text-emerald-300",
-    activeClass: "border-emerald-400/60 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
   },
   {
     id: "gratitude",
@@ -152,7 +149,6 @@ const FEED_FILTERS: FeedFilter[] = [
     singular: "Gratitud",
     icon: Heart,
     badgeClass: "text-rose-800 bg-rose-500/12 dark:text-rose-300",
-    activeClass: "border-rose-400/60 bg-rose-500/12 text-rose-800 dark:text-rose-300",
   },
   {
     id: "testimonial",
@@ -160,7 +156,6 @@ const FEED_FILTERS: FeedFilter[] = [
     singular: "Testimonio",
     icon: Quote,
     badgeClass: "text-violet-800 bg-violet-500/12 dark:text-violet-300",
-    activeClass: "border-violet-400/60 bg-violet-500/12 text-violet-800 dark:text-violet-300",
   },
 ]
 
@@ -168,7 +163,7 @@ const CATEGORY_META = Object.fromEntries(
   FEED_FILTERS.filter((f): f is FeedFilter & { id: ReflectionCategory } => f.id !== "all").map((f) => [f.id, f])
 ) as Record<ReflectionCategory, FeedFilter>
 
-export function TabernaFeed({ initialReflections, currentUser, initialCursor, initialError, circlesReady, skillsReady, skill, initialFollows, post, experience }: TabernaFeedProps) {
+export function TabernaFeed({ initialReflections, currentUser, initialCursor, initialError, circlesReady, skillsReady, skill, initialFollows, post, experience, rail }: TabernaFeedProps) {
   const router = useRouter()
   const [reflections, setReflections] = useState<ReflectionItem[]>(
     initialReflections.map((r) => ({ ...r, replies: r.replies || [] }))
@@ -429,8 +424,18 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
     })
   }
 
+  const showCircles = !post && !experience && skillsReady
+
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className={cn("grid gap-6", rail && "lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-x-10")}>
+      {/* En móvil los círculos van arriba y los acuerdos tras las conversaciones. */}
+      {(rail || showCircles) && (
+        <aside aria-label="Círculos y acuerdos" className="contents lg:sticky lg:top-8 lg:order-last lg:block lg:min-w-0 lg:space-y-5 lg:self-start">
+          {showCircles && <CircleSelector onNavigate={guardCircleChange} owner={currentUser.id} initialFollows={initialFollows} skill={skill} />}
+          {rail && <div className="order-last min-w-0">{rail}</div>}
+        </aside>
+      )}
+      <div className="min-w-0 space-y-5">
       {experience && <nav aria-label="Práctica en círculo" className="flex flex-wrap items-center justify-between gap-x-4 text-sm font-semibold">
         <a onClick={guardCircleChange} className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4" href="/entrenador">Volver al entrenador</a>
         <a onClick={guardCircleChange} className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4" href={circleURL(skill)}>Ver todo el círculo</a>
@@ -440,10 +445,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
       ) : skill && !skillsReady ? (
         <Button asChild variant="outline"><Link href="/taberna">Volver a toda la comunidad</Link></Button>
       ) : (
-        <>
-          {skillsReady && !experience && <CircleSelector onNavigate={guardCircleChange} owner={currentUser.id} initialFollows={initialFollows} skill={skill} />}
-          <ReflectionForm experience={experience} onEditingChange={setEditing} user={currentUser} circlesReady={circlesReady} skill={skill} onOptimisticReflection={handleOptimisticReflection} />
-        </>
+        <ReflectionForm experience={experience} onEditingChange={setEditing} user={currentUser} circlesReady={circlesReady} skill={skill} onOptimisticReflection={handleOptimisticReflection} />
       )}
 
       <div id="conversaciones" className="scroll-mt-24 space-y-4">
@@ -457,13 +459,12 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
           Volver a mostrar a quienes silenciaste ({muted.length})
         </Button>}
         {!post && !experience && (!skill || skillsReady) && <div
-          className="flex flex-wrap items-center gap-1.5 pb-1"
+          className="flex items-center gap-5 overflow-x-auto border-b border-hairline scrollbar-hide"
           role="group"
           aria-label="Filtrar publicaciones por categoría"
         >
           {FEED_FILTERS.map((filter) => {
             const isSelected = activeFilter === filter.id
-            const Icon = filter.icon
             return (
               <button
                 key={filter.id}
@@ -473,14 +474,13 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                 aria-pressed={isSelected}
                 aria-label={`Filtrar por ${filter.name}`}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  "inline-flex min-h-11 shrink-0 items-center border-b-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
                   isSelected
-                    ? cn(filter.activeClass, "font-semibold shadow-2xs")
-                    : "border-border/65 bg-card/70 text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                    ? "border-primary text-forest"
+                    : "border-transparent text-muted-foreground hover:text-forest"
                 )}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{filter.name}</span>
+                {filter.name}
               </button>
             )
           })}
@@ -673,7 +673,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
 
                         {/* Hilos de Respuestas Colapsables */}
                         {!isTemp && (
-                          <div className="mt-3.5 space-y-2 pt-2 border-t border-border/25">
+                          <div className="space-y-2">
                             <button
                               type="button" disabled={loading}
                               onClick={() => toggleThread(reflection.id)}
@@ -795,6 +795,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
         )}
         {cursor && <Button className="min-h-11 w-full" variant="outline" disabled={loading}
           onClick={() => loadPage(activeFilter)}>{loading ? "Cargando…" : "Más publicaciones"}</Button>}
+      </div>
       </div>
     </div>
   )

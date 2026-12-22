@@ -8,7 +8,6 @@ import {
   Check,
   ChartPie,
   Download,
-  Flag,
   History,
   LockKeyhole,
   NotebookPen,
@@ -261,9 +260,9 @@ export function LifeWheelClient({
             {rated.length}/8 áreas
           </span>
           {latest && (
-            <a href="#wheel-evolution-title" className="inline-flex min-h-11 items-center gap-1 rounded-full bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-muted">
-              <Flag size={14} aria-hidden /> Retomar mi foco
-            </a>
+            <button type="button" onClick={() => chooseArea(activeIndex)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-muted">
+              <Plus size={14} aria-hidden /> {rated.length ? "Seguir valorando" : "Hacer otra rueda"}
+            </button>
           )}
           {baseline && (
             <Select onValueChange={openReport}>
@@ -294,6 +293,72 @@ export function LifeWheelClient({
         >
           El historial no está disponible temporalmente. Puedes explorar tu rueda, pero el guardado está pausado.
         </p>
+      )}
+
+      {/* Quien vuelve encuentra primero su paso de la semana; después puede hacer otra rueda. */}
+      {baseline && latest && (
+        <section className="ainara-panel space-y-4" aria-labelledby="wheel-evolution-title">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <History size={18} className="text-primary-strong" aria-hidden="true" />
+              <h2 id="wheel-evolution-title" className="scroll-mt-24 font-display text-2xl font-medium text-foreground">
+                Tu evolución
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => openReport(latest.id)}
+                className="min-h-11 rounded-xl text-xs"
+              >
+                <Download size={14} className="mr-1.5" /> Ver último informe
+              </Button>
+              <Button asChild variant="outline" size="sm" className="min-h-11 rounded-xl text-xs">
+                <Link href="/reflexion">
+                  <NotebookPen size={14} className="mr-1.5" /> Ir a mi diario
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <p className="text-sm text-muted-foreground">
+            {latest.id === baseline.id
+              ? "Esta es tu primera rueda. Podrás compararla cuando guardes otra."
+              : "Inicio · " + formatShortDate(baseline.created_at) + " → Última rueda · " + formatShortDate(latest.created_at)}
+          </p>
+          {latest.id !== baseline.id && (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+              {LIFE_AREAS.map((area) => (
+                <div
+                  key={area.key}
+                  className="flex min-w-0 items-center gap-2.5"
+                >
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
+                    style={{ backgroundColor: area.color }}
+                  >
+                    <AreaIcon area={area.key} size={15} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-foreground">{area.label}</p>
+                    <p className="text-xs font-bold tabular-nums text-foreground">
+                      {baseline.scores[area.key]} → {latest.scores[area.key]}
+                      <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                        ({scoreChange(latest.scores[area.key], baseline.scores[area.key])})
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <WheelNextStep key={latest.id} entry={latest} baseline={baseline} />
+          <a className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4" href="/mi-mapa/evolucion">
+            Revisar mis semanas <ArrowRight size={16} aria-hidden />
+          </a>
+        </section>
       )}
 
       {/* Cuerpo principal en 2 columnas */}
@@ -373,9 +438,46 @@ export function LifeWheelClient({
               Valorar las ocho áreas de tu vida
             </h2>
 
+            {/* Tira de progreso: ocho áreas a un toque */}
+            <div
+              className="grid grid-cols-4 gap-1.5 sm:grid-cols-8"
+              role="group"
+              aria-label="Áreas de tu vida"
+            >
+              {LIFE_AREAS.map((area, index) => {
+                const isSelected = activeIndex === index
+                const isRated = rated.includes(area.key)
+                return (
+                  <button
+                    key={area.key}
+                    type="button"
+                    disabled={pending}
+                    aria-pressed={isSelected}
+                    aria-label={`${area.label}: ${isRated ? `${scores[area.key]} de 10` : "sin puntuar"}`}
+                    title={area.label}
+                    onClick={() => chooseArea(index)}
+                    style={{ "--area-color": area.color } as CSSProperties}
+                    className={cn(
+                      "flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl border transition-colors",
+                      isSelected
+                        ? "border-forest bg-forest text-white"
+                        : isRated
+                          ? "border-hairline bg-forest-soft text-forest"
+                          : "border-hairline text-muted-foreground hover:bg-secondary"
+                    )}
+                  >
+                    <AreaIcon area={area.key} size={18} />
+                    <span className="text-xs font-semibold tabular-nums">
+                      {isRated ? scores[area.key] : "·"}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
             {/* Tarjeta de puntuación rápida del área activa */}
             <div
-              className="rounded-2xl border border-border/35 bg-secondary/50 p-2 min-[360px]:p-4 sm:p-5"
+              className="pt-1"
               style={{ "--area-color": active.color } as CSSProperties}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -387,7 +489,7 @@ export function LifeWheelClient({
                     <AreaIcon area={active.key} size={20} />
                   </span>
                   <div className="min-w-0">
-                    <h3 ref={questionHeading} tabIndex={-1} aria-describedby="wheel-active-question" id="wheel-active-label" className="font-display text-lg font-medium text-foreground">
+                    <h3 ref={questionHeading} tabIndex={-1} aria-describedby="wheel-active-question" id="wheel-active-label" className="font-display text-2xl font-medium text-forest outline-none">
                       {active.label}
                     </h3>
                     <p id="wheel-active-question" className="text-sm text-muted-foreground">
@@ -408,7 +510,7 @@ export function LifeWheelClient({
 
               {/* Botones 1-10 directos en un toque */}
               <div
-                className="mt-4 grid grid-cols-5 gap-1.5"
+                className="mt-6 grid grid-cols-5 gap-1.5 sm:grid-cols-10"
                 role="group"
                 aria-label={`Puntuación para ${active.label}`}
               >
@@ -462,7 +564,7 @@ export function LifeWheelClient({
                 </p>
               )}
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
                 <Button
                   type="button"
                   variant="ghost"
@@ -486,54 +588,6 @@ export function LifeWheelClient({
                   <ArrowRight size={14} className="ml-1" />
                 </Button>
               </div>
-            </div>
-
-            {/* Grid visual de las 8 áreas con iconos */}
-            <div
-              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-              role="group"
-              aria-label="Áreas de tu vida"
-            >
-              {LIFE_AREAS.map((area, index) => {
-                const isSelected = activeIndex === index
-                const isRated = rated.includes(area.key)
-                return (
-                  <button
-                    key={area.key}
-                    type="button"
-                    disabled={pending}
-                    aria-pressed={isSelected}
-                    onClick={() => chooseArea(index)}
-                    style={{ "--area-color": area.color } as CSSProperties}
-                    className={cn(
-                      "flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition-all duration-150 active:scale-[0.97]",
-                      isSelected
-                        ? "border-primary-strong/60 bg-primary/15 shadow-xs ring-1 ring-primary-strong/30"
-                        : isRated
-                          ? "border-border/35 bg-secondary/70 hover:border-primary/40"
-                          : "border-border/30 bg-card hover:border-primary/35 hover:bg-secondary/40"
-                    )}
-                  >
-                    <span
-                      className="relative flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-2xs"
-                      style={{ backgroundColor: area.color }}
-                    >
-                      <AreaIcon area={area.key} size={18} />
-                      {isRated && (
-                        <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-card text-success-strong shadow-xs">
-                          <Check size={10} strokeWidth={3} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-xs font-semibold text-foreground">
-                      {area.label}
-                    </span>
-                    <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                      {isRated ? `${scores[area.key]}/10` : "—"}
-                    </span>
-                  </button>
-                )
-              })}
             </div>
           </section>
 
@@ -662,72 +716,6 @@ export function LifeWheelClient({
           )}
         </div>
       </div>
-
-      {/* Evolución compacta solo cuando ya hay historial */}
-      {baseline && latest && (
-        <section className="ainara-panel space-y-4" aria-labelledby="wheel-evolution-title">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <History size={18} className="text-primary-strong" aria-hidden="true" />
-              <h2 id="wheel-evolution-title" className="scroll-mt-24 font-display text-2xl font-medium text-foreground">
-                Tu evolución
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => openReport(latest.id)}
-                className="min-h-11 rounded-xl text-xs"
-              >
-                <Download size={14} className="mr-1.5" /> Ver último informe
-              </Button>
-              <Button asChild variant="outline" size="sm" className="min-h-11 rounded-xl text-xs">
-                <Link href="/reflexion">
-                  <NotebookPen size={14} className="mr-1.5" /> Ir a mi diario
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          <p className="text-sm text-muted-foreground">
-            {latest.id === baseline.id
-              ? "Esta es tu primera rueda. Podrás compararla cuando guardes otra."
-              : "Inicio · " + formatShortDate(baseline.created_at) + " → Última rueda · " + formatShortDate(latest.created_at)}
-          </p>
-          {latest.id !== baseline.id && (
-            <div className="grid gap-2.5 min-[400px]:grid-cols-2 sm:grid-cols-4">
-              {LIFE_AREAS.map((area) => (
-                <div
-                  key={area.key}
-                  className="flex items-center gap-2.5 rounded-2xl border border-border/35 bg-secondary/50 p-3"
-                >
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
-                    style={{ backgroundColor: area.color }}
-                  >
-                    <AreaIcon area={area.key} size={15} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-foreground">{area.label}</p>
-                    <p className="text-xs font-bold tabular-nums text-foreground">
-                      {baseline.scores[area.key]} → {latest.scores[area.key]}
-                      <span className="ml-1 text-[11px] font-normal text-muted-foreground">
-                        ({scoreChange(latest.scores[area.key], baseline.scores[area.key])})
-                      </span>
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <WheelNextStep key={latest.id} entry={latest} baseline={baseline} />
-          <a className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4" href="/mi-mapa/evolucion">
-            Revisar mis semanas <ArrowRight size={16} aria-hidden />
-          </a>
-        </section>
-      )}
     </div>
   )
 }

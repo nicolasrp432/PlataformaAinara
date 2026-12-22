@@ -108,3 +108,13 @@ La tabla anterior se escribió de memoria. Esto es lo contrastado después con u
 - (Hecho) Academia y Hoy aplicados en la segunda ronda.
 - Sustituir los `#193f38`/`#dee5da` restantes (≈30 archivos) por tokens.
 - Medir con usuarios reales el modo enfoque antes de hacerlo por defecto.
+
+## Segunda pasada: estructura (22-12-2026)
+
+Problema común: todo se mostraba a la vez y con el mismo peso.
+
+- **Diario**: tres vistas (Mi día, Momentos, Historial). Las anclas `#momentos`, `#patrones` y `#today-editor` siguen funcionando.
+- **Comunidad**: conversaciones en el centro y círculos en columna lateral (fila deslizable en móvil). El editor ocupa una línea hasta que se usa.
+- **Mi mapa**: la rueda real de la persona abre la pantalla; debajo, cuatro exploraciones; la carta natal queda como opcional.
+- **Rueda**: quien vuelve ve primero su evolución y su paso semanal. Al valorar, tira de ocho áreas y puntuación en una fila.
+- **Mentoría**: reserva, cómo trabajamos, solicitudes. El asistente se despliega solo si hace falta.

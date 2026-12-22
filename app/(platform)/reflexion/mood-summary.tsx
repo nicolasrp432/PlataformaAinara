@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 export function MoodSummary({ entries }: { entries: DailyReflectionEntry[] }) {
   if (entries.length === 0) return null
   return (
-    <section aria-label="Resumen de tus emociones" className="rounded-xl border border-border bg-card p-4">
+    <section aria-label="Resumen de tus emociones" className="mitra-surface rounded-3xl p-5">
       <h2 className="text-sm font-semibold text-foreground">Tu mapa emocional</h2>
       <p className="mt-1 text-xs text-muted-foreground">
         Distribución de tus {entries.length} registros recientes. Cada emoción tiene su lugar.
