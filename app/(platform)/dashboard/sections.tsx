@@ -35,7 +35,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
     return (
       <section
         data-tour="dashboard-continue"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 sm:p-6"
+        className="mitra-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6"
       >
         {previewFinished ? (
           <FreeTierBanner
@@ -68,17 +68,17 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
   return (
     <section
       data-tour="dashboard-continue"
-      className="grid overflow-hidden rounded-3xl bg-card lg:grid-cols-[minmax(0,1.35fr)_1fr]"
+      className="mitra-surface grid overflow-hidden rounded-3xl lg:grid-cols-[minmax(0,1.35fr)_1fr]"
     >
       <div className="space-y-4 p-5 sm:p-7">
         <div>
-          <p className="ainara-eyebrow">{classesStarted ? "CONTINÚA TU CURSO" : "PARA EMPEZAR"}</p>
-          <h2 className="font-display text-3xl leading-tight text-[#193f38]">{lesson.title}</h2>
+          <p className="mitra-eyebrow mb-2">{classesStarted ? "CONTINÚA TU CURSO" : "PARA EMPEZAR"}</p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-forest">{lesson.title}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {course.title} · Clase {lesson.number} de {course.lessonsCount}
           </p>
         </div>
-        {classesStarted && <Progress aria-label="Progreso del curso" value={course.progress} />}
+        {classesStarted && <Progress aria-label="Progreso del curso" value={course.progress} className="h-1" />}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <OpenLesson
             course={{ id: course.id, slug: course.slug, isEnrolled: course.isEnrolled }}
@@ -112,7 +112,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
           fill
           sizes="460px"
           priority
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
         />
       </div>
     </section>

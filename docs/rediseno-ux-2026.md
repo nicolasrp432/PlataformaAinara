@@ -85,8 +85,9 @@ estructura, oro = progreso y acción, marfil = lienzo).
 2. Visor de clases rediseñado (layout, escenario, pestañas, temario, modo enfoque).
 3. Detalle de formación tokenizado y afinado.
 4. Sidebar y dock móvil con nuevo estado activo.
+5. Academia (héroe "Retomar" con portada, tarjetas con hairline, filtros subrayados) y Hoy (accesos neutros con icono, mismas superficies).
 
 ## Pendientes recomendados (siguiente ronda)
-- Academia y Hoy según los bocetos 3 y 4.
+- (Hecho) Academia y Hoy aplicados en la segunda ronda.
 - Sustituir los `#193f38`/`#dee5da` restantes (≈30 archivos) por tokens.
 - Medir con usuarios reales el modo enfoque antes de hacerlo por defecto.
