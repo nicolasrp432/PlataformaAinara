@@ -120,3 +120,6 @@ Problema común: todo se mostraba a la vez y con el mismo peso.
 - **Rueda**: quien vuelve ve primero su evolución y su paso semanal. Al valorar, tira de ocho áreas y puntuación en una fila.
 - **Mentoría**: reserva, cómo trabajamos, solicitudes. El asistente se despliega solo si hace falta.
 - **Hoy**: el curso en marcha sube a la primera pantalla y desaparecen los accesos que repetían el menú.
+- **Academia, portada**: clase en marcha a gran formato, después cursos y al final prácticas. Buscador y filtros
+  aparecen con más de seis cursos.
+- **Academia, ficha de curso**: cabecera inmersiva con el mismo fondo que el visor; temario y descripción en dos columnas.
