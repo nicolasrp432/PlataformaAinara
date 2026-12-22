@@ -117,7 +117,7 @@ export function ReflexionClient({
   const inlineEntry = isMobile ? todayEntry : selectedEntry
 
   return (
-    <div className="ainara-journal relative mx-auto max-w-5xl space-y-6">
+    <div className="relative mx-auto max-w-6xl space-y-8">
       {/* Ambient glow */}
       <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-96 w-[min(24rem,100%)] -translate-x-1/2 rounded-full bg-primary/5 blur-[120px]" />
 
@@ -129,7 +129,7 @@ export function ReflexionClient({
         className="ainara-page-header flex items-center justify-between gap-2 pb-5"
       >
         <div className="min-w-0">
-          <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight text-forest sm:text-5xl">
             Mi diario
           </h1>
           <p className="mt-1 font-display text-sm first-letter:uppercase text-muted-foreground sm:text-base">
@@ -150,9 +150,10 @@ export function ReflexionClient({
 
       {moments}
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-x-10">
       {/* Calendario */}
       <motion.div
-        className="ainara-journal-calendar"
+        className="min-w-0 lg:col-start-2 lg:row-start-1"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
@@ -168,27 +169,26 @@ export function ReflexionClient({
       {/* Editor principal */}
       <motion.div
         id="today-editor"
-        className="ainara-journal-editor min-w-0 scroll-mt-16"
+        className="min-w-0 scroll-mt-16 lg:col-start-1 lg:row-start-1 lg:row-span-2"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
       >
-        <Card className="overflow-hidden border-border/15 bg-card shadow-sm rounded-2xl">
-          <div className="h-1 bg-[#e6cd79]" />
-          
+        <Card className="mitra-surface overflow-hidden rounded-3xl border-hairline shadow-none">
+
           {/* Navegador entre fechas */}
           {!isMobile && (
-            <div className="flex flex-wrap items-center justify-between px-4 py-2 border-b border-border/40 text-xs text-muted-foreground">
+            <div className="flex items-center justify-between border-b border-hairline px-4 py-2 text-xs text-muted-foreground">
               <button
                 type="button"
                 onClick={handlePrevDay}
-                className="flex items-center gap-1 hover:text-foreground transition-colors min-h-11 px-2 rounded-md hover:bg-muted/40 font-medium"
+                className="flex items-center gap-1 hover:text-foreground transition-colors min-h-11 px-2 rounded-md hover:bg-secondary font-medium"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Día anterior</span>
               </button>
 
-              <span className="font-semibold text-foreground text-xs capitalize">
+              <span className="font-display text-base font-medium capitalize text-forest">
                 {new Date(`${inlineDate}T12:00:00`).toLocaleDateString("es-ES", {
                   weekday: "short",
                   day: "numeric",
@@ -201,7 +201,7 @@ export function ReflexionClient({
                 type="button"
                 onClick={handleNextDay}
                 disabled={inlineDate >= today}
-                className="flex items-center gap-1 hover:text-foreground transition-colors min-h-11 px-2 rounded-md hover:bg-muted/40 font-medium disabled:opacity-30 disabled:pointer-events-none"
+                className="flex items-center gap-1 hover:text-foreground transition-colors min-h-11 px-2 rounded-md hover:bg-secondary font-medium disabled:opacity-30 disabled:pointer-events-none"
               >
                 <span>Día siguiente</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -209,7 +209,7 @@ export function ReflexionClient({
             </div>
           )}
 
-          <CardContent className="p-3.5 sm:p-6">
+          <CardContent className="p-4 sm:p-8">
             <EntryEditor
               userId={userId}
               canShare={canShare}
@@ -225,7 +225,7 @@ export function ReflexionClient({
 
       {/* Historial con filtro por estado de ánimo */}
       {recent.length > 0 && (
-        <div className="ainara-journal-history space-y-3 pt-2">
+        <div className="min-w-0 space-y-3 lg:col-start-2 lg:row-start-2">
           <MoodSummary entries={recent} />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 className="label-luxury flex items-center gap-2">
@@ -242,10 +242,10 @@ export function ReflexionClient({
                   onClick={() => setMoodFilter("all")}
                   aria-pressed={moodFilter === "all"}
                   className={cn(
-                    "text-xs font-semibold px-3 min-h-11 rounded-xl border transition-colors shrink-0",
+                    "text-xs font-semibold px-4 min-h-11 rounded-full border transition-colors shrink-0",
                     moodFilter === "all"
                       ? "border-primary bg-primary/15 text-primary-strong"
-                      : "border-border/60 text-muted-foreground hover:text-foreground"
+                      : "border-hairline text-muted-foreground hover:text-forest"
                   )}
                 >
                   Todas
@@ -257,10 +257,10 @@ export function ReflexionClient({
                     onClick={() => setMoodFilter(m)}
                     aria-pressed={moodFilter === m}
                     className={cn(
-                      "text-xs font-semibold px-3 min-h-11 rounded-xl border transition-colors shrink-0",
+                      "text-xs font-semibold px-4 min-h-11 rounded-full border transition-colors shrink-0",
                       moodFilter === m
                         ? "border-primary bg-primary/15 text-primary-strong"
-                        : "border-border/60 text-muted-foreground hover:text-foreground"
+                        : "border-hairline text-muted-foreground hover:text-forest"
                     )}
                   >
                     {MOOD_LABELS[m] || m}
@@ -280,10 +280,10 @@ export function ReflexionClient({
                   type="button"
                   onClick={() => handleSelect(e.entry_date)}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all duration-150 active:scale-[0.99]",
+                    "flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition-[background-color,border-color] duration-150 active:scale-[0.99]",
                     isCurrentSelected
-                      ? "border-primary/50 bg-primary/10 shadow-xs"
-                      : "border-border/60 bg-card/60 hover:border-primary/30 hover:bg-card/90"
+                      ? "border-primary/50 bg-primary/10"
+                      : "border-transparent hover:border-hairline hover:bg-card"
                   )}
                 >
                   <span
@@ -316,6 +316,7 @@ export function ReflexionClient({
           </button>}
         </div>
       )}
+      </div>
 
       {/* Hoja inferior móvil para un día concreto */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>

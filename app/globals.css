@@ -982,7 +982,7 @@
   .ainara-platform main :where(a,button,input,textarea,select,summary,[id]) { scroll-margin-block:5rem 7rem; }
 }
 .ainara-platform main > div > div > h1, .ainara-platform main > div > div > div > h1 { font-family:var(--font-heading-brand),Georgia,serif; font-weight:500; }
-.ainara-journal { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); column-gap:2rem; align-items:start; }
+.ainara-journal { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); column-gap:2.5rem; align-items:start; }
 .ainara-journal > .ainara-page-header { grid-column:1 / -1; }
 .ainara-journal-calendar { grid-column:2; grid-row:3; }
 .ainara-journal-editor { grid-column:1; grid-row:3 / span 2; }

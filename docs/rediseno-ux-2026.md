@@ -76,9 +76,12 @@ estructura, oro = progreso y acción, marfil = lienzo).
 - **Móvil**: dock con estado activo ligero (icono dorado + etiqueta bosque), sin pastilla verde;
   top-bar sin borde.
 
-### 6. Comunidad / Diario / Mi mapa / Rueda / Mentoría
-- Solo heredan los tokens y las superficies hairline. Sin cambios estructurales en esta ronda
-  (riesgo de regresión en producción > beneficio).
+### 6. Comunidad / Diario / Mi mapa / Rueda (aplicado en la ronda 4)
+- **Diario**: editor a la izquierda como pieza principal; calendario e historial en columna derecha con rejilla explícita (antes dependía de la colocación automática de CSS grid); navegador de fecha serif; historial en filas ligeras y filtros en píldoras.
+- **Comunidad**: cabecera sin banner verde, tipografía editorial, una acción primaria.
+- **Mi mapa**: tarjetas neutras con filas en lugar de tarjetas dentro de tarjetas; solo "Mi evolución" mantiene fondo oscuro.
+- **Rueda**: cabecera sin bloque de color; controles con hairline.
+- Mentoría sigue sin cambios estructurales.
 
 ## Qué se aplicó en esta ronda
 1. Tokens (`forest`, `stage`, `hairline`) y utilidades en `globals.css`.

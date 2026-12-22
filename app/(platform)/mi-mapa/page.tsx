@@ -90,14 +90,14 @@ async function MapHome({ owner }: { owner: string }) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-8 text-forest [overflow-wrap:anywhere]">
-      <header className="space-y-2 dark:text-foreground">
-        <p className="text-xs font-bold uppercase tracking-[.15em]">Autoconocimiento</p>
-        <h1 className="font-serif text-4xl sm:text-5xl">Mi mapa</h1>
-        <p>Hay muchas formas de conocerte. Elige la que te sirva hoy.</p>
+      <header className="space-y-2 border-b border-hairline pb-6 dark:text-foreground">
+        <p className="mitra-eyebrow">Autoconocimiento</p>
+        <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">Mi mapa</h1>
+        <p className="text-muted-foreground">Hay muchas formas de conocerte. Elige la que te sirva hoy.</p>
       </header>
       <a
         href="/mi-mapa/evolucion"
-        className="group flex items-center gap-3 rounded-3xl bg-[#194d42] p-4 text-[#fffdf9] sm:gap-5 sm:p-6"
+        className="group flex items-center gap-3 rounded-3xl bg-stage p-5 text-[#fffdf9] shadow-[0_16px_48px_#0e1a2a22] transition-transform duration-300 hover:-translate-y-0.5 sm:gap-5 sm:p-7"
       >
         <Image
           src="/mitra/11.webp"
@@ -107,17 +107,17 @@ async function MapHome({ owner }: { owner: string }) {
           className="size-12 shrink-0 rounded-full bg-[#fffdf9] object-contain p-1 sm:size-20"
         />
         <span className="grow">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#ffdc68]">
+          <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary-soft">
             Semana privada
           </span>
-          <strong className="my-1 block font-display text-3xl font-normal">Mi evolución</strong>
+          <strong className="my-1 block font-display text-3xl font-medium">Mi evolución</strong>
           <span>Compara tus emociones y prácticas semana a semana.</span>
         </span>
         <ArrowRight className="shrink-0" aria-hidden />
       </a>
       <div className="grid items-start gap-5 lg:grid-cols-2">
-        <section className="space-y-3 rounded-3xl bg-[#dfeee0] p-3.5 sm:p-7">
-          <h2 className="flex items-center gap-2 pb-2 font-serif text-2xl">
+        <section className="mitra-surface space-y-2 rounded-3xl p-4 sm:p-7">
+          <h2 className="flex items-center gap-2 pb-2 font-display text-2xl font-medium">
             <Eye aria-hidden /> Lo que observo
           </h2>
           <Destination
@@ -141,8 +141,8 @@ async function MapHome({ owner }: { owner: string }) {
           />
         </section>
         <div className="space-y-5">
-          <section className="space-y-3 rounded-3xl border border-forest/10 bg-[#fffdf9] p-3.5 sm:p-7">
-            <h2 className="flex items-center gap-2 pb-2 font-serif text-2xl">
+          <section className="mitra-surface space-y-2 rounded-3xl p-4 sm:p-7">
+            <h2 className="flex items-center gap-2 pb-2 font-display text-2xl font-medium">
               <Fingerprint aria-hidden /> Cómo suelo reaccionar
             </h2>
             <Destination
@@ -158,8 +158,8 @@ async function MapHome({ owner }: { owner: string }) {
               href="/mi-mapa?vista=temperamento"
             />
           </section>
-          <section className="space-y-3 rounded-3xl bg-[#eee9f9] p-5 sm:p-7">
-            <p className="text-xs font-semibold uppercase tracking-wider">
+          <section className="mitra-surface space-y-3 rounded-3xl p-5 sm:p-7">
+            <p className="mitra-eyebrow">
               Exploración simbólica · Opcional
             </p>
             <div className="flex items-center gap-4">
@@ -171,13 +171,13 @@ async function MapHome({ owner }: { owner: string }) {
                 className="size-20 object-contain mix-blend-multiply"
               />
               <div>
-                <h2 className="font-serif text-2xl">Carta natal</h2>
+                <h2 className="font-display text-2xl font-medium">Carta natal</h2>
                 <p className="text-sm">Explora los símbolos y elige una pregunta para tu diario.</p>
               </div>
             </div>
             <Link
               href="/mi-mapa?vista=carta"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-forest px-4 font-semibold text-white hover:bg-[#26594e]"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-forest px-4 font-semibold text-white transition-colors hover:bg-forest-muted"
             >
               <MoonStar size={18} aria-hidden /> Abrir la carta <ArrowRight size={18} aria-hidden />
             </Link>
@@ -208,7 +208,7 @@ function Destination({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-3 rounded-2xl border border-forest/10 bg-white/80 p-3 transition-colors hover:border-forest/50 hover:bg-white sm:p-4"
+      className="group flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-secondary sm:p-4"
     >
       {art === undefined ? (
         <span className="grid size-11 shrink-0 sm:size-14 place-items-center rounded-full bg-[#ffedb4]">
@@ -227,7 +227,7 @@ function Destination({
         <strong className="block text-base sm:text-lg">{title}</strong>
         <span className="text-sm">{detail}</span>
       </span>
-      <ChevronRight className="shrink-0" size={19} aria-hidden />
+      <ChevronRight className="shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5" size={19} aria-hidden />
     </Link>
   )
 }

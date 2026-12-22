@@ -233,16 +233,16 @@ export function LifeWheelClient({
   return (
     <div className="life-wheel-experience space-y-6">
       {/* Cabecera compacta y visual */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#dfeee0] p-5 text-forest sm:p-6">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#194d42] text-white">
-            <ChartPie size={24} aria-hidden="true" />
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6 text-forest">
+        <div className="flex items-center gap-4">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-forest text-primary-soft">
+            <ChartPie size={22} aria-hidden="true" />
           </div>
           <div>
-            <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">
+            <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">
               Rueda de la vida
             </h1>
-            <p className="mt-1 text-sm">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Valora 8 áreas del 1 al 10 y elige un paso para esta semana.
             </p>
           </div>
@@ -255,13 +255,13 @@ export function LifeWheelClient({
             aria-valuemin={0}
             aria-valuemax={LIFE_AREAS.length}
             aria-valuenow={rated.length}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#fffdf9] px-3 py-1.5 text-sm font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3 py-1.5 text-sm font-semibold"
           >
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
             {rated.length}/8 áreas
           </span>
           {latest && (
-            <a href="#wheel-evolution-title" className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#194d42] px-3 text-sm font-semibold text-white hover:bg-[#26594e]">
+            <a href="#wheel-evolution-title" className="inline-flex min-h-11 items-center gap-1 rounded-full bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-muted">
               <Flag size={14} aria-hidden /> Retomar mi foco
             </a>
           )}
@@ -269,7 +269,7 @@ export function LifeWheelClient({
             <Select onValueChange={openReport}>
               <SelectTrigger
                 aria-label="Abrir informe guardado"
-                className="min-h-11 w-auto gap-2 rounded-full border-forest/30 bg-[#fffdf9] px-3 text-sm font-semibold"
+                className="min-h-11 w-auto gap-2 rounded-full border-hairline bg-card px-3 text-sm font-semibold"
               >
                 <History className="h-3.5 w-3.5 text-muted-foreground" />
                 <SelectValue placeholder="Historial" />
@@ -348,7 +348,7 @@ export function LifeWheelClient({
           )}
 
           {highlights && (
-            <div className="space-y-2 rounded-2xl bg-[#eee9f9] p-4 text-sm text-forest">
+            <div className="space-y-2 rounded-2xl border border-hairline bg-secondary p-4 text-sm text-forest">
               <p className="font-bold">Al observar tu rueda</p>
               {highlights.lowest.length === LIFE_AREAS.length ? (
                 <p>Has dado la misma puntuación a todas las áreas. ¿Cuál te gustaría cuidar primero?</p>
@@ -555,7 +555,7 @@ export function LifeWheelClient({
                 </span>
               </div>
 
-              <p className="rounded-2xl bg-[#dfeee0] p-4 text-sm text-forest">
+              <p className="rounded-2xl bg-forest-soft p-4 text-sm text-forest">
                 {!focusTouched && highlights && highlights.lowest.length > 1
                   ? latest
                     ? "Hay varias áreas con la misma puntuación mínima. Partes de tu foco anterior. "
