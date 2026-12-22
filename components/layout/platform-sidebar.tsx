@@ -186,21 +186,22 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
         </div>
         <div className="space-y-1 border-t border-hairline p-2 pb-3">
           <UserSearch variant={isCollapsed ? "compact" : "sidebar"} />
-          <Link
-            href="/messages"
-            aria-label="Mensajes"
-            data-tour="nav-messages"
-            title="Mensajes"
-            className={cn(
-              "relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium hover:bg-secondary",
-              isCollapsed && "justify-center px-0",
-            )}
-          >
-            <MessagesSquare aria-hidden size={18} />
-            {!isCollapsed && "Mensajes"}
-            <MessagesUnreadBadge isCollapsed={isCollapsed} />
-          </Link>
-          <NotificationsBell userId={user.id} isCollapsed={isCollapsed} />
+          {/* Mensajes y avisos en una sola fila de iconos: libera altura y reduce ruido. */}
+          <div className={cn("flex items-center gap-1", isCollapsed ? "flex-col" : "px-1")}>
+            <Link
+              href="/messages"
+              aria-label="Mensajes"
+              data-tour="nav-messages"
+              title="Mensajes"
+              className="relative flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-forest"
+            >
+              <MessagesSquare aria-hidden size={18} />
+              <MessagesUnreadBadge isCollapsed />
+            </Link>
+            <div className="flex size-11 items-center justify-center [&>*]:w-full">
+              <NotificationsBell userId={user.id} isCollapsed />
+            </div>
+          </div>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
