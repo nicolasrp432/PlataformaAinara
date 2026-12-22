@@ -21,11 +21,12 @@ estructura, oro = progreso y acción, marfil = lienzo).
 
 La tabla anterior se escribió de memoria. Esto es lo contrastado después con una búsqueda:
 
+- **Headspace**, [Behind the Design (Apple)](https://developer.apple.com/news/?id=fkfnhq8u), leído completo: pasaron de
+  cuatro pestañas temáticas a una pantalla "Today" y un "Explore" con todo el catálogo. Respalda Hoy + Explorar y
+  quitar de Hoy los accesos que repiten el menú.
 - **Linear**, [How we redesigned the Linear UI](https://linear.app/now/how-we-redesigned-the-linear-ui) y
-  [Behind the latest design refresh](https://linear.app/now/behind-the-latest-design-refresh): la navegación
-  retrocede y la tarea queda en foco; menos separadores. Respalda el sidebar y que Enfoque lo oculte.
-- **Headspace**, [Behind the Design (Apple)](https://developer.apple.com/news/?id=fkfnhq8u): navegación
-  simplificada alrededor de "Hoy" tras investigar con usuarios.
+  [Behind the latest design refresh](https://linear.app/now/behind-the-latest-design-refresh), solo resumen del
+  buscador: la navegación retrocede y la tarea queda en foco.
 - **Contenido bajo el vídeo**, [comunidad de Gainsight](https://communities.gainsight.com/ideas/improve-ux-for-multi-content-lessons-that-start-with-a-video-29961):
   hay alumnos que creen que la clase es solo vídeo. Respalda limitar su altura para que asome el título.
 - **Sin confirmar**: no se encontró material oficial sobre los reproductores de MasterClass, Coursera, Udemy
@@ -118,3 +119,4 @@ Problema común: todo se mostraba a la vez y con el mismo peso.
 - **Mi mapa**: la rueda real de la persona abre la pantalla; debajo, cuatro exploraciones; la carta natal queda como opcional.
 - **Rueda**: quien vuelve ve primero su evolución y su paso semanal. Al valorar, tira de ocho áreas y puntuación en una fila.
 - **Mentoría**: reserva, cómo trabajamos, solicitudes. El asistente se despliega solo si hace falta.
+- **Hoy**: el curso en marcha sube a la primera pantalla y desaparecen los accesos que repetían el menú.
