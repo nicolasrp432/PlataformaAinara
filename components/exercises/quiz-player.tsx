@@ -212,7 +212,7 @@ export function QuizPlayer({
 
   if (stage === "loading") {
     return (
-      <div className="w-full max-w-2xl mx-auto px-4 py-16 flex flex-col items-center gap-4 text-muted-foreground">
+      <div className="w-full py-16 flex flex-col items-center gap-4 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="text-sm">Cargando cuestionario…</p>
       </div>
@@ -221,7 +221,7 @@ export function QuizPlayer({
 
   if (stage === "error" || !quiz?.questions?.length) {
     return (
-      <div className="w-full max-w-2xl mx-auto px-4 py-12 text-center">
+      <div className="w-full py-12 text-center">
         <AlertCircle className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
         <p className="text-muted-foreground">No se pudo cargar el cuestionario.</p>
         <Button variant="outline" onClick={loadQuiz} className="mt-4">
@@ -233,7 +233,7 @@ export function QuizPlayer({
 
   if (stage === "intro") {
     return (
-      <div className="w-full max-w-2xl mx-auto px-4 py-8 space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20">
             <HelpCircle className="h-5 w-5 text-primary" />
@@ -262,7 +262,7 @@ export function QuizPlayer({
         )}
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          <Card className="border-border/50 bg-card/50 text-center p-3 sm:p-4">
+          <Card className="mitra-surface shadow-none text-center p-3 sm:p-4">
             <p className="text-xl sm:text-2xl font-bold text-foreground">
               {quiz.questions.length}
             </p>
@@ -270,7 +270,7 @@ export function QuizPlayer({
               Preguntas
             </p>
           </Card>
-          <Card className="border-border/50 bg-card/50 text-center p-3 sm:p-4">
+          <Card className="mitra-surface shadow-none text-center p-3 sm:p-4">
             <p className="text-xl sm:text-2xl font-bold text-foreground">
               {quiz.passing_score}%
             </p>
@@ -278,7 +278,7 @@ export function QuizPlayer({
               Para aprobar
             </p>
           </Card>
-          <Card className="border-border/50 bg-card/50 text-center p-3 sm:p-4">
+          <Card className="mitra-surface shadow-none text-center p-3 sm:p-4">
             <p className="text-xl sm:text-2xl font-bold text-primary">
               {bestScore !== null ? `${bestScore}%` : "—"}
             </p>
@@ -304,7 +304,7 @@ export function QuizPlayer({
     const progress = (currentIndex / quiz.questions.length) * 100;
 
     return (
-      <div className="w-full max-w-2xl mx-auto px-4 py-8 space-y-6">
+      <div className="w-full space-y-6">
         {/* Progress header */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -317,7 +317,7 @@ export function QuizPlayer({
         </div>
 
         {/* Question */}
-        <Card className="border-border/60 bg-card/50">
+        <Card className="mitra-surface shadow-none">
           <CardHeader>
             <CardTitle className="text-base font-medium text-foreground leading-relaxed">
               {currentQuestion.question}
@@ -371,7 +371,7 @@ export function QuizPlayer({
     const passed = result.passed;
 
     return (
-      <div className="w-full max-w-2xl mx-auto px-4 py-8 space-y-6">
+      <div className="w-full space-y-6">
         {/* Score header */}
         <div
           className={cn(

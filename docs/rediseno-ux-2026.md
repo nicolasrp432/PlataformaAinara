@@ -17,6 +17,21 @@ estructura, oro = progreso y acción, marfil = lienzo).
 | **Stripe Dashboard** | Hairlines de 1px en vez de sombras pesadas, microcopy sobrio | Tarjetas y paneles |
 | **Notion** | Tabs subrayadas en lugar de "pills" | Pestañas del visor |
 
+### Fuentes consultadas (22-12-2026)
+
+La tabla anterior se escribió de memoria. Esto es lo contrastado después con una búsqueda:
+
+- **Headspace**, [Behind the Design (Apple)](https://developer.apple.com/news/?id=fkfnhq8u), leído completo: pasaron de
+  cuatro pestañas temáticas a una pantalla "Today" y un "Explore" con todo el catálogo. Respalda Hoy + Explorar y
+  quitar de Hoy los accesos que repiten el menú.
+- **Linear**, [How we redesigned the Linear UI](https://linear.app/now/how-we-redesigned-the-linear-ui) y
+  [Behind the latest design refresh](https://linear.app/now/behind-the-latest-design-refresh), solo resumen del
+  buscador: la navegación retrocede y la tarea queda en foco.
+- **Contenido bajo el vídeo**, [comunidad de Gainsight](https://communities.gainsight.com/ideas/improve-ux-for-multi-content-lessons-that-start-with-a-video-29961):
+  hay alumnos que creen que la clase es solo vídeo. Respalda limitar su altura para que asome el título.
+- **Sin confirmar**: no se encontró material oficial sobre los reproductores de MasterClass, Coursera, Udemy
+  ni Calm. Sus filas son criterio de diseño, no hallazgos.
+
 ## Sistema (se mantiene la paleta, se endurece su uso)
 
 - **Tokens nuevos**: `forest` (tinta/estructura, antes `#193f38` repetido en +30 archivos),
@@ -94,3 +109,17 @@ estructura, oro = progreso y acción, marfil = lienzo).
 - (Hecho) Academia y Hoy aplicados en la segunda ronda.
 - Sustituir los `#193f38`/`#dee5da` restantes (≈30 archivos) por tokens.
 - Medir con usuarios reales el modo enfoque antes de hacerlo por defecto.
+
+## Segunda pasada: estructura (22-12-2026)
+
+Problema común: todo se mostraba a la vez y con el mismo peso.
+
+- **Diario**: tres vistas (Mi día, Momentos, Historial). Las anclas `#momentos`, `#patrones` y `#today-editor` siguen funcionando.
+- **Comunidad**: conversaciones en el centro y círculos en columna lateral (fila deslizable en móvil). El editor ocupa una línea hasta que se usa.
+- **Mi mapa**: la rueda real de la persona abre la pantalla; debajo, cuatro exploraciones; la carta natal queda como opcional.
+- **Rueda**: quien vuelve ve primero su evolución y su paso semanal. Al valorar, tira de ocho áreas y puntuación en una fila.
+- **Mentoría**: reserva, cómo trabajamos, solicitudes. El asistente se despliega solo si hace falta.
+- **Hoy**: el curso en marcha sube a la primera pantalla y desaparecen los accesos que repetían el menú.
+- **Academia, portada**: clase en marcha a gran formato, después cursos y al final prácticas. Buscador y filtros
+  aparecen con más de seis cursos.
+- **Academia, ficha de curso**: cabecera inmersiva con el mismo fondo que el visor; temario y descripción en dos columnas.

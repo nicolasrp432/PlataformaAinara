@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 import Link from "next/link"
 import { Bookmark, BookmarkCheck, Ear, Hourglass, Leaf, Sun, UsersRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -23,6 +23,13 @@ export function CircleSelector({ skill, owner, initialFollows, onNavigate }: {
   const followed = skill && following?.includes(skill)
   const options = [...skillKeys].sort((a, b) => Number(!!following?.includes(b)) - Number(!!following?.includes(a)))
 
+  // En móvil la fila se desliza: el círculo activo siempre debe quedar a la vista.
+  const row = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const active = row.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (row.current && active) row.current.scrollLeft = active.offsetLeft - row.current.offsetLeft - 16
+  }, [skill])
+
   function changeFollow() {
     if (pending) return
     setError("")
@@ -44,13 +51,13 @@ export function CircleSelector({ skill, owner, initialFollows, onNavigate }: {
   }
 
   const linkClass = (active: boolean) => cn(
-    "inline-flex min-h-11 min-w-0 items-center justify-start gap-1.5 rounded-xl border border-transparent px-2 py-2 text-xs font-semibold leading-snug transition-colors [overflow-wrap:anywhere] sm:rounded-full sm:px-3 sm:text-sm",
-    active ? "bg-forest text-white" : "bg-card text-forest hover:bg-forest-soft"
+    "inline-flex min-h-11 shrink-0 items-center justify-start gap-1.5 rounded-full border border-transparent px-3 py-2 text-sm font-semibold leading-snug whitespace-nowrap transition-colors",
+    active ? "bg-forest text-white" : "bg-card text-forest hover:bg-forest-soft lg:bg-transparent"
   )
   return (
-    <section className="space-y-3">
-      <nav aria-label="Círculos por habilidad" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <Link prefetch={false} onClick={skill ? onNavigate : undefined} href={circleURL()} aria-current={!skill ? "page" : undefined} className={cn("col-span-2", linkClass(!skill))}>
+    <section className="min-w-0 space-y-3">
+      <nav ref={row} aria-label="Círculos por habilidad" className="flex gap-2 overflow-x-auto scrollbar-hide sm:flex-wrap lg:flex-col lg:gap-1">
+        <Link prefetch={false} onClick={skill ? onNavigate : undefined} href={circleURL()} aria-current={!skill ? "page" : undefined} className={linkClass(!skill)}>
           <UsersRound aria-hidden className="size-4 shrink-0" />Toda la comunidad
         </Link>
         {options.map(key => {

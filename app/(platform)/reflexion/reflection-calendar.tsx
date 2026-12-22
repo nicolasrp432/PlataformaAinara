@@ -100,7 +100,7 @@ export function ReflectionCalendar({
   }
 
   return (
-    <div className="rounded-2xl border border-border/50 bg-card/60 p-3 backdrop-blur-xl sm:p-4">
+    <div className="mitra-surface rounded-3xl p-3 sm:p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
         <button
           type="button"

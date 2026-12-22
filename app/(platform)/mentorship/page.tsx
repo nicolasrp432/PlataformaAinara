@@ -7,8 +7,7 @@ import { MentorshipWorkspace, type MentorshipWorkspaceData } from "@/components/
 import { getAccessTier } from "@/lib/data-access"
 import { hasIncludedMentoring } from "@/lib/access"
 import { createClient } from "@/lib/supabase/server"
-import { Card } from "@/components/ui/card"
-import { Sparkles } from "lucide-react"
+import { ChevronDown, Sparkles } from "lucide-react"
 import { MentorHero } from "@/components/mentorship/mentor-hero"
 import { ChatPanel } from "@/components/ai/chat-panel"
 import { SINGLE_SESSION_PRICE } from "@/lib/pricing"
@@ -93,8 +92,8 @@ export default async function MentorshipPage({ searchParams }: {
           <h2 className="font-display text-2xl font-medium text-forest">Tus próximos encuentros</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {upcoming.map(session => (
-              <article key={session.id} className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5">
-                <p className="font-semibold">
+              <article key={session.id} className="mitra-surface space-y-3 rounded-3xl p-6">
+                <p className="font-display text-xl font-medium text-forest">
                   {new Date(session.scheduled_at).toLocaleString("es-ES", {
                     timeZone: session.timezone, dateStyle: "long", timeStyle: "short",
                   })}
@@ -126,6 +125,22 @@ export default async function MentorshipPage({ searchParams }: {
           nextSlot={preview.slots[0]?.startsAt}
           requestPending={requests.data?.some(row => row.status === "pending")} />
       )}
+      {/* Cómo trabaja: el «qué pasa si reservo», que es la duda real. */}
+      <section className="space-y-5 border-t border-hairline pt-8">
+        <h2 className="font-display text-2xl font-medium text-forest">Cómo trabajamos</h2>
+        <ol className="grid gap-6 sm:grid-cols-3 sm:gap-8">
+          {MENTOR_PROFILE.approach.map((step, i) => (
+            <li key={step.title} className="flex min-w-0 gap-4 sm:block">
+              <span aria-hidden className="font-display text-3xl leading-none text-primary-strong">{i + 1}</span>
+              <div className="sm:mt-3">
+                <p className="font-semibold text-foreground">{step.title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {!!requests.data?.length && (
         <section className="space-y-3">
           <h2 className="font-display text-2xl font-medium text-forest">Tus solicitudes</h2>
@@ -140,51 +155,20 @@ export default async function MentorshipPage({ searchParams }: {
         </section>
       )}
 
-      {/* Cómo trabaja: el «qué pasa si reservo», que es la duda real. */}
-      <section className="space-y-4">
-        <h2 className="label-luxury">Cómo trabajamos</h2>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {MENTOR_PROFILE.approach.map((step, i) => (
-            <li
-              key={step.title}
-              className="relative min-w-0 rounded-2xl border border-border/50 bg-card/40 p-5"
-            >
-              <span
-                aria-hidden
-                className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 font-semibold text-primary-strong"
-              >
-                {i + 1}
-              </span>
-              <p className="text-sm font-semibold text-foreground">{step.title}</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                {step.description}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Asistente IA */}
-      <Card className="group relative flex h-[min(620px,80dvh)] min-h-[420px] flex-col overflow-hidden mitra-surface rounded-3xl p-4 shadow-none sm:min-h-[520px] sm:p-8">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-0 top-0 h-64 w-[min(16rem,100%)] rounded-full bg-primary/5 blur-[100px]"
-        />
-        <div className="flex shrink-0 items-center gap-3 border-b border-border/50 pb-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary-strong ring-1 ring-primary/20">
-            <Sparkles className="h-5 w-5" aria-hidden />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-lg font-bold text-foreground">Asistente IA Mitra</h3>
-            <p className="text-xs text-muted-foreground">
-              Resuelve dudas al momento mientras esperas tu sesión con {MENTOR_PROFILE.name}.
-            </p>
-          </div>
-        </div>
-        <div className="mt-4 flex min-h-0 flex-1 flex-col">
+      {/* El asistente acompaña a la mentoría, no compite con ella: se abre si hace falta. */}
+      <details className="mitra-surface group rounded-3xl">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 p-4 sm:px-6 [&::-webkit-details-marker]:hidden">
+          <Sparkles className="size-5 shrink-0 text-primary-strong" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-foreground">¿Una duda antes de tu sesión?</span>
+            <span className="block text-sm text-muted-foreground">Pregunta al asistente de Mitra.</span>
+          </span>
+          <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="flex h-[min(560px,75dvh)] min-h-[420px] flex-col border-t border-hairline p-4 sm:p-6">
           <ChatPanel className="flex-1" />
         </div>
-      </Card>
+      </details>
     </div>
   )
 }

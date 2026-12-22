@@ -111,7 +111,7 @@ export function ExerciseViewer({
   const instructions = lesson.transcript || lesson.description
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-2 sm:px-4 py-4 sm:py-6 space-y-5">
+    <div className="w-full space-y-5">
       {/* Completion badge */}
       {isCompleted && (
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-success-soft border border-success rounded-xl text-success-strong dark:text-success text-xs sm:text-sm font-medium">
@@ -125,7 +125,7 @@ export function ExerciseViewer({
 
       {/* Instructions */}
       {instructions && (
-        <Card className="border border-border bg-card/60 rounded-xl shadow-sm">
+        <Card className="mitra-surface shadow-none">
           <CardHeader className="pb-2.5 pt-4 px-4 sm:px-5">
             <CardTitle className="text-sm sm:text-base text-foreground flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-primary" />
@@ -133,7 +133,7 @@ export function ExerciseViewer({
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4 sm:px-5 pb-4">
-            <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed text-xs sm:text-sm">
+            <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed text-sm sm:text-base">
               {instructions}
             </p>
           </CardContent>
@@ -142,7 +142,7 @@ export function ExerciseViewer({
 
       {/* Resources */}
       {lesson.resources && lesson.resources.length > 0 && (
-        <Card className="border border-border bg-card/60 rounded-xl shadow-sm">
+        <Card className="mitra-surface shadow-none">
           <CardHeader className="pb-2.5 pt-4 px-4 sm:px-5">
             <CardTitle className="text-sm font-semibold text-foreground">Materiales de Apoyo</CardTitle>
           </CardHeader>
@@ -165,8 +165,8 @@ export function ExerciseViewer({
       )}
 
       {/* Response area - Cuaderno de Trabajo */}
-      <Card className="border border-primary/25 bg-card/80 rounded-xl shadow-sm overflow-hidden">
-        <CardHeader className="pb-2.5 pt-4 px-4 sm:px-5 border-b border-border/40">
+      <Card className="mitra-surface shadow-none overflow-hidden">
+        <CardHeader className="pb-2.5 pt-4 px-4 sm:px-5 border-b border-hairline">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle className="text-sm sm:text-base text-foreground flex items-center gap-2">
@@ -208,7 +208,7 @@ export function ExerciseViewer({
             onChange={(e) => handleResponseChange(e.target.value)}
             placeholder="Escribe libremente lo que sentiste, tus conclusiones, las sombras o virtudes que identificaste..."
             rows={7}
-            className="resize-none bg-background rounded-lg border-border px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed placeholder:text-muted-foreground/60 focus:border-primary"
+            className="resize-none bg-background rounded-xl border-hairline px-3.5 py-2.5 text-base sm:text-sm leading-relaxed placeholder:text-muted-foreground/60 focus:border-primary"
           />
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
@@ -220,7 +220,7 @@ export function ExerciseViewer({
               <Button
                 onClick={onComplete}
                 disabled={preview || isSaving}
-                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 rounded-lg min-h-11 h-auto whitespace-normal text-sm shadow-sm"
+                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 rounded-full min-h-11 h-auto sm:shrink-0 text-sm shadow-sm"
               >
                 {isSaving ? (
                   "Guardando..."

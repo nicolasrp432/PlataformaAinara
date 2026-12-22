@@ -30,7 +30,7 @@ export function MobileTopBar({ user }: MobileTopBarProps) {
   if (isImmersiveRoute(pathname)) return null
 
   return (
-    <header className="safe-top sticky top-0 z-40 bg-background/95 md:hidden">
+    <header className="safe-top sticky top-0 z-40 bg-[var(--color-background)]/95 md:hidden">
       <div className="flex h-14 items-center gap-1 px-3">
         <Link
           href="/dashboard"

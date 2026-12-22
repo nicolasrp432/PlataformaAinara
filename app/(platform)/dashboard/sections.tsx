@@ -10,7 +10,6 @@ import {
   Play,
   Trophy,
 } from "lucide-react"
-import { MediaImage } from "@/components/media/media-image"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { FreeTierBanner } from "@/components/access/free-tier-banner"
@@ -68,12 +67,12 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
   return (
     <section
       data-tour="dashboard-continue"
-      className="mitra-surface grid overflow-hidden rounded-3xl lg:grid-cols-[minmax(0,1.35fr)_1fr]"
+      className="mitra-surface rounded-3xl"
     >
-      <div className="space-y-4 p-5 sm:p-7">
+      <div className="space-y-4 p-5 sm:p-6">
         <div>
           <p className="mitra-eyebrow mb-2">{classesStarted ? "CONTINÚA TU CURSO" : "PARA EMPEZAR"}</p>
-          <h2 className="font-display text-3xl font-medium leading-tight text-forest">{lesson.title}</h2>
+          <h2 className="font-display text-2xl font-medium leading-tight text-forest">{lesson.title}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {course.title} · Clase {lesson.number} de {course.lessonsCount}
           </p>
@@ -103,17 +102,6 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
             Ver temario <ArrowRight size={16} aria-hidden />
           </Link>
         </div>
-      </div>
-      <div className="relative hidden min-h-60 lg:block">
-        <MediaImage
-          src={course.thumbnailUrl}
-          seed={course.slug}
-          alt=""
-          fill
-          sizes="460px"
-          priority
-          className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
-        />
       </div>
     </section>
   )
