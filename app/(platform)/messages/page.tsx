@@ -28,7 +28,7 @@ export default async function MessagesPage() {
       </div>
 
       {/* Columna Derecha: Estado inicial vacío en escritorio (oculto en móvil hasta seleccionar un chat) */}
-      <div className="hidden flex-1 flex-col items-center justify-center bg-[#edf5eb] p-8 text-center text-[#193f38] @min-[660px]:flex">
+      <div className="hidden flex-1 flex-col items-center justify-center bg-forest-soft p-8 text-center text-forest @min-[660px]:flex">
         <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-[#d6e8d8]">
           <MessagesSquare aria-hidden className="size-7" />
         </div>

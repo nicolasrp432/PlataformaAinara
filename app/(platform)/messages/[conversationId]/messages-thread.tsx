@@ -442,7 +442,7 @@ export function MessagesThread({
   return (
     <div ref={chatRef} className="flex flex-col h-full w-full bg-[#f5f8f3] overflow-hidden relative">
       {/* ── Header del hilo ─────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-[#dee5da] bg-card shrink-0 sm:px-4 sm:py-3 z-10">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-hairline bg-card shrink-0 sm:px-4 sm:py-3 z-10">
         <div className="flex items-center gap-3 min-w-0">
           <Button
             variant="ghost"
@@ -522,7 +522,7 @@ export function MessagesThread({
                     type="button"
                     disabled={disabled || isPending || Boolean(body)}
                     onClick={() => { editBody(text); textareaRef.current?.focus() }}
-                    className="min-h-11 w-full text-left text-sm px-3.5 py-2 rounded-2xl bg-card hover:bg-[#dfeee0] border border-[#dee5da] text-[#193f38] transition-colors disabled:opacity-60 flex items-center justify-between group"
+                    className="min-h-11 w-full text-left text-sm px-3.5 py-2 rounded-2xl bg-card hover:bg-[#dfeee0] border border-hairline text-forest transition-colors disabled:opacity-60 flex items-center justify-between group"
                   >
                     <span>{text}</span>
                     <Sparkles className="h-3 w-3 opacity-0 group-hover:opacity-100 text-primary transition-opacity shrink-0" />
@@ -585,8 +585,8 @@ export function MessagesThread({
                     className={cn(
                       "px-4 py-2.5 text-sm leading-relaxed shadow-xs relative break-words select-text",
                       isOwn
-                        ? "bg-[#193f38] text-white rounded-2xl rounded-br-xs font-normal"
-                        : "bg-card text-foreground border border-[#dee5da] rounded-2xl rounded-bl-xs"
+                        ? "bg-forest text-white rounded-2xl rounded-br-xs font-normal"
+                        : "bg-card text-foreground border border-hairline rounded-2xl rounded-bl-xs"
                     )}
                   >
                     <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{msg.body}</p>
@@ -662,7 +662,7 @@ export function MessagesThread({
         <p className="border-t bg-card p-4 text-sm text-muted-foreground" role="status">
           Esta persona ha desactivado los mensajes privados. Puedes consultar el historial.
         </p>
-      ) : <div className="p-2 sm:p-3 border-t border-[#dee5da] bg-card shrink-0 space-y-2">
+      ) : <div className="p-2 sm:p-3 border-t border-hairline bg-card shrink-0 space-y-2">
         {sendError && <p role="alert" className="text-sm text-destructive">{sendError}</p>}
         {showEmojis && <div className="flex flex-wrap items-center gap-1 px-1">
           <span className="text-xs text-muted-foreground/70 mr-1 font-medium hidden sm:inline">

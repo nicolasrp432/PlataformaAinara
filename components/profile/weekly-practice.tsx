@@ -29,7 +29,7 @@ export function WeeklyPractice({
     <section
       id="practica"
       aria-labelledby="practica-titulo"
-      className="scroll-mt-24 space-y-5 rounded-3xl border border-[#dee5da] bg-[#fffdf9] p-4 text-[#193f38] [overflow-wrap:anywhere] sm:p-6"
+      className="scroll-mt-24 space-y-5 rounded-3xl border border-hairline bg-[#fffdf9] p-4 text-forest [overflow-wrap:anywhere] sm:p-6"
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="practica-titulo" className="font-display text-3xl">
@@ -58,7 +58,7 @@ export function WeeklyPractice({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#193f38]/10">
+            <tbody className="divide-y divide-forest/10">
               {measures.map(([metric, label], index) => (
                 <tr key={metric}>
                   <th scope="row" className="py-2 pr-2 text-left font-medium">
@@ -99,7 +99,7 @@ export function WeeklyPractice({
               <Link
                 href={gardenLinks(skill).journey}
                 prefetch={false}
-                className="flex h-full items-center gap-2 rounded-2xl border border-[#d8dfd3] p-3 hover:bg-[#edf5eb] sm:gap-3"
+                className="flex h-full items-center gap-2 rounded-2xl border border-[#d8dfd3] p-3 hover:bg-forest-soft sm:gap-3"
               >
                 <PracticeArt index={skills[skill].art} size={44} />
                 <span className="min-w-0 flex-1">

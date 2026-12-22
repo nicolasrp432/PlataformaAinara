@@ -5,7 +5,7 @@ export const metadata = { title: "Necesito ayuda" }
 
 export default function HelpPage() {
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-5 py-10 text-[#193f38]">
+    <main className="mx-auto max-w-2xl space-y-6 p-5 py-10 text-forest">
       <Link href="/dashboard" className="inline-block py-2 font-bold underline">
         ← Volver a Mitra
       </Link>

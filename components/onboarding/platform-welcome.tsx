@@ -49,7 +49,7 @@ export function PlatformWelcome({
         if (!open) onDismiss()
       }}
     >
-      <DialogContent className="max-h-[96dvh] gap-3 overflow-y-auto overscroll-contain rounded-t-3xl border-0 bg-[#fffdf9] p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-[#193f38] [overflow-wrap:anywhere] sm:max-w-xl sm:gap-4 sm:rounded-3xl sm:p-7">
+      <DialogContent className="max-h-[96dvh] gap-3 overflow-y-auto overscroll-contain rounded-t-3xl border-0 bg-[#fffdf9] p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-forest [overflow-wrap:anywhere] sm:max-w-xl sm:gap-4 sm:rounded-3xl sm:p-7">
         <header className="space-y-2">
           <p className="pr-10 text-xs font-bold uppercase tracking-widest">
             Mitra · Hola, {firstName}
@@ -71,7 +71,7 @@ export function PlatformWelcome({
                 onChange={() => choose(option)}
                 className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0"
               />
-              <span className="flex h-full flex-col items-center justify-center gap-1 rounded-2xl border border-[#193f38]/20 bg-white px-2 py-2 text-center text-sm font-bold peer-checked:border-[#193f38] peer-checked:bg-[#dfeee0] peer-hover:border-[#193f38] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#193f38] sm:flex-row sm:justify-start sm:gap-3 sm:py-4 sm:pr-7 sm:text-left sm:text-base">
+              <span className="flex h-full flex-col items-center justify-center gap-1 rounded-2xl border border-forest/20 bg-white px-2 py-2 text-center text-sm font-bold peer-checked:border-forest peer-checked:bg-[#dfeee0] peer-hover:border-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-forest sm:flex-row sm:justify-start sm:gap-3 sm:py-4 sm:pr-7 sm:text-left sm:text-base">
                 {option.art === null ? (
                   <WheelIcon />
                 ) : (
@@ -89,7 +89,7 @@ export function PlatformWelcome({
               {selected === option && (
                 <Check
                   aria-hidden
-                  className="absolute right-2 top-2 size-5 rounded-full bg-[#193f38] p-0.5 text-white"
+                  className="absolute right-2 top-2 size-5 rounded-full bg-forest p-0.5 text-white"
                 />
               )}
             </label>

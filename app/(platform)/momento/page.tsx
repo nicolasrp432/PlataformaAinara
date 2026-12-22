@@ -12,7 +12,7 @@ export default async function MomentPage({
   const [user, params] = await Promise.all([requireUser("/momento"), searchParams])
   const quick = params.modo === "rapido"
   return (
-    <div className="mx-auto max-w-xl space-y-4 text-[#193f38]">
+    <div className="mx-auto max-w-xl space-y-4 text-forest">
       <div className="flex items-center justify-between gap-2 text-sm font-semibold">
         <Link className="flex min-h-11 items-center gap-2 hover:underline" href="/reflexion">
           <ArrowLeft size={17} aria-hidden /> Diario
@@ -21,7 +21,7 @@ export default async function MomentPage({
           <LifeBuoy size={17} aria-hidden /> Necesito ayuda
         </Link>
       </div>
-      <h1 className="font-display text-3xl text-[#193f38] sm:text-4xl">
+      <h1 className="font-display text-3xl text-forest sm:text-4xl">
         {quick ? "Registro rápido" : "Un momento para ti"}
       </h1>
       <MomentFlow

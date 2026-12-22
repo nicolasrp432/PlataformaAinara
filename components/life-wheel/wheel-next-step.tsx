@@ -21,7 +21,7 @@ export function WheelNextStep({
   return (
     <section
       aria-labelledby="wheel-next-step"
-      className="space-y-4 rounded-3xl bg-[#dfeee0] p-4 text-[#193f38] [overflow-wrap:anywhere] sm:p-6 print:hidden"
+      className="space-y-4 rounded-3xl bg-[#dfeee0] p-4 text-forest [overflow-wrap:anywhere] sm:p-6 print:hidden"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="wheel-next-step" className="font-display text-2xl sm:text-3xl">
@@ -38,7 +38,7 @@ export function WheelNextStep({
             <select
               value={area}
               onChange={(e) => setArea(e.target.value as LifeAreaKey)}
-              className="mt-1 block min-h-12 w-full rounded-2xl border border-[#193f38]/25 bg-[#fffdf9] px-3 text-base"
+              className="mt-1 block min-h-12 w-full rounded-2xl border border-forest/25 bg-[#fffdf9] px-3 text-base"
             >
               {LIFE_AREAS.map((item) => (
                 <option key={item.key} value={item.key}>

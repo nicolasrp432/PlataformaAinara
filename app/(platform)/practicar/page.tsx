@@ -32,7 +32,7 @@ export default async function PracticePage({ searchParams }: {
   ])
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="mx-auto max-w-5xl space-y-5 text-forest [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
         <Link href="/library" className="inline-flex min-h-11 items-center gap-2 hover:underline">
           <ArrowLeft size={17} aria-hidden /> Academia

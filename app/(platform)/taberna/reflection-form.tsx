@@ -199,15 +199,15 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
   const charsLeft = MAX_CHARS - content.length
 
   return (
-    <Card className="rounded-2xl border-[#dee5da] bg-card shadow-sm sm:rounded-3xl">
+    <Card className="mitra-surface rounded-3xl border-hairline shadow-none">
       <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <Avatar className="size-11">
             <AvatarImage src={user.avatarUrl ?? ""} alt="" className="object-cover" />
-            <AvatarFallback className="bg-[#eee9f9] text-[#193f38]">{user.full_name.charAt(0)}</AvatarFallback>
+            <AvatarFallback className="bg-[#eee9f9] text-forest">{user.full_name.charAt(0)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <h2 className="font-display text-xl leading-tight text-[#193f38] sm:text-2xl">{experience ? "¿Qué te gustaría contar?" : skill ? `Compartir en ${skills[skill].theme}` : "¿Qué te gustaría compartir?"}</h2>
+            <h2 className="font-display text-xl leading-tight text-forest sm:text-2xl">{experience ? "¿Qué te gustaría contar?" : skill ? `Compartir en ${skills[skill].theme}` : "¿Qué te gustaría compartir?"}</h2>
             <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
               <UsersRound className="size-4 shrink-0" aria-hidden />
               <span className="[overflow-wrap:anywhere]">Para toda la comunidad con acceso · Desde tu cuenta, {user.full_name}</span>
@@ -215,7 +215,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
           </div>
         </div>
 
-        {!experience && draft && <div className="rounded-2xl bg-[#eee9f9] p-3 text-sm text-[#193f38]">
+        {!experience && draft && <div className="rounded-2xl bg-[#eee9f9] p-3 text-sm text-forest">
           <p>Trajiste una copia de tus notas. Puedes editarla aquí antes de decidir si la compartes.</p>
           <div className="mt-1 flex flex-wrap gap-2">
             <Button type="button" className="min-h-11 rounded-full" disabled={!!content || isPending}
@@ -233,7 +233,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
                 onClick={() => setCategory(item.id)} aria-pressed={category === item.id}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-                  category === item.id ? item.activeClass : "border-[#b8c5bd] text-muted-foreground hover:text-foreground"
+                  category === item.id ? item.activeClass : "border-hairline text-muted-foreground hover:text-foreground"
                 )}>
                 <Icon className="size-4" aria-hidden />{item.label}
               </button>
@@ -241,7 +241,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
           })}
         </div>}
 
-        {experience && <p className="rounded-2xl bg-[#eee9f9] p-3 text-sm leading-relaxed text-[#193f38]">
+        {experience && <p className="rounded-2xl bg-[#eee9f9] p-3 text-sm leading-relaxed text-forest">
           Compartir es opcional. Escribe algo nuevo en primera persona y omite nombres y datos de otras personas.
           Elige una o ambas preguntas y revisa el resultado antes de publicarlo.
         </p>}
@@ -265,7 +265,7 @@ export function ReflectionForm({ user, onOptimisticReflection, circlesReady, ski
               <button key={kind} type="button" aria-pressed={kind === support}
                 onClick={() => setSupport(kind === support ? null : kind)}
                 className={cn("inline-flex min-h-11 items-center gap-2 rounded-2xl border px-3 text-sm transition-colors",
-                  kind === support ? "border-[#193f38] bg-[#193f38] text-white" : "border-[#b8c5bd] hover:bg-muted")}>
+                  kind === support ? "border-forest bg-forest text-white" : "border-hairline hover:bg-muted")}>
                 <SupportLabel kind={kind} />
               </button>
             ))}

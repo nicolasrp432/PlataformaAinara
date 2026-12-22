@@ -13,7 +13,7 @@ export function WheelWeek({ wheels }: { wheels: Awaited<ReturnType<typeof weekWh
   return (
     <section
       id="rueda"
-      className="space-y-4 rounded-3xl border border-[#193f38]/15 bg-[#fffdf9] p-5 text-[#193f38] sm:p-6"
+      className="space-y-4 rounded-3xl border border-forest/15 bg-[#fffdf9] p-5 text-forest sm:p-6"
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-display text-3xl">

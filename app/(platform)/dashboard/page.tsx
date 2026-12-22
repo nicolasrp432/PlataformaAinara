@@ -31,7 +31,7 @@ export default async function DashboardPage() {
     profile?.full_name?.trim().split(/\s+/)[0] ||
     (typeof user.user_metadata?.first_name === "string" ? user.user_metadata.first_name : "")
   return (
-    <div className="ainara-dashboard mx-auto max-w-6xl space-y-6 [overflow-wrap:anywhere]">
+    <div className="ainara-dashboard mx-auto max-w-6xl space-y-8 [overflow-wrap:anywhere]">
       <Suspense fallback={null}>
         <CheckoutResultToast />
       </Suspense>
@@ -89,17 +89,19 @@ export default async function DashboardPage() {
               key={href}
               href={href}
               aria-label={title + " · " + subtitle}
-              className={"group rounded-[1.25rem] p-3.5 hover:shadow-sm sm:p-4 " + colors}
+              className="mitra-surface group p-3.5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_#1b2b2914] sm:p-4"
             >
-              <span className="mb-2 flex items-center justify-between" aria-hidden>
-                <Icon size={22} strokeWidth={1.8} />
+              <span className="mb-3 flex items-center justify-between" aria-hidden>
+                <span className={"flex size-9 items-center justify-center rounded-full " + colors}>
+                  <Icon size={18} strokeWidth={1.8} />
+                </span>
                 <ArrowUpRight
                   size={17}
                   className="opacity-70 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                 />
               </span>
-              <strong className="block text-sm sm:text-base">{title}</strong>
-              <span className="mt-0.5 block text-xs leading-snug">{subtitle}</span>
+              <strong className="block text-sm text-forest sm:text-base">{title}</strong>
+              <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{subtitle}</span>
             </Link>
           ))}
         </section>

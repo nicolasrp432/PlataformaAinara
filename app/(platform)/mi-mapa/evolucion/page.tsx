@@ -28,7 +28,7 @@ import { WeekReflection } from "@/components/profile/week-reflection"
 
 export const metadata = { title: "Mi evolución", robots: { index: false, follow: false } }
 const move =
-  "inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-[#fffdf9] px-3 text-sm font-semibold text-[#193f38] hover:bg-[#ffdc68]"
+  "inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-[#fffdf9] px-3 text-sm font-semibold text-forest hover:bg-[#ffdc68]"
 export default async function Evolution({
   searchParams,
 }: {
@@ -49,7 +49,7 @@ export default async function Evolution({
       sections: { personalidad: "Personalidad", temperamento: "Temperamento", cuerpo: "Cuerpo" },
     })
   return (
-    <div className="mx-auto max-w-5xl space-y-3 sm:space-y-5 pb-10 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="mx-auto max-w-5xl space-y-3 sm:space-y-5 pb-10 text-forest [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold dark:text-foreground">
         <Link className="inline-flex min-h-11 items-center gap-1 hover:underline" href="/mi-mapa">
           <ArrowLeft size={17} aria-hidden />

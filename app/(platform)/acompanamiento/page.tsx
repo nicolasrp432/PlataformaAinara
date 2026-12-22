@@ -31,7 +31,7 @@ import { planFrom } from "@/lib/itinerary"
 import { wheelGoalHref, wheelSteps } from "@/lib/wheel-steps"
 
 export const metadata = { title: "Mi guía", robots: { index: false, follow: false } }
-const box = "space-y-4 rounded-xl bg-white ring-1 ring-[#193f38]/[.07] p-5 sm:p-6"
+const box = "space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6"
 const link =
   "inline-flex min-h-11 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
 const journey = [
@@ -80,7 +80,7 @@ export default async function Companion({
     ["Ayuda", "/ayuda"],
   ]
   return (
-    <div className="mx-auto max-w-5xl space-y-5 pb-10 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="mx-auto max-w-5xl space-y-5 pb-10 text-forest [overflow-wrap:anywhere]">
       <header className="space-y-3 dark:text-foreground">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
           <a href="/dashboard" className="inline-flex min-h-11 items-center gap-2 hover:underline">
@@ -272,7 +272,7 @@ export default async function Companion({
         <a className={link} href="/mi-mapa/evolucion#revision">
           Hacer mi reflexión semanal <ArrowRight size={17} aria-hidden />
         </a>
-        <details className="group border-t border-[#193f38]/15 pt-2">
+        <details className="group border-t border-forest/15 pt-2">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold">
             Más herramientas
             <ChevronDown

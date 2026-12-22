@@ -91,7 +91,7 @@ export function WeekReflection({ owner, period }: { owner: string; period: strin
           <label className="block font-semibold">
             {prompts[index][1]}
             <textarea
-              className="mt-2 block w-full resize-y rounded-xl border border-[#193f38]/25 bg-[#fffdf9] p-4 font-normal"
+              className="mt-2 block w-full resize-y rounded-xl border border-forest/25 bg-[#fffdf9] p-4 font-normal"
               value={text}
               onChange={(e) => set({ ...drafts, [index]: e.target.value })}
               rows={3}

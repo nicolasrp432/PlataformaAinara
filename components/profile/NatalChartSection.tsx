@@ -131,7 +131,7 @@ export function NatalChartSection({
           ))}
         </div>}
         {withoutTime || needsTime ? <>
-          <div className="space-y-2 rounded-2xl bg-[#dfeee0] p-4 text-[#193f38]" role="status">
+          <div className="space-y-2 rounded-2xl bg-[#dfeee0] p-4 text-forest" role="status">
             <h3 className="font-serif text-xl">Explorar sin hora</h3>
             <p className="text-sm">Sin una hora precisa, algunas posiciones pueden variar a lo largo del día. Aquí puedes usar las preguntas como símbolos, sin calcular posiciones, ascendente ni casas. No se envían datos al servicio de cálculo.</p>
             {chart && <p className="text-sm">Tu carta guardada se conserva. Esta opción solo cambia lo que ves ahora.</p>}

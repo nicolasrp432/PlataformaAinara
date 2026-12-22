@@ -56,7 +56,7 @@ function Comparison({ row }: { row: TraitRow }) {
     <div className="space-y-2 rounded-2xl bg-[#fffdf9] p-4 text-sm">
       <h4 className="font-bold">{row.label}</h4>
       <p>{row.question}</p>
-      <dl className="grid grid-cols-2 gap-3 border-t border-[#193f38]/15 pt-3">
+      <dl className="grid grid-cols-2 gap-3 border-t border-forest/15 pt-3">
         <Answer label="Semana anterior" answer={row.previous} />
         <Answer label="Semana elegida" answer={row.current} />
       </dl>
@@ -83,7 +83,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
           cuenta la situación que recordaste al responder. Tus notas se quedan en cada ejercicio.
         </p>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] items-start gap-4 text-[#193f38] [overflow-wrap:anywhere]">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] items-start gap-4 text-forest [overflow-wrap:anywhere]">
         {(Object.keys(sections) as MapSection[]).map((section) => {
           const { title, context, invitation, color } = sections[section]
           const [first, ...more] = compareTraits(section, exercises, current, previous)
@@ -126,7 +126,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
               )}
               <Link
                 href={`/mi-mapa?vista=${section}`}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#193f38]/30 px-3 py-2 text-center text-sm font-semibold hover:bg-white/60"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-forest/30 px-3 py-2 text-center text-sm font-semibold hover:bg-white/60"
               >
                 {section === "cuerpo" ? "Observar mi cuerpo" : `Explorar mi ${section}`}
                 <ArrowRight size={16} aria-hidden className="shrink-0" />

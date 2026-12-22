@@ -13,7 +13,7 @@ export function PracticeShortcuts({ name, items }: { name: string; items: Shortc
   return (
     <nav
       aria-label={name}
-      className="grid grid-flow-col auto-cols-fr gap-1 rounded-[22px] bg-white/85 p-1.5 text-[#193f38] ring-1 ring-[#193f38]/[.07]"
+      className="grid grid-flow-col auto-cols-fr gap-1 rounded-[22px] bg-white/85 p-1.5 text-forest ring-1 ring-forest/[.07]"
     >
       {items.map(({ href, label, icon: Icon, short }) => (
         <Link

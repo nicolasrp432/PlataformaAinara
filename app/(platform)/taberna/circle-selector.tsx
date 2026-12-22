@@ -45,7 +45,7 @@ export function CircleSelector({ skill, owner, initialFollows, onNavigate }: {
 
   const linkClass = (active: boolean) => cn(
     "inline-flex min-h-11 min-w-0 items-center justify-start gap-1.5 rounded-xl border border-transparent px-2 py-2 text-xs font-semibold leading-snug transition-colors [overflow-wrap:anywhere] sm:rounded-full sm:px-3 sm:text-sm",
-    active ? "bg-[#193f38] text-white" : "bg-card text-[#193f38] hover:bg-[#edf5eb]"
+    active ? "bg-forest text-white" : "bg-card text-forest hover:bg-forest-soft"
   )
   return (
     <section className="space-y-3">
@@ -66,10 +66,10 @@ export function CircleSelector({ skill, owner, initialFollows, onNavigate }: {
         })}
       </nav>
       {skill ? (
-        <div className="space-y-2 rounded-2xl bg-[#eee9f9] p-4 text-[#193f38] sm:p-5">
+        <div className="space-y-2 rounded-2xl bg-[#eee9f9] p-4 text-forest sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-2xl">{skills[skill].theme}</h2>
-            {following && <Button onClick={changeFollow} disabled={pending} className="min-h-11 rounded-full bg-[#193f38] text-white hover:bg-[#26574d]">
+            <h2 className="font-display text-2xl font-medium">{skills[skill].theme}</h2>
+            {following && <Button onClick={changeFollow} disabled={pending} className="min-h-11 rounded-full bg-forest text-white transition-colors hover:bg-forest-muted">
               {followed ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
               {pending ? "Guardando…" : followed ? "Dejar de seguir" : "Seguir círculo"}
             </Button>}

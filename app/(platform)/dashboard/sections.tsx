@@ -35,7 +35,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
     return (
       <section
         data-tour="dashboard-continue"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 sm:p-6"
+        className="mitra-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6"
       >
         {previewFinished ? (
           <FreeTierBanner
@@ -43,7 +43,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
             description="Para seguir, elige entre pago único y acompañamiento mensual."
           />
         ) : (
-          <h2 className="font-display text-2xl text-[#193f38]">
+          <h2 className="font-display text-2xl text-forest">
             {courses.some((c) => c.isCompleted)
               ? "Has terminado tus cursos. ¿Quieres repasar?"
               : "Aún no hay clases disponibles"}
@@ -68,17 +68,17 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
   return (
     <section
       data-tour="dashboard-continue"
-      className="grid overflow-hidden rounded-3xl bg-card lg:grid-cols-[minmax(0,1.35fr)_1fr]"
+      className="mitra-surface grid overflow-hidden rounded-3xl lg:grid-cols-[minmax(0,1.35fr)_1fr]"
     >
       <div className="space-y-4 p-5 sm:p-7">
         <div>
-          <p className="ainara-eyebrow">{classesStarted ? "CONTINÚA TU CURSO" : "PARA EMPEZAR"}</p>
-          <h2 className="font-display text-3xl leading-tight text-[#193f38]">{lesson.title}</h2>
+          <p className="mitra-eyebrow mb-2">{classesStarted ? "CONTINÚA TU CURSO" : "PARA EMPEZAR"}</p>
+          <h2 className="font-display text-3xl font-medium leading-tight text-forest">{lesson.title}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {course.title} · Clase {lesson.number} de {course.lessonsCount}
           </p>
         </div>
-        {classesStarted && <Progress aria-label="Progreso del curso" value={course.progress} />}
+        {classesStarted && <Progress aria-label="Progreso del curso" value={course.progress} className="h-1" />}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <OpenLesson
             course={{ id: course.id, slug: course.slug, isEnrolled: course.isEnrolled }}
@@ -112,7 +112,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
           fill
           sizes="460px"
           priority
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
         />
       </div>
     </section>
@@ -147,7 +147,7 @@ export async function PracticeCards({ userId }: { userId: string }) {
         <p className="ainara-eyebrow">
           <NotebookPen size={17} aria-hidden /> DIARIO PRIVADO
         </p>
-        <h2 className="font-display text-2xl text-[#193f38]">
+        <h2 className="font-display text-2xl text-forest">
           {journal.data ? "Ya escribiste hoy" : "¿Qué quieres recordar de hoy?"}
         </h2>
         <p className="mb-4 mt-2 text-sm italic leading-relaxed text-muted-foreground">
@@ -168,7 +168,7 @@ export async function PracticeCards({ userId }: { userId: string }) {
         <p className="ainara-eyebrow">
           <Compass size={17} aria-hidden /> RUEDA DE LA VIDA
         </p>
-        <h2 className="font-display text-2xl text-[#193f38]">
+        <h2 className="font-display text-2xl text-forest">
           {area ? `Tu foco actual · ${area.label}` : "¿Dónde estás hoy?"}
         </h2>
         <p className="mb-4 mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -192,7 +192,7 @@ export async function ActivityCard({ userId }: { userId: string }) {
   const { weeklyXp, currentStreak, totalXp, level, activity } = await getDashboardData(userId)
   return (
     <section data-tour="dashboard-stats" className="rounded-3xl bg-card p-5 sm:p-6">
-      <h2 className="font-display text-2xl text-[#193f38]">Tu actividad</h2>
+      <h2 className="font-display text-2xl text-forest">Tu actividad</h2>
       {!totalXp && !activity.length ? (
         <p className="mt-2 text-sm text-muted-foreground">
           Al completar tu primera actividad verás aquí tu progreso.
@@ -274,7 +274,7 @@ export async function QuickActions({ userId }: { userId: string }) {
           <Link
             key={href}
             href={!full ? `/billing?reason=access&from=${encodeURIComponent(href)}` : href}
-            className="flex min-h-14 flex-col items-start gap-2 rounded-2xl bg-card p-3.5 text-sm font-semibold text-[#193f38] hover:bg-[#eaf4e9] sm:flex-row sm:items-center sm:gap-3"
+            className="flex min-h-14 flex-col items-start gap-2 rounded-2xl bg-card p-3.5 text-sm font-semibold text-forest hover:bg-[#eaf4e9] sm:flex-row sm:items-center sm:gap-3"
           >
             <Icon className="size-5 shrink-0 text-[#337765]" aria-hidden />
             <span>

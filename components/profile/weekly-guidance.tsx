@@ -27,7 +27,7 @@ export function WeeklyGuidance(input: GuidanceInput) {
     <section
       id="sugerencia"
       aria-labelledby="guidance-title"
-      className="scroll-mt-24 space-y-4 rounded-3xl bg-[#dfeee0] p-5 text-[#193f38] [overflow-wrap:anywhere] sm:p-6"
+      className="scroll-mt-24 space-y-4 rounded-3xl bg-[#dfeee0] p-5 text-forest [overflow-wrap:anywhere] sm:p-6"
     >
       <h2
         id="guidance-title"

@@ -27,7 +27,7 @@ const move =
 const link =
   "inline-flex min-h-11 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
 const card =
-  "min-w-0 scroll-mt-24 space-y-4 rounded-xl bg-white ring-1 ring-[#193f38]/[.07] p-5 sm:p-6"
+  "min-w-0 scroll-mt-24 space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6"
 const date = (v: string) =>
   new Date(v).toLocaleDateString("es-ES", { timeZone: "UTC", day: "numeric", month: "short" })
 export default async function Review({
@@ -41,7 +41,7 @@ export default async function Review({
   const user = await requireUser(monthPath(index))
   const data = await readMonth(user.id, range)
   return (
-    <div className="mx-auto max-w-5xl space-y-5 pb-10 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="mx-auto max-w-5xl space-y-5 pb-10 text-forest [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold dark:text-foreground">
         <a href="/entrenador" className={link}>
           <ArrowLeft size={17} aria-hidden />
@@ -141,7 +141,7 @@ function Balance(props: Props) {
         {range.index === 0 ? "Desde el día 1 hasta ahora" : "Mes completo"}. ¿Qué te gustaría
         recordar?
       </p>
-      <div className="grid grid-cols-3 divide-x divide-[#193f38]/10 overflow-hidden rounded-[18px] bg-white/90">
+      <div className="grid grid-cols-3 divide-x divide-forest/10 overflow-hidden rounded-[18px] bg-white/90">
         {items.map(([label, anchor, count], i) => {
           const Icon = symbols[i]
           return (
@@ -351,7 +351,7 @@ function Details(props: Props) {
                 <summary className="min-h-11 cursor-pointer py-3 font-semibold">
                   Ver retos por día
                 </summary>
-                <ul className="divide-y divide-[#193f38]/15">
+                <ul className="divide-y divide-forest/15">
                   {timeline.map(({ day, skill, status }) => (
                     <li
                       key={day}

@@ -218,6 +218,13 @@
   --color-primary-strong: #7A5F0C;
   --color-divider: #C5BEAE;
   --color-icon-secondary: #9E9585;
+
+  /* —— REDISEÑO 2026 — tinta bosque, escenario de vídeo y hairline —— */
+  --color-forest: #193F38;
+  --color-forest-soft: #EDF5EB;
+  --color-forest-muted: #416857;
+  --color-stage: #0E1A18;
+  --color-hairline: #E4E1D6;
 }
 
 /* ============================================================
@@ -909,12 +916,12 @@
 }
 
 /* Mitra / Ainara: signature gold across the existing product. */
-.ainara-eyebrow { display:flex; align-items:center; gap:.6rem; font-size:.75rem; font-weight:700; letter-spacing:.14em; line-height:1.6; color:var(--color-primary-strong); margin-bottom:.7rem; }
-.ainara-page-header { padding-bottom:1.25rem; border-bottom:1px solid #e2e1d8; }
-.ainara-page-header h1 { font-family:var(--font-heading-brand), Georgia, serif; font-size:clamp(2rem,3.3vw,3.5rem); font-weight:500; line-height:1.15; letter-spacing:-.035em; }
+.ainara-eyebrow { display:flex; align-items:center; gap:.6rem; font-size:.6875rem; font-weight:700; letter-spacing:.12em; line-height:1.6; color:var(--color-forest-muted); margin-bottom:.7rem; }
+.ainara-page-header { padding-bottom:1.5rem; border-bottom:1px solid var(--color-hairline); }
+.ainara-page-header h1 { font-family:var(--font-heading-brand), Georgia, serif; font-size:clamp(2rem,3.3vw,3.25rem); font-weight:500; line-height:1.1; letter-spacing:-.035em; color:var(--color-forest); }
 .ainara-page-header h1 em { font-weight:400; color:var(--color-primary-strong); }
 .ainara-page-header > p:last-child, .ainara-page-header > div > p:last-child { color:var(--color-muted-foreground); margin-top:.75rem; }
-.ainara-panel { background:var(--color-card); border:1px solid var(--color-border); border-radius:1.25rem; padding:clamp(1.25rem,3vw,2rem); box-shadow:0 8px 32px #29251E04; }
+.ainara-panel { background:var(--color-card); border:1px solid var(--color-hairline); border-radius:1.5rem; padding:clamp(1.25rem,3vw,2rem); box-shadow:0 1px 2px #1b2b290a; }
 .ainara-chip { border:1px solid var(--color-border); background:var(--color-secondary); color:var(--color-primary); border-radius:2rem; padding:.35rem .75rem; font-size:.875rem; white-space:nowrap; }
 .ainara-note { border-left:3px solid var(--color-primary); padding:1.5rem 2rem; background:var(--color-secondary); border-radius:0 1rem 1rem 0; }
 .ainara-wheel-summary { display:flex; align-items:center; gap:1.5rem; padding:1.75rem; background:linear-gradient(115deg,#F9ECC8,#FBF8F0); border:1px solid #E5D4AA; border-radius:1.25rem; }
@@ -957,14 +964,25 @@
   border-radius:1.25rem;
 }
 .ainara-platform main h1[tabindex="-1"]:focus-visible { outline:none; }
-.mitra-current, .mitra-current:hover { background:#203f39; color:white; }
-.mitra-current svg { color:#ffe296; }
+.mitra-destination { position:relative; }
+.mitra-current, .mitra-current:hover { background:var(--color-secondary); color:var(--color-forest); }
+.mitra-current svg { color:var(--color-primary-strong); }
+@media (min-width:768px) {
+  .mitra-current::before { content:""; position:absolute; left:-.15rem; top:.7rem; bottom:.7rem; width:2px; border-radius:2px; background:var(--color-primary); }
+}
+.mitra-dock-item.mitra-current, .mitra-dock-item.mitra-current:hover { background:transparent; color:var(--color-forest); }
+.mitra-dock-item.mitra-current svg { color:var(--color-primary-strong); }
+.mitra-dock-item.mitra-current span { font-weight:700; }
+/* Superficie única del rediseño: hairline + sombra casi imperceptible. */
+.mitra-surface { background:var(--color-card); border:1px solid var(--color-hairline); border-radius:1.25rem; box-shadow:0 1px 2px #1b2b290a; }
+.mitra-stage { background:var(--color-stage); }
+.mitra-eyebrow { font-size:.6875rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--color-forest-muted); }
 @media (max-width:767px) {
   body:has(.mitra-dock) .mitra-notice { bottom:calc(5rem + env(safe-area-inset-bottom)); }
   .ainara-platform main :where(a,button,input,textarea,select,summary,[id]) { scroll-margin-block:5rem 7rem; }
 }
 .ainara-platform main > div > div > h1, .ainara-platform main > div > div > div > h1 { font-family:var(--font-heading-brand),Georgia,serif; font-weight:500; }
-.ainara-journal { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); column-gap:2rem; align-items:start; }
+.ainara-journal { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); column-gap:2.5rem; align-items:start; }
 .ainara-journal > .ainara-page-header { grid-column:1 / -1; }
 .ainara-journal-calendar { grid-column:2; grid-row:3; }
 .ainara-journal-editor { grid-column:1; grid-row:3 / span 2; }

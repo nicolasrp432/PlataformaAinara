@@ -177,16 +177,16 @@ export function ConversationsInbox({
   }, [currentUserId])
 
   return (
-    <div className="flex flex-col h-full bg-card border-r border-[#dee5da] overflow-hidden">
+    <div className="flex flex-col h-full bg-card border-r border-hairline overflow-hidden">
       {/* ── Cabecera de la bandeja ──────────────────────────────────── */}
-      <div className="p-3 sm:p-4 border-b border-[#dee5da] shrink-0 space-y-3">
+      <div className="p-3 sm:p-4 border-b border-hairline shrink-0 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="flex size-10 items-center justify-center rounded-xl bg-[#dfeee0]">
-              <MessagesSquare aria-hidden className="size-5 text-[#193f38]" />
+              <MessagesSquare aria-hidden className="size-5 text-forest" />
             </div>
             <div>
-              <h1 className="font-display text-2xl leading-tight tracking-tight text-[#193f38]">
+              <h1 className="font-display text-2xl leading-tight tracking-tight text-forest">
                 Mensajes
               </h1>
               <p className="text-xs text-muted-foreground leading-tight">
@@ -231,7 +231,7 @@ export function ConversationsInbox({
         {(busy || failed) && !conversations.length ? (busy ? <p className="p-4 text-sm">Buscando…</p> : null) : conversations.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 px-4 text-center text-muted-foreground space-y-3 [overflow-wrap:anywhere]">
             <div className="size-12 rounded-2xl bg-[#dfeee0] flex items-center justify-center">
-              <Inbox className="size-5 text-[#193f38]" />
+              <Inbox className="size-5 text-forest" />
             </div>
             {search.trim() ? (
               <div>
@@ -318,7 +318,7 @@ export function ConversationsInbox({
                       {conv.lastMessage.body}
                     </p>
                   ) : (
-                    <p className="text-xs text-[#416857] italic truncate leading-snug">
+                    <p className="text-xs text-forest-muted italic truncate leading-snug">
                       Conversación iniciada
                     </p>
                   )}

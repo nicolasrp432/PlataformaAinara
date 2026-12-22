@@ -239,7 +239,7 @@ export function PracticeHistory({
               <details
                 key={record.id}
                 open={record.id === next.id}
-                className="space-y-4 border-t border-[#dee5da] pt-3"
+                className="space-y-4 border-t border-hairline pt-3"
               >
                 <summary className="cursor-pointer py-2 font-semibold">
                   {skills[record.payload.type].title} · {dateLabel(record)}
@@ -346,7 +346,7 @@ export function PracticeHistory({
           {attempts.map((record) => {
             const { type, review, feedback, clarity } = record.payload
             return (
-              <details key={record.id} className="space-y-3 border-t border-[#dee5da]">
+              <details key={record.id} className="space-y-3 border-t border-hairline">
                 <summary className="min-h-11 cursor-pointer py-3 font-semibold">
                   {skills[type].title} · {dateLabel(record)}
                   {record.payload.challenge === true && " · Reto"}

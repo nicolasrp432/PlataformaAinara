@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
-import { ArrowRight, BookOpen, CheckCircle2, Search, SlidersHorizontal } from "lucide-react"
+import { ArrowRight, BookOpen, CheckCircle2, Play, Search, SlidersHorizontal } from "lucide-react"
 import { MediaImage } from "@/components/media/media-image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -69,17 +69,17 @@ export function LibraryContent({
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3 text-[#193f38]">
-        <div className="space-y-1">
-          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
-            <BookOpen size={16} aria-hidden /> Academia
+      <header className="flex flex-wrap items-end justify-between gap-3 text-forest">
+        <div className="space-y-2">
+          <p className="mitra-eyebrow flex items-center gap-2">
+            <BookOpen size={14} aria-hidden /> Academia
           </p>
-          <h1 className="font-display text-3xl leading-tight tracking-tight sm:text-4xl">
+          <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">
             ¿Qué quieres entrenar?
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 max-[380px]:[&>a]:px-2">
-          <Link className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#193f38] px-4 text-sm font-bold text-white hover:bg-[#26574d]" href="/itinerario">
+          <Link className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline bg-card px-4 text-sm font-semibold text-forest transition-colors hover:bg-secondary" href="/itinerario">
             Mi itinerario <ArrowRight size={16} aria-hidden />
           </Link>
           <GardenLink />
@@ -88,24 +88,41 @@ export function LibraryContent({
       {resume?.nextLesson && (
         <Link
           href={`/learn/${resume.slug}/${resume.nextLesson.id}`}
-          className="group flex items-center gap-3 rounded-2xl bg-[#193f38] p-4 text-white sm:gap-5 sm:p-5"
+          className="group relative block overflow-hidden rounded-3xl bg-stage text-white shadow-[0_16px_48px_#0e1a2a33]"
         >
-          <div className="relative hidden size-20 shrink-0 overflow-hidden rounded-xl sm:block">
-            <MediaImage src={resume.thumbnailUrl} seed={resume.slug} alt="" fill sizes="80px" className="object-cover" />
+          <div aria-hidden className="absolute inset-0 z-0 overflow-hidden opacity-60 transition-transform duration-700 ease-out group-hover:scale-[1.03] [&_img]:object-cover">
+            <MediaImage
+              src={resume.thumbnailUrl}
+              seed={resume.slug}
+              alt=""
+              fill
+              sizes="(min-width: 1152px) 1100px, 100vw"
+              className="object-cover"
+            />
           </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-xs font-semibold text-[#ffdc68]">Retomar curso · {resume.progress}%</p>
-            <p className="line-clamp-2 font-display text-xl leading-snug [overflow-wrap:anywhere] sm:text-2xl">{resume.nextLesson.title}</p>
-            <p className="truncate text-sm text-white/85">{resume.title}</p>
+          <div aria-hidden className="absolute inset-0 z-10 bg-gradient-to-r from-stage via-stage/85 to-stage/20" />
+          <div className="relative z-20 flex min-h-[11rem] items-end gap-4 p-5 sm:min-h-[13rem] sm:p-8">
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary-soft">
+                Retomar · {resume.progress}% completado
+              </p>
+              <p className="line-clamp-2 max-w-xl font-display text-2xl font-medium leading-tight [overflow-wrap:anywhere] sm:text-3xl">
+                {resume.nextLesson.title}
+              </p>
+              <p className="truncate text-sm text-white/75">{resume.title}</p>
+              <div aria-hidden className="mt-3 h-0.5 max-w-xs overflow-hidden rounded-full bg-white/20">
+                <div className="h-full rounded-full bg-primary" style={{ width: `${resume.progress}%` }} />
+              </div>
+            </div>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-200 group-hover:scale-105">
+              <Play size={18} className="ml-0.5 fill-current" aria-hidden />
+            </span>
           </div>
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#ffdc68] text-[#193f38] transition-colors group-hover:bg-white">
-            <ArrowRight size={20} aria-hidden />
-          </span>
         </Link>
       )}
-      <section aria-label="Prácticas breves" className="text-[#193f38]">
+      <section aria-label="Prácticas breves" className="pt-2 text-forest">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3">
-          <h2 className="font-display text-xl sm:text-2xl">Prácticas breves</h2>
+          <h2 className="font-display text-2xl font-medium">Prácticas breves</h2>
           <a className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold hover:underline" href="#cursos">Ir a cursos <ArrowRight aria-hidden size={16} className="rotate-90" /></a>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
@@ -129,7 +146,7 @@ export function LibraryContent({
         </div>
       </section>
       <section id="cursos" aria-label="Buscar y filtrar cursos" className="scroll-mt-24 space-y-3 pt-2">
-        <h2 className="font-display text-2xl text-[#193f38]">Cursos de la academia</h2>
+        <h2 className="font-display text-2xl font-medium text-forest">Cursos de la academia</h2>
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search
@@ -139,7 +156,7 @@ export function LibraryContent({
             <Input
               type="search"
               value={query}
-              className="min-h-12 rounded-full border-[#b8c5bd] bg-card pl-10 text-base"
+              className="min-h-12 rounded-full border-hairline bg-card pl-10 text-base"
               aria-label="Buscar cursos"
               placeholder="Buscar cursos"
               onChange={(event) => {
@@ -150,7 +167,7 @@ export function LibraryContent({
           </div>
           <Button
             type="button"
-            className="min-h-12 rounded-full border-[#b8c5bd] bg-card px-4"
+            className="min-h-12 rounded-full border-hairline bg-card px-4"
             variant="outline"
             aria-expanded={expanded}
             aria-controls="course-filters"
@@ -177,13 +194,13 @@ export function LibraryContent({
           </label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <div role="group" aria-label="Estado del curso" className="flex flex-wrap gap-1 rounded-2xl bg-card p-1">
+          <div role="group" aria-label="Estado del curso" className="flex gap-5 border-b border-hairline">
             {views.map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={view === key}
-                className="min-h-11 rounded-xl px-1.5 text-xs font-semibold hover:bg-secondary aria-pressed:bg-[#193f38] aria-pressed:text-white sm:px-4 sm:text-sm"
+                className="relative min-h-11 text-sm font-medium text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform hover:text-forest aria-pressed:text-forest aria-pressed:after:scale-x-100"
                 onClick={() => changeFilters({ vista: key === "all" ? "" : key })}
               >
                 {label}
@@ -209,9 +226,9 @@ export function LibraryContent({
               <Link
                 href={`/formations/${item.slug}`}
                 prefetch={false}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#dee5da] bg-card shadow-sm transition-shadow hover:shadow-md [overflow-wrap:anywhere]"
+                className="mitra-surface group flex h-full flex-col overflow-hidden transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_32px_#1b2b291a] [overflow-wrap:anywhere]"
               >
-                <div className="relative aspect-[2/1] overflow-hidden">
+                <div className="relative aspect-video overflow-hidden">
                   <MediaImage
                     src={item.thumbnailUrl}
                     seed={item.slug}
@@ -219,11 +236,11 @@ export function LibraryContent({
                     fill
                     priority={index === 0}
                     sizes="(max-width: 640px) 95vw, 390px"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
                 <div className="flex grow flex-col gap-3 p-5">
-                  <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs font-medium text-primary-strong">
+                  <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground">
                     {item.difficulty && <span>{difficultyLabels[item.difficulty]}</span>}
                     <span>
                       {item.lessonsCount} {item.lessonsCount === 1 ? "clase" : "clases"}
@@ -231,7 +248,7 @@ export function LibraryContent({
                     {item.formats.length > 0 && <span>· {item.formats.map(type => lessonTypes[type]).join(", ")}</span>}
                     {!!item.duration && <span>· {classDuration(item.duration * 60)}</span>}
                   </div>
-                  <h2 className="font-display text-2xl leading-tight text-[#193f38] group-hover:text-primary-strong">
+                  <h2 className="font-display text-2xl font-medium leading-tight text-forest">
                     {item.title}
                   </h2>
                   {item.description && (
@@ -242,13 +259,13 @@ export function LibraryContent({
                   <div className="mt-auto space-y-3 pt-1 text-sm">
                     {item.isEnrolled && item.lessonsCount > 0 && (
                       <div className="space-y-2">
-                        <p>
+                        <p className="text-xs text-muted-foreground">
                           {item.completedCount} de {item.lessonsCount} completadas · {item.progress}%
                         </p>
-                        <Progress value={item.progress} aria-label={`Progreso de ${item.title}`} />
+                        <Progress value={item.progress} aria-label={`Progreso de ${item.title}`} className="h-1" />
                       </div>
                     )}
-                    <span className="flex items-center gap-2 font-semibold text-primary-strong">
+                    <span className="flex items-center gap-2 font-semibold text-forest">
                       {item.isCompleted && <CheckCircle2 size={16} aria-hidden />}
                       {!item.lessonsCount
                         ? "Próximamente"
@@ -259,7 +276,7 @@ export function LibraryContent({
                               ? "1 clase gratis"
                               : `${item.unlockedCount} clases gratis`
                             : "Ver temario"}
-                      <ArrowRight size={16} className="ml-auto" aria-hidden />
+                      <ArrowRight size={16} className="ml-auto transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
                     </span>
                   </div>
                 </div>
@@ -268,7 +285,7 @@ export function LibraryContent({
           ))}
         </ul>
       ) : (
-        <section className="space-y-4 rounded-2xl border border-[#dee5da] bg-card p-6 text-center text-[#193f38]">
+        <section className="mitra-surface space-y-4 p-8 text-center text-forest">
           <h2 className="font-display text-2xl">
             {formations.length ? "No hay cursos que coincidan" : "Aún no hay cursos publicados"}
           </h2>

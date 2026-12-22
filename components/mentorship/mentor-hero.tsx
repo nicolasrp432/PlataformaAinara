@@ -22,7 +22,7 @@ export function MentorHero({ mentor, includedInMembership, nextSlot, requestPend
   const available = !!nextSlot && (includedInMembership || mentor.session_price > 0)
   const estimate = mentor.id === "default-mentor"
   return (
-    <section className="grid overflow-hidden rounded-3xl border border-border/40 bg-card lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
+    <section className="grid overflow-hidden mitra-surface rounded-3xl lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]">
       <div className="relative min-h-60 bg-secondary lg:row-start-1 lg:min-h-full">
         <Image src={MENTOR_PROFILE.portrait} alt={`Retrato de ${MENTOR_PROFILE.name}`} fill
           sizes="(max-width: 1024px) 100vw, 45vw" priority className="object-cover object-top" />
@@ -32,10 +32,10 @@ export function MentorHero({ mentor, includedInMembership, nextSlot, requestPend
       </div>
       <div className="row-start-1 min-w-0 space-y-5 p-5 sm:p-8 lg:col-start-2">
         <div>
-          <h2 className="font-display text-3xl">{MENTOR_PROFILE.name}</h2>
+          <h2 className="font-display text-4xl font-medium leading-[1.05] tracking-tight text-forest">{MENTOR_PROFILE.name}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{MENTOR_PROFILE.title}</p>
         </div>
-        <div className="space-y-3 rounded-2xl bg-secondary p-4 text-sm">
+        <div className="space-y-3 rounded-2xl border border-hairline bg-secondary/60 p-5 text-sm">
           <p className="text-lg font-semibold">
             {includedInMembership ? "Sesión incluida en tu acceso"
               : mentor.session_price > 0 ? `${formatPriceDisplay(mentor.session_price)} por sesión${estimate ? " · orientativo" : ""}`
@@ -60,7 +60,7 @@ export function MentorHero({ mentor, includedInMembership, nextSlot, requestPend
         <p className="text-sm leading-relaxed text-muted-foreground">{MENTOR_PROFILE.bio}</p>
         <ul className="flex flex-wrap gap-2">
           {MENTOR_PROFILE.specialties.map(specialty => (
-            <li key={specialty} className="rounded-lg bg-secondary px-2.5 py-1 text-xs">{specialty}</li>
+            <li key={specialty} className="rounded-full border border-hairline px-3 py-1 text-xs text-forest">{specialty}</li>
           ))}
         </ul>
       </div>

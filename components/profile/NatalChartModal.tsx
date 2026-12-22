@@ -180,7 +180,7 @@ export function NatalChartModal({ owner, previousVersion, open, onOpenChange }: 
           {review && !saving && !failure && (
             <section className="mx-auto max-w-lg space-y-4 p-5 [overflow-wrap:anywhere]">
               <h3 tabIndex={-1} ref={node => { node?.focus() }} className="font-serif text-2xl">Revisa los datos de nacimiento</h3>
-              <div className="rounded-2xl bg-[#dfeee0] p-4 text-[#193f38]">
+              <div className="rounded-2xl bg-[#dfeee0] p-4 text-forest">
                 <p className="font-semibold">{review.subject.birthDate} · {review.subject.birthTime} (hora local)</p>
                 <p>{[review.subject.city, review.subject.country].filter(Boolean).join(", ")}</p>
                 <p className="text-sm">{review.subject.timezone || "Zona horaria sin especificar"}</p>

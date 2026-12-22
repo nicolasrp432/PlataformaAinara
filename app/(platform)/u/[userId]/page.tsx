@@ -101,7 +101,7 @@ export default async function PublicProfilePage({
       </div>
 
       {/* Tarjeta principal de identidad y acción directa */}
-      <section className="overflow-hidden rounded-2xl bg-[#e1efe4] text-[#193f38] sm:rounded-3xl">
+      <section className="overflow-hidden rounded-2xl bg-[#e1efe4] text-forest sm:rounded-3xl">
         <div className="p-4 sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* Avatar + Identidad + Métricas en una línea */}
@@ -185,7 +185,7 @@ export default async function PublicProfilePage({
       {/* Actividad y Muro en rejilla equilibrada en escritorio */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Reflexiones compartidas */}
-        <section className="rounded-2xl border border-[#dee5da] bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-7">
+        <section className="rounded-2xl border border-hairline bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4 text-primary-strong" aria-hidden="true" />
@@ -226,7 +226,7 @@ export default async function PublicProfilePage({
         </section>
 
         {/* Muro interactivo */}
-        <section className="rounded-2xl border border-[#dee5da] bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-5">
+        <section className="rounded-2xl border border-hairline bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-5">
           <ProfileWall
             profileId={userId}
             currentUserId={current.id}
@@ -260,7 +260,7 @@ export default async function PublicProfilePage({
 
       {/* Solo visible para el propio usuario si tiene lecciones recientes */}
       {activity && activity.recentLessons.length > 0 && (
-        <section className="rounded-2xl border border-[#dee5da] bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6">
+        <section className="rounded-2xl border border-hairline bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary-strong" aria-hidden="true" />
             <h2 className="font-display text-xl font-medium text-foreground">

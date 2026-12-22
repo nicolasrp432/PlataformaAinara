@@ -447,7 +447,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
       )}
 
       <div id="conversaciones" className="scroll-mt-24 space-y-4">
-        <h2 className="font-display text-2xl text-[#193f38]">{post ? "Publicación compartida" : experience ? "Prácticas de la semana" : "Conversaciones del círculo"}</h2>
+        <h2 className="font-display text-2xl text-forest">{post ? "Publicación compartida" : experience ? "Prácticas de la semana" : "Conversaciones del círculo"}</h2>
         {experience && <p className="text-sm leading-relaxed text-muted-foreground">
           Aquí se reúnen todas las prácticas compartidas en este círculo desde el lunes. Puedes limitarte a leer.
           Si respondes, respeta el apoyo que pidió la persona y pregunta antes de aconsejar.{" "}
@@ -491,7 +491,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
 
         {filteredReflections.length === 0 ? (pageError ? null : (
           <div className="rounded-2xl bg-card px-4 py-8 text-center">
-            <MessageCircle aria-hidden className="mx-auto mb-2 size-12 rounded-2xl bg-[#dfeee0] p-3 text-[#193f38]" />
+            <MessageCircle aria-hidden className="mx-auto mb-2 size-12 rounded-2xl bg-[#dfeee0] p-3 text-forest" />
             <p className="text-base font-medium text-foreground">{post ? "Esta publicación no está visible." : "Aún no hay conversaciones visibles aquí."}</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {post ? "Puedes volver a Círculos para consultar otras publicaciones." : experience ? "Puedes volver otro día o recorrer las conversaciones anteriores del círculo." : skill ? circlePrompts[skill].question : "Si te apetece, empieza contando qué frase te ayudó a pedir tiempo."}
@@ -524,8 +524,8 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                 <Card
                   key={reflection.id}
                   className={cn(
-                    "border border-border/75 bg-[#fffdf9] dark:bg-card rounded-3xl shadow-2xs overflow-hidden transition-colors duration-200",
-                    isTemp ? "opacity-70 animate-pulse" : "hover:border-primary/35 hover:shadow-xs"
+                    "mitra-surface overflow-hidden rounded-3xl transition-[border-color,box-shadow] duration-200",
+                    isTemp ? "opacity-70 animate-pulse" : "hover:border-primary/40 hover:shadow-[0_8px_24px_#1b2b2910]"
                   )}
                 >
                   <CardContent className="p-4 sm:p-5">
@@ -630,11 +630,11 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                         )}
 
                         {!skill && isSkill(reflection.skill) && (
-                          <Link onClick={guardCircleChange} href={circleURL(reflection.skill)} className="mb-3 mr-2 inline-flex items-center gap-2 rounded-full bg-[#eee9f9] px-3 py-1.5 text-xs font-medium text-[#193f38] hover:underline">
+                          <Link onClick={guardCircleChange} href={circleURL(reflection.skill)} className="mb-3 mr-2 inline-flex items-center gap-2 rounded-full bg-[#eee9f9] px-3 py-1.5 text-xs font-medium text-forest hover:underline">
                             {skills[reflection.skill].theme}
                           </Link>
                         )}
-                        {support && guidance && <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#dfeee0] px-3 py-1.5 text-xs font-medium text-[#193f38]">
+                        {support && guidance && <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#dfeee0] px-3 py-1.5 text-xs font-medium text-forest">
                           <SupportLabel kind={support} />
                         </div>}
                         <div className="text-foreground/90 whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed text-base">

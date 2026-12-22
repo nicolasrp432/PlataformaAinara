@@ -26,7 +26,7 @@ import { SkillTileContent, skillTile } from "@/components/practice/skill-links"
 import { PracticeShortcuts } from "@/components/practice/shortcuts"
 
 export const metadata = { title: "Entrenador emocional", robots: { index: false, follow: false } }
-const box = "min-w-0 space-y-4 rounded-xl bg-white ring-1 ring-[#193f38]/[.07] p-5 sm:p-6"
+const box = "min-w-0 space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6"
 const link =
   "inline-flex min-h-11 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
 async function previous(owner: string, day: string, offset: number) {
@@ -63,7 +63,7 @@ export default async function CoachPage({
     "/entrenador?habilidad=" + skill + "&pagina=" + index + "#historial"
   const month = new Date(day).toLocaleDateString("es-ES", { timeZone: "UTC", month: "long" })
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-8 sm:space-y-5 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="mx-auto max-w-5xl space-y-4 pb-8 sm:space-y-5 text-forest [overflow-wrap:anywhere]">
       <header className="space-y-2 dark:text-foreground">
         <div className="flex items-center justify-between gap-2 text-sm font-bold">
           <a
@@ -195,7 +195,7 @@ export default async function CoachPage({
                 record={today}
               />
             )}
-            <p className="border-t border-[#193f38]/10 pt-3 text-sm text-[#3d6056]">
+            <p className="border-t border-forest/10 pt-3 text-sm text-[#3d6056]">
               Un reto al día (UTC). Puedes volver después o dejarlo pasar sin perder puntos.
             </p>
           </section>
@@ -296,7 +296,7 @@ export default async function CoachPage({
           )}
           <nav
             aria-label="Seguir entrenando"
-            className="grid gap-1 rounded-xl bg-white p-3 ring-1 ring-[#193f38]/[.07]"
+            className="grid gap-1 rounded-xl bg-white p-3 ring-1 ring-forest/[.07]"
           >
             {[
               {
@@ -315,7 +315,7 @@ export default async function CoachPage({
               <a
                 key={href}
                 href={href}
-                className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-[#edf5eb]"
+                className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-forest-soft"
               >
                 <Icon size={18} aria-hidden />
                 <span className="grow">{label}</span>

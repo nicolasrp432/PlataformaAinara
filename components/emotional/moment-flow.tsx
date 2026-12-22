@@ -35,7 +35,7 @@ const points = [
   [101, 243],
 ]
 const primary =
-  "flex w-full min-h-12 items-center justify-center gap-2 rounded-full bg-[#ffdc68] px-4 py-3 font-bold text-[#193f38] hover:bg-[#ffce37] disabled:opacity-60"
+  "flex w-full min-h-12 items-center justify-center gap-2 rounded-full bg-[#ffdc68] px-4 py-3 font-bold text-forest hover:bg-[#ffce37] disabled:opacity-60"
 const moodTints = [
   "bg-[#eaf4e9]",
   "bg-[#fff3ce]",
@@ -170,15 +170,15 @@ export function MomentFlow({
       ref={heading}
       className={
         step
-          ? "scroll-mt-32 font-display text-2xl text-[#193f38] outline-none sm:text-3xl"
-          : "scroll-mt-24 text-lg font-bold text-[#193f38] outline-none sm:text-xl"
+          ? "scroll-mt-32 font-display text-2xl text-forest outline-none sm:text-3xl"
+          : "scroll-mt-24 text-lg font-bold text-forest outline-none sm:text-xl"
       }
     >
       {quick && step === 3 ? "¿Quieres añadir algo?" : titles[step]}
     </h2>
   )
   return (
-    <div className="min-w-0 space-y-3 text-[#193f38] [overflow-wrap:anywhere]">
+    <div className="min-w-0 space-y-3 text-forest [overflow-wrap:anywhere]">
       {step === 0 ? (
         <div className="rounded-3xl bg-white px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
           <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">

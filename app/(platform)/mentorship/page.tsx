@@ -90,7 +90,7 @@ export default async function MentorshipPage({ searchParams }: {
       )}
       {upcoming.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-2xl">Tus próximos encuentros</h2>
+          <h2 className="font-display text-2xl font-medium text-forest">Tus próximos encuentros</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {upcoming.map(session => (
               <article key={session.id} className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5">
@@ -128,7 +128,7 @@ export default async function MentorshipPage({ searchParams }: {
       )}
       {!!requests.data?.length && (
         <section className="space-y-3">
-          <h2 className="text-xl">Tus solicitudes</h2>
+          <h2 className="font-display text-2xl font-medium text-forest">Tus solicitudes</h2>
           {requests.data.map(request => (
             <article key={request.id} className="rounded-xl border border-border bg-card p-4">
               <p className="mb-2 text-sm font-medium">
@@ -165,7 +165,7 @@ export default async function MentorshipPage({ searchParams }: {
       </section>
 
       {/* Asistente IA */}
-      <Card className="group relative flex h-[min(620px,80dvh)] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-primary/25 bg-card/60 p-4 shadow-2xl shadow-black/5 backdrop-blur-xl sm:min-h-[520px] sm:p-8">
+      <Card className="group relative flex h-[min(620px,80dvh)] min-h-[420px] flex-col overflow-hidden mitra-surface rounded-3xl p-4 shadow-none sm:min-h-[520px] sm:p-8">
         <div
           aria-hidden
           className="pointer-events-none absolute right-0 top-0 h-64 w-[min(16rem,100%)] rounded-full bg-primary/5 blur-[100px]"

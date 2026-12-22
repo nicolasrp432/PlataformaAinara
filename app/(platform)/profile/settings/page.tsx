@@ -33,7 +33,7 @@ export default async function ProfileSettingsPage() {
             <ArrowLeft className="w-4 h-4 mr-1.5" /> Volver al perfil
           </Link>
         </Button>
-        <h1 className="font-display text-3xl tracking-tight text-[#193f38] sm:text-4xl">
+        <h1 className="font-display text-3xl tracking-tight text-forest sm:text-4xl">
           Ajustes de cuenta
         </h1>
         <p className="text-muted-foreground text-sm">
