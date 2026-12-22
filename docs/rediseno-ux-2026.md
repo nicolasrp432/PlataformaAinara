@@ -17,6 +17,20 @@ estructura, oro = progreso y acción, marfil = lienzo).
 | **Stripe Dashboard** | Hairlines de 1px en vez de sombras pesadas, microcopy sobrio | Tarjetas y paneles |
 | **Notion** | Tabs subrayadas en lugar de "pills" | Pestañas del visor |
 
+### Fuentes consultadas (22-12-2026)
+
+La tabla anterior se escribió de memoria. Esto es lo contrastado después con una búsqueda:
+
+- **Linear**, [How we redesigned the Linear UI](https://linear.app/now/how-we-redesigned-the-linear-ui) y
+  [Behind the latest design refresh](https://linear.app/now/behind-the-latest-design-refresh): la navegación
+  retrocede y la tarea queda en foco; menos separadores. Respalda el sidebar y que Enfoque lo oculte.
+- **Headspace**, [Behind the Design (Apple)](https://developer.apple.com/news/?id=fkfnhq8u): navegación
+  simplificada alrededor de "Hoy" tras investigar con usuarios.
+- **Contenido bajo el vídeo**, [comunidad de Gainsight](https://communities.gainsight.com/ideas/improve-ux-for-multi-content-lessons-that-start-with-a-video-29961):
+  hay alumnos que creen que la clase es solo vídeo. Respalda limitar su altura para que asome el título.
+- **Sin confirmar**: no se encontró material oficial sobre los reproductores de MasterClass, Coursera, Udemy
+  ni Calm. Sus filas son criterio de diseño, no hallazgos.
+
 ## Sistema (se mantiene la paleta, se endurece su uso)
 
 - **Tokens nuevos**: `forest` (tinta/estructura, antes `#193f38` repetido en +30 archivos),

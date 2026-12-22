@@ -391,8 +391,13 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
 
   // Bottom-sheet state (mobile)
   const [openContenido, setOpenContenido] = useState(false);
-  // Modo enfoque (escritorio): pliega el temario y deja el vídeo a todo el ancho.
+  // Modo enfoque (escritorio): pliega el temario y el menú lateral, y deja el vídeo a todo el ancho.
   const [focusMode, setFocusMode] = useState(false);
+  // El menú lateral vive en el layout: se oculta por CSS y se restaura al salir de la clase.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-lesson-focus", focusMode);
+    return () => document.documentElement.removeAttribute("data-lesson-focus");
+  }, [focusMode]);
   useEffect(() => {
     setComments(data.comments || []);
   }, [data.comments]);
@@ -561,9 +566,9 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
     "relative shrink-0 rounded-none bg-transparent px-0 pb-3 pt-2 text-sm font-medium text-muted-foreground shadow-none after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-transform after:duration-200 hover:text-forest data-[state=active]:bg-transparent data-[state=active]:text-forest data-[state=active]:shadow-none data-[state=active]:after:scale-x-100";
 
   return (
-    <div className="min-h-screen bg-background [overflow-wrap:anywhere]">
+    <div className="min-h-screen [overflow-wrap:anywhere]">
       {/* ── Barra superior ────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 border-b border-hairline bg-background/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-[var(--color-background)]/90 backdrop-blur-xl">
         <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-6">
           <nav aria-label="Ubicación" className="flex min-w-0 items-center gap-1">
             <Button
@@ -633,12 +638,12 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
         {/* ── Contenido ─────────────────────────────────────── */}
         <main className="min-w-0">
           {showStage ? (
-            <div className="mitra-stage">
+            <div className="mitra-stage overflow-hidden">
               <div
                 className={cn(
                   "mx-auto transition-[max-width] duration-300 ease-out",
                   lesson.contentType === "audio"
-                    ? "max-w-[1120px] px-4 py-8 sm:px-6"
+                    ? "max-w-3xl px-4 py-8 sm:px-6"
                     : "lg:px-6 lg:py-6 " +
                       // El reproductor nunca supera la altura visible: así el título queda a la vista.
                       (focusMode
@@ -725,7 +730,7 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
 
             <nav
               aria-label="Avance de la clase"
-              className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-hairline bg-background/90 p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
+              className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-hairline bg-[var(--color-background)]/95 p-3 max-lg:!m-0 pb-[calc(.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
             >
               {previousLesson ? (
                 <Button asChild variant="outline" className="min-h-11 rounded-full px-4">
@@ -752,7 +757,12 @@ export function LessonViewer({ data, currentUserId }: LessonViewerProps) {
                         : "Completar"}
                 </Button>
               ) : nextLesson ? (
-                <Button asChild className="min-h-11 rounded-full px-6">
+                <Button
+                  asChild
+                  // Con un ejercicio o cuestionario pendiente, la acción principal es completarlo.
+                  variant={lessonCompleted ? "default" : "outline"}
+                  className="min-h-11 rounded-full px-6"
+                >
                   <Link href={`/learn/${formation.slug}/${nextLesson.id}`}>
                     {nextLesson.isLocked && <Lock size={16} aria-label="Requiere acceso completo" />}
                     Siguiente <ChevronRight size={16} aria-hidden />
