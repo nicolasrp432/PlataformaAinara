@@ -167,6 +167,8 @@ test("lesson resources accept real HTTPS materials and reject unsafe links", () 
     ]),
     [],
   );
+  const pdf = { title: "Manual", type: "pdf", url: "https://example.test/guide" };
+  assert.deepEqual(lessonResources([pdf]), [pdf]);
   assert.deepEqual(lessonResources("not JSON"), []);
   assert.equal(
     lessonResourcesSchema.safeParse([

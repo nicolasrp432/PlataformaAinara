@@ -33,16 +33,21 @@ const fraunces = Fraunces({
 // (globals.css define --font-mono como ui-monospace, sin referenciarla).
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
+  metadataBase: new URL(
+    process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  ),
   title: {
     default: "Mitra | Desde la raíz",
     template: "%s | Mitra",
   },
   description:
-    "Mitra es la plataforma de educación para tu desarrollo personal y espiritual. Formaciones, mentoría y comunidad para un cambio real desde la matriz originaria.",
+    "Entrena tu gestión emocional con Ainara. Prueba una clase gratis, lleva un diario privado y practica conversaciones difíciles con Mitra.",
   keywords: [
     "desarrollo personal",
-    "transformación",
+    "gestión emocional",
+    "autoconocimiento",
     "espiritualidad",
     "formación online",
     "mentoría",
@@ -56,9 +61,7 @@ export const metadata: Metadata = {
       { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
     ],
-    apple: [
-      { url: "/apple-icon", type: "image/png", sizes: "180x180" },
-    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
   openGraph: {
     type: "website",
@@ -66,13 +69,13 @@ export const metadata: Metadata = {
     siteName: "Mitra",
     title: "Mitra | Desde la raíz",
     description:
-      "Formaciones y mentoría para tu desarrollo personal y espiritual",
+      "Entrena tu gestión emocional con clases, ejercicios y un diario privado. Descubre Mitra con una clase gratis.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Mitra | Desde la raíz",
     description:
-      "Formaciones y mentoría para tu desarrollo personal y espiritual",
+      "Entrena tu gestión emocional con clases, ejercicios y un diario privado. Descubre Mitra con una clase gratis.",
   },
   robots: {
     index: true,
@@ -81,8 +84,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  // Warm gold as theme color for browser chrome
-  themeColor: "#B8902E",
+  themeColor: "#123F39",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

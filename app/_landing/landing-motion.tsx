@@ -22,6 +22,8 @@ export function Reveal({
 }: RevealProps) {
   const reduced = useReducedMotion()
 
+  if (className?.includes("ainara-hero-copy")) return <div className={className}>{children}</div>
+
   const offset = {
     up: { y: distance, x: 0 },
     down: { y: -distance, x: 0 },

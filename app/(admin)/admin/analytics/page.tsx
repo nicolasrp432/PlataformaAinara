@@ -77,6 +77,7 @@ async function getAnalytics() {
         .eq("is_published", true),
       supabase.from("lessons").select("id", { count: "exact", head: true }),
       supabase.from("enrollments").select("id", { count: "exact", head: true }),
+      supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("status", "completed"),
       supabase
         .from("user_progress")
         .select("id", { count: "exact", head: true })
@@ -103,6 +104,7 @@ async function getAnalytics() {
     publishedFormations,
     totalLessons,
     totalEnrollments,
+    completedEnrollments,
     completedLessons,
     recordedLessons,
   ] = counts.map((result) => result.count ?? 0);
@@ -119,7 +121,7 @@ async function getAnalytics() {
       lessons: totalLessons,
     },
     engagement: {
-      enrollments: totalEnrollments,
+      enrollments: totalEnrollments, completedEnrollments, recordedLessons,
       completedLessons,
       completionRate: progressCompletionPercentage(
         completedLessons,
@@ -196,7 +198,7 @@ async function AnalyticsContent() {
             accent="bg-primary/10"
           />
           <StatCard
-            title="Con suscripción"
+            title="Estado aprobado"
             value={data.users.approved}
             description={`${data.users.total > 0 ? Math.round((data.users.approved / data.users.total) * 100) : 0}% del total`}
             icon={CheckCircle2}
@@ -209,7 +211,7 @@ async function AnalyticsContent() {
             accent="bg-warning-soft"
           />
           <StatCard
-            title="Suspendidos"
+            title="Suscripción suspendida"
             value={data.users.suspended}
             icon={XCircle}
             accent="bg-danger-soft"
@@ -248,9 +250,16 @@ async function AnalyticsContent() {
       {/* Engagement section */}
       <div>
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Engagement
+          Aprendizaje · Histórico
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
+          <StatCard
+            title="Cursos terminados"
+            value={data.engagement.enrollments ? `${progressCompletionPercentage(data.engagement.completedEnrollments, data.engagement.enrollments)}%` : "Sin matrículas"}
+            description={`${data.engagement.completedEnrollments} de ${data.engagement.enrollments} matrículas finalizadas`}
+            icon={BookOpen}
+            accent="bg-success-soft"
+          />
           <StatCard
             title="Lecciones completadas"
             value={data.engagement.completedLessons.toLocaleString()}
@@ -258,9 +267,9 @@ async function AnalyticsContent() {
             accent="bg-warning-soft"
           />
           <StatCard
-            title="Progreso completado"
-            value={`${data.engagement.completionRate}%`}
-            description="Registros de progreso finalizados / registrados"
+            title="Lecciones finalizadas entre las iniciadas"
+            value={data.engagement.recordedLessons ? `${data.engagement.completionRate}%` : "Sin actividad"}
+            description={`${data.engagement.completedLessons} de ${data.engagement.recordedLessons} registros de progreso`}
             icon={CheckCircle2}
             accent="bg-success-soft"
           />

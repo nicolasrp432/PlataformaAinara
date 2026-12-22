@@ -106,7 +106,7 @@ export function ReflectionCalendar({
           type="button"
           onClick={() => goMonth(-1)}
           aria-label="Mes anterior"
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -121,11 +121,11 @@ export function ReflectionCalendar({
             }
             setExpanded((e) => !e)
           }}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold capitalize text-foreground transition-colors hover:bg-muted/50"
+          className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold capitalize text-foreground transition-colors hover:bg-muted/50"
           aria-expanded={expanded}
         >
           <CalendarDays className="h-4 w-4 text-primary" />
-          {expanded ? monthLabel : "Esta semana"}
+          {expanded ? monthLabel : weekCells.includes(today) ? "Esta semana" : "Ver mes"}
         </button>
 
         <button
@@ -133,7 +133,7 @@ export function ReflectionCalendar({
           onClick={() => goMonth(1)}
           disabled={isCurrentMonth}
           aria-label="Mes siguiente"
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -170,6 +170,7 @@ export function ReflectionCalendar({
                   ? `${dayNum} — ${MOOD_LABELS[entry.mood]}`
                   : `${dayNum} — sin entrada`
               }
+              aria-pressed={isSelected}
               aria-current={isToday ? "date" : undefined}
               className={cn(
                 "flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl transition-colors",
@@ -193,7 +194,7 @@ export function ReflectionCalendar({
               <span
                 className={cn(
                   "text-3xs leading-none",
-                  isToday ? "font-bold text-primary" : "text-muted-foreground/70"
+                  isToday ? "font-bold text-primary-strong" : "text-muted-foreground"
                 )}
               >
                 {dayNum}

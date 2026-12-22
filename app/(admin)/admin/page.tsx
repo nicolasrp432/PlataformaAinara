@@ -24,8 +24,8 @@ export default function AdminDashboardPage() {
       >
         <div>
           <p className="ainara-eyebrow">MITRA / ADMINISTRACIÓN</p>
-          <h1>El pulso de tu plataforma.</h1>
-          <p>Contenido, personas y próximos pasos, en un mismo lugar.</p>
+          <h1>Administración</h1>
+          <p>Gestiona cursos, accesos y actividad de la comunidad.</p>
         </div>
         <Button asChild>
           <Link href="/admin/content/formations/new">
@@ -34,6 +34,49 @@ export default function AdminDashboardPage() {
           </Link>
         </Button>
       </header>
+      <section data-tour="admin-daily-actions">
+        <p className="ainara-eyebrow">GESTIÓN DIARIA</p>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {[
+            {
+              title: "Cursos",
+              body: "Publica y revisa tus formaciones.",
+              href: "/admin/content/formations",
+              icon: BookOpen,
+            },
+            {
+              title: "Accesos",
+              body: "Roles, suscripciones y acceso permanente.",
+              href: "/admin/users",
+              icon: Users,
+            },
+            {
+              title: "Actividad",
+              body: "Comprueba participación y aprendizaje.",
+              href: "/admin/analytics",
+              icon: BarChart3,
+            },
+            {
+              title: "Comentarios",
+              body: "Cuida las conversaciones de las lecciones.",
+              href: "/admin/comments",
+              icon: MessageSquare,
+            },
+          ].map((action) => (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="ainara-panel min-w-0 [overflow-wrap:anywhere] hover:border-primary"
+            >
+              <action.icon size={22} className="mb-5 text-primary-strong" />
+              <h3 className="text-base">{action.title}</h3>
+              <p className="mt-2 hidden text-sm text-muted-foreground sm:block">
+                {action.body}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
       <Suspense fallback={<StatsSkeleton />}>
         <AdminStats />
       </Suspense>
@@ -67,49 +110,6 @@ export default function AdminDashboardPage() {
           </Suspense>
         </section>
       </div>
-      <section data-tour="admin-daily-actions">
-        <p className="ainara-eyebrow">GESTIÓN DIARIA</p>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            {
-              title: "Organizar el contenido",
-              body: "Publica y revisa tus formaciones.",
-              href: "/admin/content/formations",
-              icon: BookOpen,
-            },
-            {
-              title: "Gestionar los accesos",
-              body: "Roles, suscripciones y acceso permanente.",
-              href: "/admin/users",
-              icon: Users,
-            },
-            {
-              title: "Consultar la actividad",
-              body: "Comprueba participación y aprendizaje.",
-              href: "/admin/analytics",
-              icon: BarChart3,
-            },
-            {
-              title: "Revisar comentarios",
-              body: "Cuida las conversaciones de las lecciones.",
-              href: "/admin/comments",
-              icon: MessageSquare,
-            },
-          ].map((action) => (
-            <Link
-              key={action.href}
-              href={action.href}
-              className="ainara-panel hover:border-primary"
-            >
-              <action.icon size={22} className="mb-5 text-primary-strong" />
-              <h3 className="text-base">{action.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {action.body}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

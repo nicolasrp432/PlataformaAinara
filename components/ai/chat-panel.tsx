@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ArrowRight, Check, Copy, Loader2, RotateCcw, Send, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,7 +17,7 @@ import { SseDecoder } from "@/lib/ai-stream"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 
-type ErrorCode = "CONFIG_UNAVAILABLE" | "TEMPORARY_DELAY" | "HISTORY_UNAVAILABLE" | "CONNECTION_LOST"
+type ErrorCode = "LIMIT_REACHED" | "CONFIG_UNAVAILABLE" | "TEMPORARY_DELAY" | "HISTORY_UNAVAILABLE" | "CONNECTION_LOST"
 
 interface Message {
   id: string
@@ -40,20 +41,25 @@ const INTENTIONS = [
 ]
 
 const ERROR_CONTENT: Record<ErrorCode, { title: string; body: string }> = {
-  CONFIG_UNAVAILABLE: { title: "El asistente no está configurado", body: "Esta función no está disponible ahora. Puedes continuar con el contenido y volver más tarde." },
+  LIMIT_REACHED: { title: "Has alcanzado el límite de consultas", body: "Tu pregunta sigue aquí. Vuelve a intentarlo más tarde." },
+  CONFIG_UNAVAILABLE: { title: "El asistente está en pausa", body: "Esta función no está disponible ahora. Puedes continuar con el contenido y volver más tarde." },
   TEMPORARY_DELAY: { title: "Estamos tardando más de lo habitual", body: "El asistente está ocupado temporalmente. Tu pregunta sigue aquí para que puedas reintentarlo." },
   HISTORY_UNAVAILABLE: { title: "No pudimos abrir tu historial", body: "Puedes volver a intentarlo o empezar sin recuperar los mensajes anteriores." },
   CONNECTION_LOST: { title: "Se perdió la conexión", body: "Comprueba tu conexión y vuelve a intentarlo. No necesitas escribir la pregunta otra vez." },
 }
 
 function errorCodeFrom(status?: number, code?: string): ErrorCode {
-  if (code && code in ERROR_CONTENT) return code as ErrorCode
+  if (status === 429) return "LIMIT_REACHED"
+  if (code === "AI_NOT_CONFIGURED") return "CONFIG_UNAVAILABLE"
+  if (code?.startsWith("AI_")) return "TEMPORARY_DELAY"
+  if (code && Object.hasOwn(ERROR_CONTENT, code)) return code as ErrorCode
   if (status === 503) return "TEMPORARY_DELAY"
   return "CONNECTION_LOST"
 }
 
 export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>([])
+  const [offline, setOffline] = useState(false)
   const [isRestoring, setIsRestoring] = useState(true)
   const [historyError, setHistoryError] = useState<ErrorCode | null>(null)
   const [input, setInput] = useState("")
@@ -91,6 +97,7 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
       const data = await response.json().catch(() => ({}))
       if (!response.ok) throw Object.assign(new Error(), { status: response.status, code: data.code })
       if (!signal?.aborted && contextKeyRef.current === contextKey) {
+        setOffline(data.configured === false)
         setConversation(data.conversationId ? { id: data.conversationId, contextKey } : null)
         setMessages(data.messages ?? [])
       }
@@ -133,7 +140,7 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
 
   const sendMessage = async (textToSend: string) => {
     const trimmed = textToSend.trim()
-    if (!trimmed || requestRef.current || isRestoring) return
+    if (offline || !trimmed || requestRef.current || isRestoring) return
     const abort = new AbortController()
     const requestContextKey = contextKey
     requestRef.current = abort
@@ -187,6 +194,7 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
       }
       const stopped = abort.signal.aborted
       const code = stopped ? "TEMPORARY_DELAY" : errorCodeFrom((error as { status?: number }).status, (error as { code?: string }).code)
+      if (code === "CONFIG_UNAVAILABLE") setOffline(true)
       const content = stopped ? "Respuesta detenida. Puedes reintentarlo cuando quieras." : ERROR_CONTENT[code].body
       setMessages(prev => prev.map(message => message.id === assistantId ? { ...message, content: message.content ? `${message.content}\n\n${content}` : content, isError: true, errorCode: code } : message))
       setAnnouncement(stopped ? "Respuesta detenida" : ERROR_CONTENT[code].title)
@@ -197,6 +205,10 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
     }
   }
 
+  const lastError = messages.at(-1)?.errorCode
+  const statusText = isRestoring ? "Recuperando tu conversación…" : offline ? "Asistente en pausa"
+    : isStreaming ? "Escribiendo…" : historyError ? ERROR_CONTENT[historyError].title
+    : lastError ? ERROR_CONTENT[lastError].title : "Asistente de aprendizaje con IA"
   const handleSubmit = (event?: React.FormEvent) => { event?.preventDefault(); void sendMessage(input) }
 
   return (
@@ -205,19 +217,25 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
         <div className="absolute inset-y-0 left-0 w-1 bg-primary" aria-hidden="true" />
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Cuaderno de aprendizaje</p>
-            <h2 id="assistant-title" className="font-serif text-xl font-semibold tracking-tight text-foreground">Una conversación para integrar</h2>
+            <p className="mb-1 hidden sm:block text-[10px] font-bold uppercase tracking-[0.2em] text-primary-strong">Cuaderno de aprendizaje</p>
+            <h2 id="assistant-title" className="font-serif text-xl font-semibold tracking-tight text-foreground">Tu conversación</h2>
             <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className={cn("h-2 w-2 rounded-full", isRestoring ? "animate-pulse bg-amber-500 motion-reduce:animate-none" : "bg-emerald-500")} aria-hidden="true" />
-              <span>{isRestoring ? "Recuperando tu conversación…" : "Disponible para acompañar tu aprendizaje"}</span>
+              <span className={cn("h-2 w-2 rounded-full", offline || lastError || historyError ? "bg-amber-600" : "bg-current")} aria-hidden="true" />
+              <span>{statusText}</span>
             </div>
           </div>
-          <button type="button" className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary outline-none transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none" disabled={isStreaming || isRestoring} onClick={startFresh}>Empezar de nuevo</button>
+          <button type="button" className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary-strong outline-none transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none" disabled={offline || isStreaming || isRestoring} onClick={startFresh}>Empezar de nuevo</button>
         </div>
       </header>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
 
+      {offline && !isRestoring && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 bg-muted px-4 py-2 text-sm">
+          <span>Puedes consultar tu historial. Las respuestas están en pausa.</span>
+          <Button size="sm" variant="outline" onClick={() => void restoreHistory()}>Comprobar de nuevo</Button>
+        </div>
+      )}
       {historyError && (
         <div role="alert" className="m-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
           <p className="font-semibold text-foreground">{ERROR_CONTENT[historyError].title}</p>
@@ -230,7 +248,14 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
       )}
 
       <div ref={scrollRef} role="log" aria-label="Conversación con el asistente" aria-busy={isStreaming} className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
-        {messages.length === 0 && !isRestoring && !historyError && (
+        {offline && !messages.length && !isRestoring && (
+          <div className="mx-auto flex h-full max-w-sm flex-col items-center justify-center gap-3 text-center">
+            <Image src="/asistente-mitra-bienvenida.svg" width={84} height={84} alt="" />
+            <p className="text-sm leading-relaxed">Puedes guardar tus preguntas en el diario y volver cuando el asistente esté disponible.</p>
+            <Button variant="outline" asChild><Link href="/reflexion">Ir a mi diario</Link></Button>
+          </div>
+        )}
+        {!offline && messages.length === 0 && !isRestoring && !historyError && (
           <div className="mx-auto max-w-2xl py-3 text-center">
             <Image src="/asistente-mitra-bienvenida.svg" width={160} height={160} priority alt="Ilustración de Mitra, un pequeño asistente no humano con forma redondeada y un libro abierto" className="mx-auto h-32 w-32 object-contain sm:h-40 sm:w-40" />
             <p className="mt-2 font-serif text-2xl font-semibold text-foreground">Hola, estoy aquí para pensar contigo.</p>
@@ -252,14 +277,14 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
             <div className={cn("flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border shadow-xs", message.role === "user" ? "border-primary bg-primary text-primary-foreground" : "border-border/80 bg-[#faf2e1]")}>
               {message.role === "user" ? <User className="h-4 w-4" aria-hidden="true" /> : <Image src="/asistente-mitra-avatar.svg" width={32} height={32} alt="" className="h-full w-full object-cover" />}
             </div>
-            <div className="max-w-[85%] flex-1 space-y-1.5">
+            <div className="min-w-0 max-w-[85%] flex-1 [overflow-wrap:anywhere] space-y-1.5">
               <div className={cn("relative rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs sm:text-sm", message.role === "user" ? "rounded-tr-sm bg-primary text-primary-foreground" : message.isError ? "rounded-tl-sm border border-amber-500/30 bg-amber-500/10 text-foreground" : "rounded-tl-sm border border-border/70 bg-card text-foreground")}>
                 {message.content ? <RichText text={message.content} /> : <span className="flex items-center gap-2 py-1 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />Preparando tu respuesta…</span>}
               </div>
               {message.role === "assistant" && message.content && (
                 <div className="flex items-center gap-2 px-1 text-[10px] text-muted-foreground">
-                  {!message.isError && <button type="button" onClick={() => void handleCopyMessage(message.id, message.content)} className="inline-flex items-center gap-1 rounded px-1 py-0.5 outline-none hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary">{copiedId === message.id ? <><Check className="h-3 w-3 text-emerald-600" />Copiado</> : <><Copy className="h-3 w-3" />Copiar</>}</button>}
-                  {message.isError && message.rawPrompt && <button type="button" onClick={() => void sendMessage(message.rawPrompt!)} disabled={isStreaming || isRestoring} className="inline-flex items-center gap-1 rounded px-1 py-0.5 font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary"><RotateCcw className="h-3 w-3" />Reintentar</button>}
+                  {!message.isError && <button type="button" onClick={() => void handleCopyMessage(message.id, message.content)} className="inline-flex min-h-11 items-center gap-1 rounded px-1 py-0.5 outline-none hover:bg-muted/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary">{copiedId === message.id ? <><Check className="h-3 w-3 text-emerald-600" />Copiado</> : <><Copy className="h-3 w-3" />Copiar</>}</button>}
+                  {message.isError && message.rawPrompt && <button type="button" onClick={() => void sendMessage(message.rawPrompt!)} disabled={offline || isStreaming || isRestoring} className="inline-flex min-h-11 items-center gap-1 rounded px-1 py-0.5 font-semibold text-primary-strong outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary"><RotateCcw className="h-3 w-3" />Reintentar</button>}
                 </div>
               )}
             </div>
@@ -271,8 +296,8 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
         {isStreaming && <Button type="button" variant="outline" size="sm" className="mb-2" onClick={() => requestRef.current?.abort()}>Detener respuesta</Button>}
         <p className="mb-3 text-xs leading-relaxed text-muted-foreground"><strong className="font-semibold text-foreground">Una guía formativa:</strong> las respuestas pueden contener errores y no sustituyen el apoyo de profesionales cualificados.</p>
         <form onSubmit={handleSubmit} className="flex items-end gap-2">
-          <Textarea ref={inputRef} aria-label="Tu pregunta al asistente" maxLength={6000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); handleSubmit() } }} placeholder="Escribe lo que te gustaría explorar…" rows={1} disabled={isStreaming || isRestoring} className="min-h-[42px] max-h-32 resize-none rounded-lg border-border/80 bg-card px-3.5 py-2.5 text-xs placeholder:text-muted-foreground/60 focus-visible:ring-primary/30 sm:text-sm" />
-          <Button type="submit" size="icon" disabled={isStreaming || isRestoring || !input.trim()} className="h-10 w-10 shrink-0 rounded-lg shadow-xs active:scale-95 motion-reduce:transform-none" aria-label="Enviar mensaje">{isStreaming ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />}</Button>
+          <Textarea ref={inputRef} aria-label="Tu pregunta al asistente" maxLength={6000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); handleSubmit() } }} placeholder="Escribe lo que te gustaría explorar…" rows={1} disabled={offline || isStreaming || isRestoring} className="min-h-11 max-h-32 resize-none rounded-lg border-border/80 bg-card px-3.5 py-2.5 text-base placeholder:text-muted-foreground focus-visible:ring-primary/30 sm:text-sm" />
+          <Button type="submit" size="icon" disabled={offline || isStreaming || isRestoring || !input.trim()} className="size-11 shrink-0 rounded-lg shadow-xs active:scale-95 motion-reduce:transform-none" aria-label="Enviar mensaje">{isStreaming ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />}</Button>
         </form>
       </footer>
     </section>

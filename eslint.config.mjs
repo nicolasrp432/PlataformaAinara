@@ -11,6 +11,7 @@ const config = [
       ".next/**",
       "node_modules/**",
       "tmp_pg/**",
+      "voz y oratoria/**",
       "next-env.d.ts",
       "scripts/qa/**",
       "tests/**",

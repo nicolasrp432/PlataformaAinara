@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Send, History, Users } from "lucide-react";
-import { sendCampaignAction } from "./actions";
+import { sendCampaignAction, previewCampaign } from "./actions";
 
 interface Campaign {
   id: string;
@@ -61,16 +61,24 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
   const router = useRouter();
   const requestId = React.useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const [audienceType, setAudienceType] = React.useState("all");
+  const [audienceType, setAudienceType] = React.useState("");
+  const [preview, setPreview] = React.useState<{ data: FormData; count: number } | null>(null);
   const formRef = React.useRef<HTMLFormElement>(null);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    if (isPending || !audienceType) return;
+    const formData = preview?.data ?? new FormData(e.currentTarget);
     requestId.current ??= crypto.randomUUID();
     formData.set("requestId", requestId.current);
     startTransition(async () => {
       try {
+        if (!preview) {
+          const check = await previewCampaign(formData);
+          if (!check.count) toast.error(check.error || "Comprueba la audiencia.");
+          else setPreview({ data: formData, count: check.count });
+          return;
+        }
         const result = await sendCampaignAction(formData);
         if (result?.error) {
           toast.error(result.error);
@@ -80,7 +88,8 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
           `Notificación enviada a ${result.recipientCount} usuario(s).`,
         );
         formRef.current?.reset();
-        setAudienceType("all");
+        setAudienceType("");
+        setPreview(null);
         requestId.current = null;
         router.refresh();
       } catch {
@@ -108,7 +117,7 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
           <CardHeader>
             <CardTitle className="text-lg">Nueva notificación</CardTitle>
             <CardDescription>
-              Los usuarios la verán en tiempo real en la campana del sidebar.
+              Revisa el mensaje y los destinatarios antes de enviarlo a la campana de avisos.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -120,6 +129,7 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
               onSubmit={handleSubmit}
               className="space-y-4"
             >
+              <fieldset disabled={isPending || !!preview} className="min-w-0 space-y-4" hidden={!!preview}>
               <div className="grid gap-2">
                 <Label htmlFor="title">Título *</Label>
                 <Input
@@ -154,7 +164,7 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
               </div>
 
               <div className="grid gap-2">
-                <Label>Audiencia</Label>
+                <Label htmlFor="audienceType">Audiencia</Label>
                 <Select
                   name="audienceType"
                   value={audienceType}
@@ -163,8 +173,8 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
                     requestId.current = null;
                   }}
                 >
-                  <SelectTrigger>
-                    <SelectValue />
+                  <SelectTrigger id="audienceType">
+                    <SelectValue placeholder="Elige los destinatarios" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">
@@ -185,7 +195,7 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
                 <div className="grid gap-2">
                   <Label htmlFor="audienceValue">Rol</Label>
                   <Select name="audienceValue" defaultValue="student">
-                    <SelectTrigger>
+                    <SelectTrigger id="audienceValue">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -200,7 +210,7 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
                 <div className="grid gap-2">
                   <Label htmlFor="audienceValue">Formación</Label>
                   <Select name="audienceValue">
-                    <SelectTrigger>
+                    <SelectTrigger id="audienceValue">
                       <SelectValue placeholder="Elige una formación" />
                     </SelectTrigger>
                     <SelectContent>
@@ -228,15 +238,29 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
                 </div>
               )}
 
-              <div className="flex justify-end">
-                <Button type="submit" disabled={isPending} className="gap-2">
+              </fieldset>
+              {preview && <section role="status" className="space-y-3 rounded-xl bg-muted p-4 [overflow-wrap:anywhere]">
+                <h3 className="font-semibold">Vista previa · {preview.count} destinatarios</h3>
+                <p className="text-sm">{audienceType === "formation" ? formations.find(f => f.id === preview.data.get("audienceValue"))?.title :
+                  audienceType === "role" ? (preview.data.get("audienceValue") === "student" ? "Estudiantes" : "Mentores") :
+                  audienceType === "all" ? "Todos los usuarios" : "Cuentas seleccionadas"}</p>
+                <div className="space-y-2 rounded-xl bg-card p-4">
+                  <strong>{String(preview.data.get("title"))}</strong>
+                  <p className="whitespace-pre-wrap">{String(preview.data.get("body"))}</p>
+                  <p className="text-sm">{String(preview.data.get("link") || "")}</p>
+                </div>
+                <p className="text-sm">El total puede variar si cambia el grupo antes de confirmar.</p>
+              </section>}
+              <div className="flex flex-wrap justify-end gap-3">
+                {preview && <Button type="button" disabled={isPending} variant="outline" onClick={() => setPreview(null)}>Editar</Button>}
+                <Button type="submit" disabled={isPending || !audienceType} className="gap-2">
                   {isPending ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Enviando…
+                      <Loader2 className="h-4 w-4 animate-spin" /> {preview ? "Enviando…" : "Comprobando…"}
                     </>
                   ) : (
                     <>
-                      <Send className="h-4 w-4" /> Enviar notificación
+                      <Send className="h-4 w-4" /> {preview ? "Confirmar envío" : "Revisar envío"}
                     </>
                   )}
                 </Button>

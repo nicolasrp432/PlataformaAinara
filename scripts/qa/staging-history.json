@@ -1,0 +1,19 @@
+{
+  "0029_reflection_categories.sql": "68e9960097cd5fa4637bcbb68b8f2a56c448be68453597b8fb0d8029d55faa04",
+  "0035_onboarding_tours_all_users_and_admin.sql": "caad7b0b022781d9d28bc5095c416836264b637d267b3ca82d0a274c0ff1cceb",
+  "0036_account_preferences.sql": "5bd3d2ddbd72d0501a0a241e5d03668c9e69e745c634f5b84d98fa634bd7c212",
+  "0037_billing_contract.sql": "58f5b2486366c8bae64698794d82622f08fc8307304e4468a6ca56b887b2bbfd",
+  "0038_messaging_pages.sql": "04fd26b1b4e0146769a22fcce7a3b7429bfdaccf44a4b68064f9a4b9b2f826a2",
+  "0039_learning_resume.sql": "9b80e4e971af41e1c3402ad96cccf847e194a61a7a7630f7a8a57b587c12cc1c",
+  "0040_mentorship_confirmation.sql": "b62720a7dca918c6d2506cf6ed0babdf67886c83a39c46e7f51d5a93803e6856",
+  "0041_natal_chart_sync.sql": "513430063ece458a3efd486ab41ccb0805446368e7a783dea43893246251b748",
+  "0042_published_catalog.sql": "ee0bc542cfc19149a2ddb0c6dc8c055b9c5476e1b0de496354dc1392e36adac7",
+  "20261221023133_practice_rewards.sql": "a2c60d7b12aedba41dc6368379883ee7b0b79c127e123c667407c37fb109994b",
+  "20261221024129_first_activity_streak.sql": "6d70a1f873f7e48783252ea2f6d63b50c3b9da0c825f5153effe4e7f90179d8d",
+  "20261221122352_emotional_training.sql": "9ed75ea84ae3039caeca1ba4b71cabb3d62dd7167c5cf6fcb0d983ff93f9a7d5",
+  "20261221125436_skill_paths.sql": "83546ad82c1ff04fdfd08b0fc10bf30d3701471d8169977a625e6b3f400fdd0c",
+  "20261221134725_weekly_goals.sql": "1ca3ce68c97159db4e6009856acf3f8ebf41658a5f441d574e2726c0e1358090",
+  "20261221141010_daily_challenges.sql": "8df6560c18b6af8b2a191bb4f0db8fd14343b4395845e667ecdd2b940c306e8b",
+  "20261221143900_circle_reply_notices.sql": "7665d7878b009b22b963a9797c8021ae07e6edee1aaa534a68d46ee3e28c58b3",
+  "20261221170600_client_table_permissions.sql": "fab52f265f88a87799aeb7e0965822e673f3ea5b17d3f99ce07a0beca8da7201"
+}

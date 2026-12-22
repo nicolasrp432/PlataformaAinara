@@ -8,7 +8,7 @@ const conditional = (sql, condition, tag) =>
   `DO $${tag}$\nBEGIN\n IF ${condition} THEN\n  EXECUTE $migration$\n${sql}\n$migration$;\n END IF;\nEND $${tag}$;`;
 const parts = [
   `-- MITRA: activación del admin y rueda de la vida.
--- Ejecutar TODO en SQL Editor del proyecto suseccacxdfozgsxkmxx.
+-- Verificar primero en ensayo. Para reparar solo la categoría, usar únicamente la migración 0029.
 -- Una sola transacción. Se puede repetir: conserva datos y ejemplos editados.
 BEGIN;
 SELECT pg_advisory_xact_lock(hashtextextended('mitra:admin-migrations',0));
@@ -30,6 +30,7 @@ END $check$;`,
   await readMigration("0028_testimonial_admin_consent.sql"),
 ];
 for (const name of [
+  "0029_reflection_categories.sql",
   "0030_admin_content.sql",
   "0031_emulsion_learning_examples.sql",
   "0032_admin_operations.sql",

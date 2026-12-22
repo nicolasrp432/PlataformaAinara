@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 /**
  * Portabilidad de datos (art. 20 RGPD).
  *
- * Devuelve un JSON descargable con todo lo que la plataforma guarda del usuario
+ * Devuelve un JSON descargable con las categorías indicadas en Privacidad para el usuario
  * autenticado. Usa el cliente sujeto a RLS a propósito: la propia base de datos
  * garantiza que nadie pueda exportar datos ajenos, aunque manipule la petición.
  */
@@ -18,29 +18,55 @@ export async function GET() {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   }
 
-  const [
-    profile,
-    reflectionsPrivate,
-    reflectionsPublic,
-    progress,
-    enrollments,
-    natalChart,
-    messages,
-    profileComments,
-    notifications,
-    lifeWheel,
-  ] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    supabase.from("daily_reflections").select("*").eq("user_id", user.id),
-    supabase.from("reflections").select("*").eq("user_id", user.id),
-    supabase.from("user_progress").select("*").eq("user_id", user.id),
-    supabase.from("enrollments").select("*").eq("user_id", user.id),
-    supabase.from("natal_charts").select("*").eq("user_id", user.id).maybeSingle(),
-    supabase.from("messages").select("*").eq("sender_id", user.id),
-    supabase.from("profile_comments").select("*").eq("author_id", user.id),
-    supabase.from("notifications").select("*").eq("user_id", user.id),
-    supabase.from("life_wheel_entries").select("*").eq("user_id", user.id),
-  ])
+  const owner = user.id
+  async function rows(table: string, field = "user_id", columns = "*", order = "id") {
+    const records: unknown[] = []
+    const size = 500
+    while (true) {
+      const start = records.length
+      const { data, error, count } = await supabase.from(table)
+        .select(columns, { count: "exact" })
+        .eq(field, owner).order(order).range(start, start + size - 1)
+      if (error || !data) throw new Error(table)
+      records.push(...data)
+      if (count === null ? data.length < size : records.length >= count) return records
+      if (!data.length) throw new Error(table)
+    }
+  }
+
+  async function collect() {
+    const [perfil, natal, diario, publicaciones, progreso, inscripciones, mensajes,
+      comentarios, notificaciones, rueda, certificados, cuestionarios, sesiones,
+      conversaciones, chat, emociones, circulos, objetivos, retos, bajas] = await Promise.all([
+      rows("profiles", "id"), rows("natal_charts"), rows("daily_reflections"),
+      rows("reflections"), rows("user_progress"), rows("enrollments"),
+      rows("messages", "sender_id"), rows("profile_comments", "author_id"),
+      rows("notifications"), rows("life_wheel_entries"), rows("certificates"),
+      rows("quiz_attempts"),
+      rows("mentorship_sessions", "user_id", "id,mentor_id,user_id,scheduled_at,duration_minutes,status,user_notes,created_at"),
+      rows("ai_conversations"),
+      rows("ai_messages", "ai_conversations.user_id", "*,ai_conversations!inner(user_id)"),
+      rows("emotional_records"),
+      rows("circle_follows", "user_id", "skill,created_at", "skill"),
+      rows("weekly_goals"),
+      rows("daily_challenges"),
+      rows("deletion_requests", "user_id", "id,status,reason,requested_at,due_at,completed_at"),
+    ])
+    if (perfil.length !== 1) throw new Error("profiles")
+    return {
+      perfil: perfil[0], carta_natal: natal[0] ?? null, diario_privado: diario,
+      reflexiones_publicas: publicaciones, progreso, inscripciones, mensajes_enviados: mensajes,
+      comentarios_en_perfiles: comentarios, notificaciones, rueda_de_la_vida: rueda,
+      certificados, cuestionarios, mentorias: sesiones, conversaciones_ia: conversaciones,
+      mensajes_ia: chat, solicitudes_baja: bajas, entrenamiento_emocional: emociones, circulos_seguidos: circulos, objetivos_semanales: objetivos, retos_cotidianos: retos,
+    }
+  }
+
+  const records = await collect().catch(() => null)
+  if (!records) {
+    return NextResponse.json({ error: "No pudimos preparar el archivo completo. Inténtalo de nuevo." },
+      { status: 503, headers: { "Cache-Control": "no-store" } })
+  }
 
   const payload = {
     meta: {
@@ -56,16 +82,7 @@ export async function GET() {
       last_sign_in_at: user.last_sign_in_at,
       metadata: user.user_metadata,
     },
-    perfil: profile.data ?? null,
-    diario_privado: reflectionsPrivate.data ?? [],
-    reflexiones_publicas: reflectionsPublic.data ?? [],
-    progreso: progress.data ?? [],
-    inscripciones: enrollments.data ?? [],
-    carta_natal: natalChart.data ?? null,
-    rueda_de_la_vida: lifeWheel.data ?? [],
-    mensajes_enviados: messages.data ?? [],
-    comentarios_en_perfiles: profileComments.data ?? [],
-    notificaciones: notifications.data ?? [],
+    ...records,
   }
 
   const fecha = new Date().toISOString().slice(0, 10)

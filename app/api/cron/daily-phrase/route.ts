@@ -1,16 +1,11 @@
 import { NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase/admin"
-import {
-  createBulkNotifications,
-  resolveAudience,
-} from "@/lib/services/notifications"
 import { phraseForDate } from "@/lib/daily-phrases"
 
 export const dynamic = "force-dynamic"
 
 /**
- * Cron diario (vercel.json → 07:00 UTC): envía la frase del día a todos
- * los usuarios como notificación in-app. Vercel añade automáticamente
+ * Cron diario (vercel.json → 07:00 UTC): envía la frase del día a quienes la tienen activada como notificación in-app. Vercel añade automáticamente
  * `Authorization: Bearer ${CRON_SECRET}` cuando la env var está definida.
  */
 export async function GET(req: Request) {
@@ -22,32 +17,16 @@ export async function GET(req: Request) {
   const now = new Date()
   const today = now.toISOString().slice(0, 10)
 
-  // Idempotencia: si ya se envió la frase de hoy, no repetir.
-  const admin = supabaseAdmin()
-  const { count: alreadySent } = await admin
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("kind", "system")
-    .eq("metadata->>phrase_date", today)
-    .limit(1)
-
-  if (alreadySent && alreadySent > 0) {
-    return NextResponse.json({ ok: true, skipped: true, phrase_date: today })
+  try {
+    const { data: recipients, error } = await supabaseAdmin().rpc("deliver_daily_phrase", {
+      p_day: today, p_phrase: phraseForDate(now),
+    })
+    if (!error && typeof recipients === "number") {
+      return NextResponse.json({ ok: true, skipped: recipients === 0, phrase_date: today, recipients })
+    }
+  } catch {
+    // The server client can reject a missing or mismatched project credential.
+    console.error("[cron/daily-phrase] Supabase no disponible")
   }
-
-  const phrase = phraseForDate(now)
-  const userIds = await resolveAudience({ type: "all" })
-
-  await createBulkNotifications(userIds, "system", {
-    title: "Reflexión del día",
-    body: phrase,
-    link: "/reflexion",
-    metadata: { phrase_date: today },
-  })
-
-  return NextResponse.json({
-    ok: true,
-    phrase_date: today,
-    recipients: userIds.length,
-  })
+  return NextResponse.json({ error: "No se pudo entregar la frase." }, { status: 503 })
 }

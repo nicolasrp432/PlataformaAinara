@@ -1,5 +1,5 @@
 -- MITRA: activación del admin y rueda de la vida.
--- Ejecutar TODO en SQL Editor del proyecto suseccacxdfozgsxkmxx.
+-- Verificar primero en ensayo. Para reparar solo la categoría, usar únicamente la migración 0029.
 -- Una sola transacción. Se puede repetir: conserva datos y ejemplos editados.
 BEGIN;
 SELECT pg_advisory_xact_lock(hashtextextended('mitra:admin-migrations',0));
@@ -185,6 +185,20 @@ CREATE INDEX IF NOT EXISTS community_testimonials_contributor_idx
 
 COMMENT ON COLUMN public.community_testimonials.third_party_authorization_evidence IS
   'Referencia verificable a la autorización escrita de la persona retratada.';
+
+-- 0029_reflection_categories.sql
+ALTER TABLE public.reflections
+  ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT 'reflection';
+
+ALTER TABLE public.reflections
+  DROP CONSTRAINT IF EXISTS reflections_category_check;
+
+ALTER TABLE public.reflections
+  ADD CONSTRAINT reflections_category_check
+  CHECK (category IN ('reflection', 'question', 'practice', 'gratitude', 'testimonial'));
+
+COMMENT ON COLUMN public.reflections.category IS
+  'Explicit community post category used for browsing and filtering.';
 
 -- 0030_admin_content.sql
 -- Save the whole syllabus atomically. Reject stale, duplicate or foreign IDs.

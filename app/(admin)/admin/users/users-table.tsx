@@ -408,7 +408,7 @@ export function UsersTable({ users, counts }: UsersTableProps) {
       {/* Table */}
       <Card>
         <CardContent className="overflow-x-auto p-0">
-          <Table>
+          <Table className="admin-users-table">
             <TableHeader>
               <TableRow>
                 <TableHead>Usuario</TableHead>

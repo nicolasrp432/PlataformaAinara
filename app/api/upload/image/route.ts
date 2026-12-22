@@ -48,12 +48,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Petición inválida." }, { status: 400 })
   }
 
-  const folder = body.folder as Folder | undefined
-  if (!folder || !(folder in FOLDER_RULES)) {
+  const folder = body?.folder as Folder | undefined
+  if (typeof folder !== "string" || !Object.prototype.hasOwnProperty.call(FOLDER_RULES, folder)) {
     return NextResponse.json({ error: "Destino no permitido." }, { status: 400 })
   }
 
-  const extension = (body.extension ?? "jpg").toLowerCase()
+  const extension = body.extension === undefined ? "jpg"
+    : typeof body.extension === "string" ? body.extension.toLowerCase() : ""
   if (!ALLOWED_EXTENSIONS.has(extension)) {
     return NextResponse.json({ error: "Formato de imagen no admitido." }, { status: 400 })
   }

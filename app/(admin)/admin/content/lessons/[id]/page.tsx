@@ -13,7 +13,6 @@ import {
   Video,
   FileText,
   Clock,
-  Star,
   Play,
   Pencil,
   HelpCircle,
@@ -41,7 +40,11 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { LessonResourcesEditor } from "@/components/admin/lesson-resources-editor";
 import { lessonResources } from "@/lib/lesson-resources";
-import { VideoUploader } from "@/components/admin/video-uploader";
+import { useUnsavedChanges } from "@/components/admin/use-unsaved-changes";
+import dynamic from "next/dynamic";
+const VideoUploader = dynamic(() => import("@/components/admin/video-uploader").then(m => m.VideoUploader), {
+  loading: () => <p role="status">Preparando la subida…</p>,
+});
 import type { Lesson as BaseLesson } from "@/types";
 
 type LessonWithContext = BaseLesson & {
@@ -59,6 +62,9 @@ export default function LessonEditorPage() {
   const isNew = lessonId === "new";
 
   const [lesson, setLesson] = useState<LessonWithContext | null>(null);
+  const [saved, setSaved] = useState<LessonWithContext | null>(null);
+  const dirty = Boolean(lesson && saved && JSON.stringify(lesson) !== JSON.stringify(saved));
+  useUnsavedChanges(dirty);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -88,28 +94,36 @@ export default function LessonEditorPage() {
       return;
     }
 
-    fetch(`/api/admin/lessons/${lessonId}`)
+    const controller = new AbortController();
+    setLoading(true);
+    fetch(`/api/admin/lessons/${lessonId}`, { signal: controller.signal })
       .then((res) => {
-        if (!res.ok) throw new Error("Leccion no encontrada");
+        if (!res.ok) throw new Error("Lección no encontrada");
         return res.json();
       })
       .then((data) => {
-        setLesson({
+        if (controller.signal.aborted) return;
+        const initial = {
           ...data,
           resources: lessonResources(data.resources).map((resource) => ({
             ...resource,
-            type: "link",
+            type: resource.type ?? "link",
           })),
-        });
+        };
+        setLesson(initial);
+        setSaved(initial);
         setLoading(false);
       })
       .catch(() => {
+        if (controller.signal.aborted) return;
+        setLesson(null);
         setLoading(false);
       });
+    return () => controller.abort();
   }, [lessonId, isNew]);
 
   const handleSave = async () => {
-    if (!lesson) return;
+    if (!lesson || saving) return;
     if (isNew) {
       setSaveError(
         "Las lecciones se crean desde el árbol de la formación, no desde aquí.",
@@ -134,19 +148,22 @@ export default function LessonEditorPage() {
           content_type: lesson.content_type,
           sort_order: lesson.sort_order,
           transcript: lesson.transcript ?? null,
-          resources: lesson.resources ?? [],
+          resources: saved?.resources === lesson.resources ? undefined : lesson.resources ?? [],
         }),
       });
 
       if (!res.ok) {
         const data = await res.json();
         setSaveError(data.error || "Error al guardar");
+        toast.error(data.error || "No se pudo guardar");
       } else {
+        setSaved(lesson);
         toast.success("Lección guardada");
         router.refresh();
       }
     } catch {
       setSaveError("Error de conexión al guardar");
+      toast.error("Sin conexión. Tus cambios siguen aquí.");
     } finally {
       setSaving(false);
     }
@@ -172,7 +189,7 @@ export default function LessonEditorPage() {
 
   if (!lesson) {
     return (
-      <div className="p-8 text-muted-foreground">Leccion no encontrada</div>
+      <div role="alert" className="space-y-4 p-6"><h1>No pudimos abrir la lección.</h1><a href={`/admin/content/lessons/${lessonId}`} className="underline">Reintentar</a></div>
     );
   }
 
@@ -198,78 +215,79 @@ export default function LessonEditorPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24 md:pb-0">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-start gap-2 [overflow-wrap:anywhere]">
+          <Button variant="ghost" size="icon" className="size-11 shrink-0" aria-label="Volver" onClick={() => { if (!dirty || window.confirm("¿Salir sin guardar los cambios?")) router.back() }}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-1">
               <span>{lesson.formation_title}</span>
               {lesson.formation_title && <span>/</span>}
               <span>{lesson.module_title}</span>
             </div>
             <h1 className="text-2xl font-bold text-foreground">
-              {isNew ? "Nueva Leccion" : lesson.title || "Sin título"}
+              {isNew ? "Nueva Lección" : lesson.title || "Sin título"}
             </h1>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-center gap-2 border-t bg-background px-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:static md:justify-start md:border-0 md:p-0 [&_a]:min-h-11 [&_button]:min-h-11">
+          {dirty && <span className="hidden text-sm text-muted-foreground sm:inline">Sin guardar</span>}
           {!isNew && (
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" size="sm" asChild className="px-3">
               <a
                 href={`/admin/content/lessons/${lessonId}/preview`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Eye className="h-4 w-4 mr-2" />
-                Vista Previa
+                <Eye className="hidden size-4 sm:block" />
+                Vista previa
               </a>
             </Button>
           )}
           <Button onClick={handleSave} disabled={saving || isNew}>
-            <Save className="h-4 w-4 mr-2" />
+            <Save className="hidden size-4 sm:block" />
             {saving ? "Guardando..." : "Guardar"}
           </Button>
         </div>
       </div>
 
       {saveError && (
-        <div className="px-4 py-3 bg-destructive/10 border border-destructive/20 rounded-lg text-sm text-destructive">
+        <div role="alert" className="px-4 py-3 bg-destructive/10 border border-destructive/20 rounded-lg text-sm text-destructive">
           {saveError}
         </div>
       )}
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
+        <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4 [&_button]:min-h-11">
           <TabsTrigger value="details">Detalles</TabsTrigger>
-          <TabsTrigger value="video">Video</TabsTrigger>
+          <TabsTrigger value="video">Multimedia</TabsTrigger>
           <TabsTrigger value="resources">Recursos</TabsTrigger>
-          <TabsTrigger value="settings">Configuracion</TabsTrigger>
+          <TabsTrigger value="settings">Configuración</TabsTrigger>
         </TabsList>
 
         {/* Details Tab */}
         <TabsContent value="details" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion de la Leccion</CardTitle>
+              <CardTitle>Información de la Lección</CardTitle>
               <CardDescription>
-                Configura el titulo y descripcion de esta leccion
+                Configura el título y descripción de esta lección
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Titulo</Label>
+                <Label htmlFor="title">Título</Label>
                 <Input
                   id="title"
                   value={lesson.title}
                   onChange={(e) =>
                     setLesson({ ...lesson, title: e.target.value })
                   }
-                  placeholder="Ej: Introduccion a la meditacion"
+                  placeholder="Ej: Introducción a la meditación"
                 />
               </div>
 
@@ -305,7 +323,7 @@ export default function LessonEditorPage() {
                       })
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="content-type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -336,7 +354,7 @@ export default function LessonEditorPage() {
                       <SelectItem value="quiz">
                         <div className="flex items-center gap-2">
                           <HelpCircle className="h-4 w-4" />
-                          Quiz
+                          Cuestionario
                         </div>
                       </SelectItem>
                     </SelectContent>
@@ -346,7 +364,7 @@ export default function LessonEditorPage() {
                 <div className="space-y-2">
                   <Label htmlFor="xp">XP Recompensa</Label>
                   <Input
-                    id="xp"
+                    id="xp" min={0} max={10000}
                     type="number"
                     value={lesson.xp_reward ?? 25}
                     onChange={(e) =>
@@ -392,7 +410,7 @@ export default function LessonEditorPage() {
                   </p>
                   <Button asChild variant="outline">
                     <Link href={`/admin/content/quizzes?lessonId=${lesson.id}`}>
-                      Editar preguntas del cuestionario
+                      Editar preguntas
                     </Link>
                   </Button>
                 </div>
@@ -405,7 +423,7 @@ export default function LessonEditorPage() {
         <TabsContent value="video" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Video de la Leccion</CardTitle>
+              <CardTitle>Multimedia de la lección</CardTitle>
               <CardDescription>
                 Sube el video directamente a Cloudflare Stream. MP4, MOV o WebM
                 hasta 5GB.
@@ -433,17 +451,18 @@ export default function LessonEditorPage() {
           {/* Video Settings */}
           <Card>
             <CardHeader>
-              <CardTitle>Configuracion del Video</CardTitle>
+              <CardTitle>Configuración del vídeo</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>
+                  <Label htmlFor="duration">
                     <Clock className="h-4 w-4 inline mr-1" />
-                    Duracion (segundos)
+                    Duración (segundos)
                   </Label>
                   <Input
                     type="number"
+                    id="duration" min={0} max={86400}
                     value={lesson.duration_seconds || 0}
                     onChange={(e) =>
                       setLesson({
@@ -451,7 +470,7 @@ export default function LessonEditorPage() {
                         duration_seconds: parseInt(e.target.value) || 0,
                       })
                     }
-                    placeholder="Se detecta automaticamente"
+                    placeholder="Se detecta automáticamente"
                   />
                   <p className="text-xs text-muted-foreground">
                     {lesson.duration_seconds
@@ -461,8 +480,9 @@ export default function LessonEditorPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>URL del Video (avanzado)</Label>
+                  <Label htmlFor="video-url">URL del vídeo (avanzado)</Label>
                   <Input
+                    id="video-url" type="url"
                     value={lesson.video_url || ""}
                     onChange={(e) =>
                       setLesson({
@@ -503,12 +523,12 @@ export default function LessonEditorPage() {
         <TabsContent value="settings" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Configuracion de Acceso</CardTitle>
+              <CardTitle>Configuración de Acceso</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <Label htmlFor="free">Leccion Gratuita</Label>
+                  <Label htmlFor="free">Lección Gratuita</Label>
                   <p className="text-sm text-muted-foreground">
                     Permite acceso sin inscripcion (preview del contenido)
                   </p>
@@ -524,9 +544,9 @@ export default function LessonEditorPage() {
               <Separator />
               <div className="flex items-center justify-between">
                 <div>
-                  <Label htmlFor="published">Publicar Leccion</Label>
+                  <Label htmlFor="published">Publicar Lección</Label>
                   <p className="text-sm text-muted-foreground">
-                    Hacer visible esta leccion a los estudiantes
+                    Hacer visible esta lección a los estudiantes
                   </p>
                 </div>
                 <Switch
@@ -535,36 +555,6 @@ export default function LessonEditorPage() {
                   onCheckedChange={(checked) =>
                     setLesson({ ...lesson, is_published: checked })
                   }
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Recompensas</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4 p-4 bg-muted rounded-lg">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Star className="h-5 w-5 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-medium">XP por completar</p>
-                  <p className="text-sm text-muted-foreground">
-                    Puntos que recibe el estudiante al completar esta leccion
-                  </p>
-                </div>
-                <Input
-                  type="number"
-                  value={lesson.xp_reward ?? 25}
-                  onChange={(e) =>
-                    setLesson({
-                      ...lesson,
-                      xp_reward: parseInt(e.target.value) || 0,
-                    })
-                  }
-                  className="w-24"
                 />
               </div>
             </CardContent>
@@ -606,7 +596,7 @@ export default function LessonEditorPage() {
                   }}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
-                  Eliminar Leccion
+                  Eliminar Lección
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
                   Esta acción elimina también las preguntas y el progreso

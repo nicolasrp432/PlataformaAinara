@@ -23,7 +23,7 @@ interface SearchResult {
 
 interface UserSearchProps {
   /** "sidebar": barra completa con atajo ⌘K. "icon": solo lupa, para la barra superior móvil. */
-  variant?: "sidebar" | "icon"
+  variant?: "sidebar" | "icon" | "compact"
 }
 
 export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
@@ -51,7 +51,7 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         const isDesktop = window.matchMedia("(min-width: 768px)").matches
-        const handlesShortcut = variant === "sidebar" ? isDesktop : !isDesktop
+        const handlesShortcut = variant !== "icon" ? isDesktop : !isDesktop
         if (!handlesShortcut) return
         e.preventDefault()
         setIsOpen((open) => !open)
@@ -202,30 +202,30 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
   return (
     <>
       {/* Search trigger button */}
-      {variant === "icon" ? (
+      {variant !== "sidebar" ? (
         <button
           onClick={() => setIsOpen(true)}
           aria-label="Buscar exploradores"
           className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-xl transition-colors",
+            "flex h-11 w-11 items-center justify-center rounded-xl transition-colors",
             "text-muted-foreground hover:bg-muted/60 hover:text-foreground active:scale-95"
           )}
         >
           <Search className="h-5 w-5" />
         </button>
       ) : (
-        <div className="px-3 mb-4">
+        <div className="mx-1 mb-2">
           <button
             onClick={() => setIsOpen(true)}
             className={cn(
               "flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-all duration-200",
-              "bg-muted/40 border border-border/50 hover:bg-muted/70 hover:border-primary/30",
+              "bg-secondary border border-border/10 hover:bg-muted/70 hover:border-primary/30",
               "text-muted-foreground hover:text-foreground group shadow-sm active:scale-[0.99]"
             )}
           >
             <div className="flex items-center gap-2.5">
               <Search className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-              <span className="text-xs font-medium">Buscar exploradores...</span>
+              <span className="text-xs font-medium">Buscar personas</span>
             </div>
             <kbd className="pointer-events-none hidden select-none rounded border border-border/70 bg-card px-1.5 py-0.5 text-3xs font-mono font-medium text-muted-foreground/80 shadow-xs sm:inline-block">
               ⌘K

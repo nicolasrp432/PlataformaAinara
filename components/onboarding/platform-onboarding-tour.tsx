@@ -12,7 +12,6 @@ import {
   Lightbulb,
   Lock,
   NotebookPen,
-  Sparkles,
   X,
 } from "lucide-react"
 import {
@@ -23,7 +22,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { BrandMark } from "@/components/ui/brand"
+import { PlatformWelcome } from "./platform-welcome"
 import { cn } from "@/lib/utils"
 import {
   DEFAULT_WELCOME_MESSAGE,
@@ -41,8 +40,9 @@ export interface PlatformOnboardingTourProps {
   firstName: string
   welcomeMessage: string
   hasFullAccess: boolean
-  /** true cuando se abrió automáticamente al entrar por primera vez. */
-  isAutoLaunch: boolean
+  initialStage: "welcome" | "tour"
+  /** Se registra la primera visita incluso si se abre con el enlace de bienvenida. */
+  firstVisit: boolean
   open: boolean
   onClose: () => void
 }
@@ -80,7 +80,8 @@ export function PlatformOnboardingTour({
   firstName,
   welcomeMessage,
   hasFullAccess,
-  isAutoLaunch,
+  initialStage,
+  firstVisit,
   open,
   onClose,
 }: PlatformOnboardingTourProps) {
@@ -88,7 +89,7 @@ export function PlatformOnboardingTour({
   const pathname = usePathname()
   const prefersReducedMotion = useReducedMotion()
 
-  const [stage, setStage] = React.useState<Stage>("welcome")
+  const [stage, setStage] = React.useState<Stage>(initialStage)
   const [stepIndex, setStepIndex] = React.useState(0)
   const [targetRect, setTargetRect] = React.useState<SpotlightRect | null>(null)
   const [viewport, setViewport] = React.useState({ w: 1280, h: 800 })
@@ -100,12 +101,8 @@ export function PlatformOnboardingTour({
     PLATFORM_TOUR_STEPS[stepIndex] ?? PLATFORM_TOUR_STEPS[0]
 
   React.useEffect(() => {
-    if (open) {
-      setStage("welcome")
-      setStepIndex(0)
-      setTargetRect(null)
-    }
-  }, [open])
+    if (stage === "tour" && pathname !== "/dashboard") router.push("/dashboard")
+  }, [stage, pathname, router])
 
   const persistCompletion = React.useCallback(() => {
     if (hasPersistedRef.current) return
@@ -115,10 +112,12 @@ export function PlatformOnboardingTour({
     } catch {
       // Ignorar en entornos sin localStorage
     }
-    if (isAutoLaunch) {
-      void completePlatformTourAction()
+    if (firstVisit) {
+      void completePlatformTourAction().catch(() => {
+        // Si hay un corte de red, se conserva la marca local.
+      })
     }
-  }, [userId, isAutoLaunch])
+  }, [userId, firstVisit])
 
   const handleDismiss = React.useCallback(() => {
     persistCompletion()
@@ -128,10 +127,7 @@ export function PlatformOnboardingTour({
   const handleStartTour = React.useCallback(() => {
     setStepIndex(0)
     setStage("tour")
-    if (pathname !== "/dashboard") {
-      router.push("/dashboard")
-    }
-  }, [pathname, router])
+  }, [])
 
   const handleNext = React.useCallback(() => {
     if (stepIndex < PLATFORM_TOUR_STEPS.length - 1) {
@@ -274,7 +270,20 @@ export function PlatformOnboardingTour({
   React.useEffect(() => {
     if (!open || stage !== "tour") return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Tab") {
+        const card = tourCardRef.current
+        if (!card) return
+        const buttons = card.querySelectorAll<HTMLButtonElement>("button:not([disabled])")
+        const first = buttons[0]
+        const last = buttons[buttons.length - 1]
+        const focused = document.activeElement
+        if (!first || !last) return
+        if (!card.contains(focused) || focused === card || focused === (e.shiftKey ? first : last)) {
+          e.preventDefault()
+          const target = e.shiftKey ? last : first
+          target.focus()
+        }
+      } else if (e.key === "Escape") {
         e.preventDefault()
         handleDismiss()
       } else if (e.key === "ArrowRight") {
@@ -326,56 +335,15 @@ export function PlatformOnboardingTour({
 
   return (
     <>
-      {/* ── ETAPA 1: BIENVENIDA BREVE Y DIRECTA ────────────────────────── */}
-      <Dialog
-        open={open && stage === "welcome"}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) handleDismiss()
-        }}
-      >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto border-primary/30 bg-card p-0 shadow-2xl sm:rounded-3xl">
-          <div className="h-1.5 w-full gold-gradient" aria-hidden="true" />
-
-          <div className="space-y-6 p-6 text-center sm:p-8">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-gradient-to-br from-[#FBF8F0] to-[#F9ECC8] shadow-sm">
-              <BrandMark size="md" />
-            </div>
-
-            <div className="space-y-2">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-3 py-1 text-3xs font-bold uppercase tracking-widest text-primary-strong">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Bienvenida a Mitra
-              </p>
-              <DialogTitle className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-                ¡Hola, <em className="not-italic text-primary-strong">{firstName}</em>!
-              </DialogTitle>
-              <DialogDescription className="mx-auto max-w-xs text-sm leading-relaxed text-muted-foreground">
-                {shortWelcome}
-              </DialogDescription>
-            </div>
-
-            <div className="flex flex-col gap-2.5 pt-1">
-              <Button
-                type="button"
-                size="lg"
-                onClick={handleStartTour}
-                className="w-full rounded-xl bg-primary font-semibold text-primary-foreground shadow-sm hover:bg-accent"
-              >
-                Sí, hacer el tour (1 min)
-                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleDismiss}
-                className="w-full text-muted-foreground hover:text-foreground"
-              >
-                Ahora no, explorar por mi cuenta
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {stage === "welcome" && (
+        <PlatformWelcome
+          firstName={firstName}
+          message={shortWelcome}
+          onDismiss={handleDismiss}
+          onGuide={handleStartTour}
+          onStart={handleQuickNavigate}
+        />
+      )}
 
       {/* ── ETAPA 2: TOUR VISUAL INTERACTIVO CON SPOTLIGHT ─────────────── */}
       <AnimatePresence>
@@ -386,7 +354,7 @@ export function PlatformOnboardingTour({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[110]"
+            className="fixed inset-0 z-[110] [overflow-wrap:anywhere]"
             role="dialog"
             aria-modal="true"
             aria-label={`Recorrido guiado de Mitra: ${currentStep.title}`}
@@ -473,7 +441,7 @@ export function PlatformOnboardingTour({
                         className="gap-1 border-border/60 bg-secondary px-2 py-0.5 text-3xs font-medium text-muted-foreground"
                       >
                         <Lock className="h-2.5 w-2.5" aria-hidden="true" />
-                        Suscripción
+                        Acceso completo
                       </Badge>
                     )}
                   </div>
@@ -545,7 +513,7 @@ export function PlatformOnboardingTour({
               </div>
 
               {/* Pie de botones SIEMPRE visible y anclado */}
-              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border/30 bg-card px-5 py-3">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-t border-border/30 bg-card px-2 py-3 sm:px-5">
                 <Button
                   type="button"
                   variant="outline"
@@ -597,7 +565,7 @@ export function PlatformOnboardingTour({
           if (!nextOpen) handleDismiss()
         }}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto border-primary/30 bg-card p-0 shadow-2xl sm:rounded-3xl">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border-primary/30 bg-card p-0 shadow-2xl [overflow-wrap:anywhere] sm:max-w-md sm:rounded-3xl">
           <div className="h-1.5 w-full gold-gradient" aria-hidden="true" />
 
           <div className="space-y-5 p-6 sm:p-7">
@@ -609,12 +577,18 @@ export function PlatformOnboardingTour({
                 ¡Todo listo, <em className="not-italic text-primary-strong">{firstName}</em>!
               </DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground">
-                Elige por dónde dar tu primer paso hoy:
+                Elige por dónde dar tu primer paso hoy.
               </DialogDescription>
             </div>
 
             <div className="space-y-2">
               {[
+                {
+                  href: "/acompanamiento",
+                  icon: Compass,
+                  title: "Preparar mi semana",
+                  subtitle: "Elige un objetivo para practicar a tu ritmo.",
+                },
                 {
                   href: "/library",
                   icon: BookOpen,
@@ -625,7 +599,7 @@ export function PlatformOnboardingTour({
                   href: "/reflexion",
                   icon: NotebookPen,
                   title: "Escribir mi reflexión de hoy",
-                  subtitle: "Estrena tu diario privado y tu racha.",
+                  subtitle: "Guarda una nota en tu diario privado.",
                 },
                 {
                   href: "/rueda-de-la-vida",
@@ -666,7 +640,7 @@ export function PlatformOnboardingTour({
                 onClick={handleDismiss}
                 className="w-full rounded-xl bg-primary font-semibold text-primary-foreground shadow-sm hover:bg-accent"
               >
-                Empezar en Mi espacio
+                Volver a Hoy
               </Button>
               <p className="text-xs text-muted-foreground">
                 Puedes repetir esta guía cuando quieras desde tu menú de cuenta.

@@ -10,13 +10,14 @@ const LEGAL_NAV = [
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="safe-top sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#faf9f5]">
+      <header className="safe-top sticky top-0 z-40 border-b border-border/20 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           <Link href="/" className="flex items-center gap-3">
             <BrandMark size="sm" />
             <Wordmark size="sm" />
           </Link>
+          <Link className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-[#203f39] hover:underline" href="/dashboard">Mi espacio</Link>
         </div>
       </header>
 
@@ -28,7 +29,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
             <Link
               key={item.href}
               href={item.href}
-              className="transition-colors hover:text-primary"
+              className="inline-flex min-h-11 items-center transition-colors hover:text-primary"
             >
               {item.label}
             </Link>

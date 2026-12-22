@@ -20,6 +20,9 @@ import { EntryEditor, type DailyPriorityContext } from "./entry-editor"
 import { MOOD_ICONS, MOOD_LABELS, MOOD_TONES } from "./moods"
 
 interface ReflexionClientProps {
+  moments?: React.ReactNode
+  userId: string
+  canShare: boolean
   todayEntry: DailyReflectionEntry | null
   recent: DailyReflectionEntry[]
   streak: number
@@ -35,12 +38,15 @@ function shortDate(iso: string) {
 }
 
 function shiftDate(iso: string, days: number): string {
-  const d = new Date(`${iso}T12:00:00`)
-  d.setDate(d.getDate() + days)
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
   return d.toISOString().split("T")[0]
 }
 
 export function ReflexionClient({
+  moments,
+  userId,
+  canShare,
   todayEntry,
   recent,
   streak,
@@ -51,6 +57,10 @@ export function ReflexionClient({
   const [selected, setSelected] = React.useState(today)
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const isMobile = useIsMobile(768)
+  React.useEffect(() => {
+    if (!isMobile) setSheetOpen(false)
+  }, [isMobile])
+  const [visible, setVisible] = React.useState(10)
   const [moodFilter, setMoodFilter] = React.useState<string>("all")
 
   const entryByDate = React.useMemo(
@@ -72,7 +82,11 @@ export function ReflexionClient({
 
   const handleSelect = (date: string) => {
     setSelected(date)
-    if (isMobile) setSheetOpen(true)
+    if (isMobile) {
+      if (date === today) {
+        document.getElementById("today-editor")?.scrollIntoView({ block: "start" })
+      } else setSheetOpen(true)
+    }
   }
 
   const handlePrevDay = () => {
@@ -112,27 +126,29 @@ export function ReflexionClient({
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
-        className="ainara-page-header flex items-center justify-between gap-4 pb-5"
+        className="ainara-page-header flex items-center justify-between gap-2 pb-5"
       >
         <div className="min-w-0">
           <h1 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
             Mi diario
           </h1>
-          <p className="mt-1 font-display text-sm capitalize text-muted-foreground sm:text-base">
+          <p className="mt-1 font-display text-sm first-letter:uppercase text-muted-foreground sm:text-base">
             {dateLabel}
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-primary/25 bg-primary/10 px-3.5 py-2 shadow-2xs">
+        <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-primary/25 bg-primary/10 px-2.5 py-2">
           <Flame className="h-4.5 w-4.5 text-primary-strong" aria-hidden="true" />
           <div className="leading-none">
-            <span className="text-base font-bold text-foreground">{streak}</span>
+            <span className="text-base font-bold text-foreground"><span className="block text-xs font-medium text-muted-foreground">Racha del diario</span>{streak}</span>
             <span className="ml-1 text-xs text-muted-foreground">
               {streak === 1 ? "día" : "días"}
             </span>
           </div>
         </div>
       </motion.div>
+
+      {moments}
 
       {/* Calendario */}
       <motion.div
@@ -151,21 +167,22 @@ export function ReflexionClient({
 
       {/* Editor principal */}
       <motion.div
-        className="ainara-journal-editor"
+        id="today-editor"
+        className="ainara-journal-editor min-w-0 scroll-mt-16"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
       >
-        <Card className="overflow-hidden border-border/70 bg-card/75 shadow-lg shadow-black/5 backdrop-blur-xl md:shadow-xl rounded-2xl">
-          <div className="h-1.5 gold-gradient" />
+        <Card className="overflow-hidden border-border/15 bg-card shadow-sm rounded-2xl">
+          <div className="h-1 bg-[#e6cd79]" />
           
           {/* Navegador entre fechas */}
           {!isMobile && (
-            <div className="flex items-center justify-between px-6 pt-4 pb-1 border-b border-border/40 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between px-4 py-2 border-b border-border/40 text-xs text-muted-foreground">
               <button
                 type="button"
                 onClick={handlePrevDay}
-                className="flex items-center gap-1 hover:text-foreground transition-colors py-1 px-2 rounded-md hover:bg-muted/40 font-medium"
+                className="flex items-center gap-1 hover:text-foreground transition-colors min-h-11 px-2 rounded-md hover:bg-muted/40 font-medium"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Día anterior</span>
@@ -184,7 +201,7 @@ export function ReflexionClient({
                 type="button"
                 onClick={handleNextDay}
                 disabled={inlineDate >= today}
-                className="flex items-center gap-1 hover:text-foreground transition-colors py-1 px-2 rounded-md hover:bg-muted/40 font-medium disabled:opacity-30 disabled:pointer-events-none"
+                className="flex items-center gap-1 hover:text-foreground transition-colors min-h-11 px-2 rounded-md hover:bg-muted/40 font-medium disabled:opacity-30 disabled:pointer-events-none"
               >
                 <span>Día siguiente</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -192,9 +209,11 @@ export function ReflexionClient({
             </div>
           )}
 
-          <CardContent className="p-4 sm:p-7">
+          <CardContent className="p-3.5 sm:p-6">
             <EntryEditor
-              key={`inline-${inlineDate}`}
+              userId={userId}
+              canShare={canShare}
+              key={`inline-${userId}-${inlineDate}`}
               date={inlineDate}
               entry={inlineEntry}
               isToday={inlineDate === today}
@@ -223,9 +242,9 @@ export function ReflexionClient({
                   onClick={() => setMoodFilter("all")}
                   aria-pressed={moodFilter === "all"}
                   className={cn(
-                    "text-3xs font-semibold px-2 py-0.5 rounded-md border transition-colors shrink-0",
+                    "text-xs font-semibold px-3 min-h-11 rounded-xl border transition-colors shrink-0",
                     moodFilter === "all"
-                      ? "border-primary bg-primary/15 text-primary"
+                      ? "border-primary bg-primary/15 text-primary-strong"
                       : "border-border/60 text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -238,9 +257,9 @@ export function ReflexionClient({
                     onClick={() => setMoodFilter(m)}
                     aria-pressed={moodFilter === m}
                     className={cn(
-                      "text-3xs font-semibold px-2 py-0.5 rounded-md border transition-colors shrink-0",
+                      "text-xs font-semibold px-3 min-h-11 rounded-xl border transition-colors shrink-0",
                       moodFilter === m
-                        ? "border-primary bg-primary/15 text-primary"
+                        ? "border-primary bg-primary/15 text-primary-strong"
                         : "border-border/60 text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -252,7 +271,7 @@ export function ReflexionClient({
           </div>
 
           <div className="space-y-2">
-            {filteredRecent.slice(0, 10).map((e) => {
+            {filteredRecent.slice(0, visible).map((e) => {
               const Icon = MOOD_ICONS[e.mood]
               const isCurrentSelected = selected === e.entry_date
               return (
@@ -292,6 +311,9 @@ export function ReflexionClient({
               )
             })}
           </div>
+          {visible < filteredRecent.length && <button type="button" className="min-h-11 w-full text-sm font-semibold text-primary-strong" onClick={() => setVisible(count => count + 10)}>
+            Ver entradas anteriores
+          </button>}
         </div>
       )}
 
@@ -311,7 +333,9 @@ export function ReflexionClient({
             </SheetDescription>
           </SheetHeader>
           <EntryEditor
-            key={`sheet-${selected}`}
+            userId={userId}
+            canShare={canShare}
+            key={`sheet-${userId}-${selected}`}
             date={selected}
             entry={selectedEntry}
             isToday={selected === today}

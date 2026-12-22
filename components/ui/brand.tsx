@@ -4,13 +4,13 @@ import { MitraLogo } from "@/components/ui/logo"
 /**
  * Marca "Mitra" — única fuente de verdad del lockup de marca.
  * El wordmark usa siempre la tipografía display (Fraunces)
- * y acompaña al símbolo de raíz de Mitra.
+ * y acompaña al símbolo del brote de Mitra.
  */
 
 const MARK_SIZES = {
-  sm: { tile: "h-8 w-8 rounded-lg", icon: "h-5 w-5" },
-  md: { tile: "h-10 w-10 rounded-xl", icon: "h-6 w-6" },
-  lg: { tile: "h-14 w-14 rounded-2xl", icon: "h-8 w-8" },
+  sm: { tile: "h-8 w-8 rounded-lg", icon: "h-full w-full" },
+  md: { tile: "h-10 w-10 rounded-xl", icon: "h-full w-full" },
+  lg: { tile: "h-14 w-14 rounded-2xl", icon: "h-full w-full" },
 } as const
 
 export type BrandMarkSize = keyof typeof MARK_SIZES
@@ -18,7 +18,7 @@ export type BrandMarkSize = keyof typeof MARK_SIZES
 export function BrandMark({
   size = "sm",
   className,
-  variant = "mono",
+  variant = "brand",
 }: {
   size?: BrandMarkSize
   className?: string
@@ -29,7 +29,7 @@ export function BrandMark({
     <div
       className={cn(
         "flex shrink-0 items-center justify-center shadow-sm",
-        variant === "mono" ? "bg-foreground text-background" : "bg-[#29251e] text-white",
+        variant === "mono" ? "bg-foreground text-background" : "bg-[#123F39] text-white",
         s.tile,
         className
       )}
@@ -68,7 +68,7 @@ export function Wordmark({
 export function BrandLockup({
   size = "sm",
   withTagline = false,
-  markVariant = "mono",
+  markVariant = "brand",
   className,
 }: {
   size?: BrandMarkSize

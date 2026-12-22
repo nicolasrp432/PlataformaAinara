@@ -1,3 +1,4 @@
+import { compareOrder } from "@/lib/learning";
 import { requireAdmin } from "@/lib/guards";
 import { createClient } from "@/lib/supabase/server";
 import { ModuleManager } from "./module-manager";
@@ -14,10 +15,10 @@ export default async function ModulesPage() {
   const formations = (data ?? []).map((f) => ({
     ...f,
     modules: f.modules
-      .sort((a, b) => a.sort_order - b.sort_order)
+      .sort(compareOrder)
       .map((m) => ({
         ...m,
-        lessons: m.lessons.sort((a, b) => a.sort_order - b.sort_order),
+        lessons: m.lessons.sort(compareOrder),
       })),
   }));
   return <ModuleManager formations={formations} />;

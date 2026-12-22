@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useCallback, useEffect } from "react"
-import * as tus from "tus-js-client"
+import type * as tus from "tus-js-client"
 import { 
   Upload, 
   Video, 
@@ -97,7 +97,7 @@ export function VideoUploader({
         const data = await response.json()
         if (!mountedRef.current) return
 
-        if (data.readyToStream) {
+        if (response.ok && data.readyToStream && data.playback?.hls) {
           setUploadState({
             status: "ready",
             progress: 100,
@@ -133,12 +133,13 @@ export function VideoUploader({
             error: "Tiempo de espera agotado al procesar el vídeo",
           })
         }
-      } catch (error) {
-        console.error("Error checking video status:", error)
+      } catch {
         if (!mountedRef.current) return
         attempts++
         if (attempts < maxAttempts) {
           pollTimerRef.current = setTimeout(checkStatus, 5000)
+        } else {
+          setUploadState({ status: "error", progress: 0, error: "No se pudo confirmar el procesamiento del vídeo." })
         }
       }
     }
@@ -159,11 +160,11 @@ export function VideoUploader({
     }
     
     const maxSize = 5 * 1024 * 1024 * 1024 // 5GB
-    if (file.size > maxSize) {
+    if (!file.size || file.size > maxSize) {
       setUploadState({
         status: "error",
         progress: 0,
-        error: "El archivo es demasiado grande. Máximo 5GB.",
+        error: "El vídeo debe tener contenido y pesar como máximo 5 GB.",
       })
       return
     }
@@ -177,6 +178,7 @@ export function VideoUploader({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fileName: file.name,
+          size: file.size,
           lessonId,
           uploadPurpose,
         }),
@@ -189,8 +191,11 @@ export function VideoUploader({
       const { uploadUrl, videoId } = await response.json()
       
       // Create TUS upload
-      const upload = new tus.Upload(file, {
-        endpoint: uploadUrl,
+      const { Upload } = await import("tus-js-client")
+      if (!mountedRef.current) return
+      const upload = new Upload(file, {
+        uploadUrl,
+        storeFingerprintForResuming: false,
         retryDelays: [0, 1000, 3000, 5000],
         chunkSize: 50 * 1024 * 1024, // 50MB chunks
         metadata: {
@@ -198,7 +203,6 @@ export function VideoUploader({
           filetype: file.type,
         },
         onError: (error) => {
-          console.error("Upload error:", error)
           setUploadState({
             status: "error",
             progress: 0,
@@ -227,16 +231,9 @@ export function VideoUploader({
       
       uploadRef.current = upload
       
-      // Check for previous upload
-      const previousUploads = await upload.findPreviousUploads()
-      if (previousUploads.length > 0) {
-        upload.resumeFromPreviousUpload(previousUploads[0])
-      }
-      
       setUploadState({ status: "uploading", progress: 0, videoId })
       upload.start()
     } catch (error) {
-      console.error("Upload preparation error:", error)
       setUploadState({
         status: "error",
         progress: 0,

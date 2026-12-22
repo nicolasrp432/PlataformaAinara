@@ -1,21 +1,22 @@
 import type { MetadataRoute } from "next"
+import symbol from "@/lib/mitra-symbol.json"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mitra",
+    id: "/",
+    lang: "es",
+    name: "Mitra · Academia emocional",
     short_name: "Mitra",
-    description:
-      "Plataforma de educación para tu desarrollo personal y espiritual. Formaciones, mentoría y comunidad.",
+    description: "Practica con tu entrenador emocional, registra cómo te sientes y descubre tus patrones.",
     start_url: "/",
+    scope: "/",
     display: "standalone",
-    background_color: "#F5F1E8",
-    theme_color: "#B8902E",
+    background_color: "#FBF9F2",
+    theme_color: symbol.base,
     icons: [
-      {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-      },
+      { src: "/mitra/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/mitra/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/mitra/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   }
 }

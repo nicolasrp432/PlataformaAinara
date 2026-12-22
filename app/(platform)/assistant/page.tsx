@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 }
 
 export default async function AssistantPage() {
-  // Sesión + suscripción activa. Segunda capa junto al middleware.
+  // Sesión y acceso completo. Segunda capa junto al middleware.
   await requireContentAccess("/assistant")
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-12rem)] min-h-[28rem] md:h-[calc(100dvh-7rem)] max-w-3xl mx-auto px-2 sm:px-4">
-      <div className="shrink-0 pb-4"><PageHeader eyebrow="Aprende a tu ritmo" title={<>Asistente <em>Mitra.</em></>} description="Aclara conceptos, conecta ideas y prepara tu próxima práctica." /></div>
+    <div className="flex flex-col h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] min-h-[35rem] md:h-[calc(100dvh-7rem)] max-w-3xl mx-auto sm:px-4">
+      <div className="sr-only shrink-0 pb-4 md:not-sr-only md:pb-4"><PageHeader eyebrow="Aprende a tu ritmo" title={<>Asistente <em>Mitra.</em></>} description="Aclara conceptos, conecta ideas y prepara tu próxima práctica." /></div>
 
       <ChatPanel className="flex-1 min-h-0" />
     </div>

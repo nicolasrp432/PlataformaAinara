@@ -910,7 +910,7 @@
 
 /* Mitra / Ainara: signature gold across the existing product. */
 .ainara-eyebrow { display:flex; align-items:center; gap:.6rem; font-size:.75rem; font-weight:700; letter-spacing:.14em; line-height:1.6; color:var(--color-primary-strong); margin-bottom:.7rem; }
-.ainara-page-header { padding-bottom:1.75rem; border-bottom:1px solid var(--color-border); }
+.ainara-page-header { padding-bottom:1.25rem; border-bottom:1px solid #e2e1d8; }
 .ainara-page-header h1 { font-family:var(--font-heading-brand), Georgia, serif; font-size:clamp(2rem,3.3vw,3.5rem); font-weight:500; line-height:1.15; letter-spacing:-.035em; }
 .ainara-page-header h1 em { font-weight:400; color:var(--color-primary-strong); }
 .ainara-page-header > p:last-child, .ainara-page-header > div > p:last-child { color:var(--color-muted-foreground); margin-top:.75rem; }
@@ -920,17 +920,54 @@
 .ainara-wheel-summary { display:flex; align-items:center; gap:1.5rem; padding:1.75rem; background:linear-gradient(115deg,#F9ECC8,#FBF8F0); border:1px solid #E5D4AA; border-radius:1.25rem; }
 .ainara-summary-icon { color:var(--color-primary); border:1px solid #D1B36B; border-radius:50%; width:4rem; height:4rem; display:grid; place-items:center; flex-shrink:0; }
 .wheel-chart { width:100%; max-width:30rem; margin:1rem auto; }
-.ainara-sidebar { background:#F8F5EF; box-shadow:none; }
-.ainara-sidebar nav { padding:1rem .75rem; }
-.ainara-sidebar nav a { min-height:2.85rem; margin-bottom:.3rem; }
-.ainara-sidebar nav a[aria-current="page"] { color:var(--color-primary-foreground); }
-.ainara-sidebar nav a > .sidebar-nav-highlight { background:#F6D25C; box-shadow:0 3px 12px #b8902e1a; }
-.ainara-sidebar nav a[aria-current="page"] svg { color:inherit; }
+.ainara-platform {
+  --color-background: #f9f8f4;
+  --color-foreground: #1b2b29;
+  --color-muted-foreground: #535d59;
+  --color-sidebar-border: #e8e7df;
+  background:var(--color-background);
+  color:var(--color-foreground);
+}
+.ainara-sidebar { background:var(--color-card); box-shadow:none; }
+.mitra-destination {
+  display:flex;
+  align-items:center;
+  gap:.85rem;
+  padding:.65rem .75rem;
+  min-height:2.9rem;
+  width:100%;
+  border-radius:1rem;
+  font-size:.9rem;
+  font-weight:600;
+  color:var(--color-muted-foreground);
+  transition:background-color .17s ease, color .17s ease;
+}
+.mitra-destination:hover { background:var(--color-secondary); color:var(--color-foreground); }
+.mitra-destination svg { flex:none; }
+.mitra-dock { padding: .5rem max(.5rem, env(safe-area-inset-right)) max(.625rem, env(safe-area-inset-bottom)) max(.5rem, env(safe-area-inset-left)); }
+.mitra-dock-item {
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+  gap:.3rem;
+  padding:.5rem 0;
+  font-size:clamp(.6875rem,3.1vw,.75rem);
+  line-height:1.35;
+  letter-spacing:-.02em;
+  border-radius:1.25rem;
+}
+.ainara-platform main h1[tabindex="-1"]:focus-visible { outline:none; }
+.mitra-current, .mitra-current:hover { background:#203f39; color:white; }
+.mitra-current svg { color:#ffe296; }
+@media (max-width:767px) {
+  body:has(.mitra-dock) .mitra-notice { bottom:calc(5rem + env(safe-area-inset-bottom)); }
+  .ainara-platform main :where(a,button,input,textarea,select,summary,[id]) { scroll-margin-block:5rem 7rem; }
+}
 .ainara-platform main > div > div > h1, .ainara-platform main > div > div > div > h1 { font-family:var(--font-heading-brand),Georgia,serif; font-weight:500; }
 .ainara-journal { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); column-gap:2rem; align-items:start; }
 .ainara-journal > .ainara-page-header { grid-column:1 / -1; }
-.ainara-journal-calendar { grid-column:2; grid-row:2; }
-.ainara-journal-editor { grid-column:1; grid-row:2 / span 2; }
+.ainara-journal-calendar { grid-column:2; grid-row:3; }
+.ainara-journal-editor { grid-column:1; grid-row:3 / span 2; }
 .ainara-journal-history { grid-column:2; }
 .ainara-journal textarea { background:#fcfdfb; border-radius:.75rem; }
 .ainara-hero { display:grid; grid-template-columns:1.15fr 1fr; gap:4rem; max-width:80rem; margin:auto; padding:4.5rem 1.5rem; align-items:center; }
@@ -947,6 +984,10 @@
 .ainara-landing footer .text-foreground { color:white; }
 .ainara-platform .gold-gradient, .ainara-landing .gold-gradient { background:linear-gradient(110deg,#F6D25C,#B8902E); }
 :focus-visible { outline:2px solid var(--color-primary-strong); outline-offset:4px; }
+@media (max-width:1023px) {
+  .ainara-journal { display:block; }
+  .ainara-journal > * + * { margin-top:1.5rem; }
+}
 @media (max-width:767px) {
   .ainara-hero { grid-template-columns:1fr; padding:2.5rem 1.25rem 3rem; gap:2.5rem; }
   .ainara-hero-copy h1 { font-size:clamp(2.75rem,12vw,4.5rem); }
@@ -954,8 +995,6 @@
   .ainara-wheel-summary { align-items:flex-start; flex-wrap:wrap; padding:1.25rem; gap:1rem; }
   .ainara-wheel-summary > a { width:100%; }
   .ainara-summary-icon { width:3rem; height:3rem; }
-  .ainara-journal { display:block; }
-  .ainara-journal > * + * { margin-top:1.5rem; }
 }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
@@ -1065,14 +1104,17 @@
 }
 
 /* Administration: a focused workspace, sharing Mitra's gold identity. */
-.ainara-admin-sidebar { background:#F8F5EF; transition:width .2s ease; }
+.ainara-admin { --color-background:#f9f8f4; --color-foreground:#1b2b29; background:var(--color-background); color:var(--color-foreground); }
+.ainara-admin :is(.admin-row,.admin-toolbar,.admin-stat) { border-color:#e3e3da; }
+.ainara-admin-sidebar { background:white; transition:width .2s ease; }
 .admin-nav-link { display:flex; align-items:center; gap:.75rem; min-height:2.75rem; padding:.65rem .8rem; font-size:.875rem; border-radius:.75rem; }
 .admin-nav-link:hover { background:#EEE8DB; }
-.admin-nav-active { background:linear-gradient(115deg,#FFECA6,#F6D25C); color:#171717; font-weight:600; box-shadow:0 2px 10px #b8902e12; }
+.admin-nav-active, .admin-nav-active:hover { background:#203f39; color:white; font-weight:600; }
+.admin-nav-active svg { color:#ffe296; }
 .admin-mobile-header { position:sticky; top:0; z-index:40; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.75rem 1rem; border-bottom:1px solid var(--color-border); background:var(--color-background); }
 .admin-section-loading { min-height:12rem; padding:2rem; border:1px solid var(--color-border); border-radius:1rem; color:var(--color-muted-foreground); background:var(--color-card); }
-.admin-stat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--color-border); border-radius:1.25rem; background:var(--color-card); overflow:hidden; }
-.admin-stat { padding:1.5rem; border-right:1px solid var(--color-border); }
+.admin-stat-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid #e3e3da; border-radius:1.25rem; background:var(--color-card); overflow:hidden; }
+.admin-stat { padding:1.5rem; overflow-wrap:anywhere; border-right:1px solid #e3e3da; }
 .admin-stat:last-child { border:0; }
 .admin-stat-value { font-family:var(--font-heading-brand),Georgia,serif; font-size:2.5rem; line-height:1.3; margin-top:.75rem; }
 .admin-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 0; border-bottom:1px solid var(--color-border); }
@@ -1118,8 +1160,8 @@
 }
 
 /* Shared workspace finish: retain the original gold details and functional panels. */
-.workspace-header { display:flex; align-items:flex-end; justify-content:space-between; gap:1.5rem; }
-.workspace-header-actions { flex-shrink:0; display:flex; gap:.75rem; }
+.workspace-header { display:flex; align-items:flex-end; flex-wrap:wrap; justify-content:space-between; gap:1.5rem; }
+.workspace-header-actions { max-width:100%; flex-wrap:wrap; display:flex; gap:.75rem; }
 .workspace-description { max-width:42rem; }
 .rich-text { overflow-wrap:anywhere; }
 .rich-text > * + * { margin-top:1rem; }
@@ -1165,3 +1207,44 @@
 .wheel-empty-history { display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:2rem 1rem; text-align:center; } .wheel-empty-history > svg { color:#8757A6; } .wheel-empty-history p { font-family:var(--font-heading-brand),Georgia,serif; font-size:1.25rem; } .wheel-empty-history span { max-width:30rem; color:var(--color-muted-foreground); font-size:.85rem; }
 @media(min-width:1024px) { .wheel-welcome { grid-template-columns:1.6fr 1fr; padding:2rem; } }
 @media(max-width:479px) { .wheel-steps { gap:.5rem; } .wheel-steps li { flex-direction:column; align-items:flex-start; gap:.4rem; } .wheel-steps p { display:none; } .wheel-rating-card { padding:1rem; } }
+
+/* Conservar el nombre y la acción de la cuenta en el mismo ancho de lectura. */
+@media (max-width: 767px) {
+  .admin-toolbar > div { flex: 1 1 100%; min-width: 0; }
+  .admin-toolbar select { width: 100%; }
+  .admin-users-table, .admin-users-table tbody { display: block; }
+  .admin-users-table thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .admin-users-table tbody tr {
+    display: flex; flex-wrap: wrap; align-items: center; padding: 1rem; gap: .75rem;
+  }
+  .admin-users-table tbody td { padding: 0; min-width: 0; }
+  .admin-users-table td:first-child { flex-basis: 100%; }
+  .admin-users-table td:nth-child(3) { display: flex; flex-wrap: wrap; gap: .375rem; }
+  .admin-users-table td:last-child { margin-left: auto; }
+  .admin-users-table td button { min-width: 44px; min-height: 44px; }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sales-reading-progress {
+      pointer-events: none; position: fixed; inset: 0 0 auto; z-index: 50;
+      height: 3px; background: var(--color-primary); transform-origin: left;
+      animation: reading-progress linear both; animation-timeline: scroll(root block);
+    }
+    @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
+@media (min-width: 768px) {
+  .sales-course-grid:has(> :only-child) { grid-template-columns: 1fr; }
+  .sales-course-grid:has(> :only-child) .sales-course { display: grid; grid-template-columns: 2fr 3fr; align-items: center; }
+}
+@media (max-width: 640px) {
+  .sales-landing .sales-section { padding-block: 2.5rem; }
+  .sales-landing .sales-price-card button { white-space: normal; height: auto; min-height: 44px; }
+}
+
+@media (max-width: 767px) {
+  .ainara-admin :is(input,textarea,button,select,a) { scroll-margin-block: 5.5rem; }
+}

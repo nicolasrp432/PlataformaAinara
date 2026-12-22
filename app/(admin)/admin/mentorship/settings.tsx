@@ -1,4 +1,5 @@
 "use client";
+import { formatPriceDisplay } from "@/lib/pricing"
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -89,7 +90,7 @@ function ConfigEditor({
         {mentor ? `Configurar ${mentor.name}` : "Nueva agenda"}
       </h3>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-2 text-sm">
+        <label className="grid min-w-0 gap-2 text-sm">
           Nombre
           <Input
             name="name"
@@ -98,11 +99,11 @@ function ConfigEditor({
             maxLength={160}
           />
         </label>
-        <label className="grid gap-2 text-sm">
+        <label className="grid min-w-0 gap-2 text-sm">
           Responsable
           <select
             name="userId"
-            className="rounded-lg border bg-background p-2"
+            className="min-w-0 max-w-full rounded-lg border bg-background p-2"
             defaultValue={mentor?.user_id ?? ""}
           >
             <option value="">Administración</option>
@@ -113,7 +114,7 @@ function ConfigEditor({
             ))}
           </select>
         </label>
-        <label className="grid gap-2 text-sm">
+        <label className="grid min-w-0 gap-2 text-sm">
           Zona horaria
           <Input
             name="timezone"
@@ -121,7 +122,7 @@ function ConfigEditor({
             defaultValue={mentor?.timezone ?? "Europe/Madrid"}
           />
         </label>
-        <label className="grid gap-2 text-sm">
+        <label className="grid min-w-0 gap-2 text-sm">
           Duración por sesión (minutos)
           <Input
             name="duration"
@@ -132,7 +133,7 @@ function ConfigEditor({
             defaultValue={mentor?.session_duration_minutes ?? 60}
           />
         </label>
-        <label className="grid gap-2 text-sm">
+        <label className="grid min-w-0 gap-2 text-sm">
           Precio por sesión (EUR)
           <Input
             name="price"
@@ -233,7 +234,7 @@ function ConfigEditor({
           Añadir franja
         </Button>
       </div>
-      <label className="grid gap-2 text-sm">
+      <label className="grid min-w-0 gap-2 text-sm">
         Fechas bloqueadas (AAAA-MM-DD, separadas por comas)
         <Input
           name="blocked"
@@ -245,8 +246,8 @@ function ConfigEditor({
           }
         />
       </label>
-      <div className="flex gap-2">
-        <Button disabled={pending}>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={pending} className="h-auto min-h-11 whitespace-normal">
           {pending ? "Guardando…" : "Guardar calendario"}
         </Button>
         <Button
@@ -283,22 +284,25 @@ export function MentorSettings({
           <button
             key={m.id}
             onClick={() => setSelected(m.id)}
-            className="rounded-xl border bg-card p-4 text-left hover:border-primary"
+            className="min-w-0 break-words rounded-xl border bg-card p-4 text-left hover:border-primary"
           >
             <p className="font-semibold">
               {m.name} · {m.is_active ? "Activa" : "Inactiva"}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {m.session_duration_minutes} min · {m.session_price ?? 0} € ·{" "}
+              {m.session_duration_minutes} min · {formatPriceDisplay(m.session_price ?? 0)} ·{" "}
               {m.timezone}
             </p>
-            <p className="mt-2 text-sm text-primary">Configurar calendario →</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Responsable · {staff.find(person => person.id === m.user_id)?.full_name ?? "Administración"}
+            </p>
+            <p className="mt-2 text-sm font-semibold text-primary-strong">Configurar calendario →</p>
           </button>
         ))}
       </div>
       {!mentors.length && (
         <p className="text-sm text-muted-foreground">
-          Crea una agenda y añade franjas para habilitar las reservas.
+          Crea una agenda y añade franjas para habilitar las reservas. Hasta entonces, el alumnado podrá enviar solicitudes.
         </p>
       )}
       {selected && (

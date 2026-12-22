@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getStripe, STRIPE_WEBHOOK_SECRET } from "@/lib/stripe"
 import { supabaseAdmin } from "@/lib/supabase/admin"
 import {
-  grantLifetimeAccess,
-  resolveUserId,
+  fulfillCheckout,
   syncSubscription,
 } from "@/lib/services/subscription"
 import type Stripe from "stripe"
@@ -16,13 +15,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "No signature" }, { status: 400 })
   }
 
-  const stripe = getStripe()
+  // Tell Stripe to retry if the deployment is missing its configuration.
+  let stripe: Stripe
+  try {
+    if (!STRIPE_WEBHOOK_SECRET) throw new Error("Missing webhook secret")
+    stripe = getStripe()
+  } catch {
+    return NextResponse.json({ error: "Webhook unavailable" }, { status: 503 })
+  }
 
   let event: Stripe.Event
   try {
     event = stripe.webhooks.constructEvent(body, sig, STRIPE_WEBHOOK_SECRET)
-  } catch (err) {
-    console.error("Webhook signature verification failed:", err)
+  } catch {
+    // Stripe signature errors include the raw payload and signature header.
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 })
   }
 
@@ -35,6 +41,7 @@ export async function POST(req: NextRequest) {
     if (error) throw new Error("No se pudo comprobar el evento")
     if (processed) return NextResponse.json({ received: true, duplicate: true })
     switch (event.type) {
+      case "checkout.session.async_payment_failed":
       case "checkout.session.expired": {
         const session = event.data.object as Stripe.Checkout.Session
         if (!session.metadata?.mentorship_session_id) break
@@ -66,77 +73,21 @@ export async function POST(req: NextRequest) {
           break
         }
 
-        const userId = await resolveUserId({
-          metadataUserId: session.metadata?.supabase_user_id,
-          customerId: session.customer as string | null,
-        })
-        if (!userId) {
-          console.warn("[stripe webhook] sesión sin usuario resoluble:", session.id)
-          throw new Error("Usuario del pago no encontrado")
-        }
-
-        // Pago único: acceso permanente. Se recupera la sesión con las líneas
-        // expandidas porque el evento no las trae y hacen falta para dejar
-        // constancia de qué precio se cobró.
-        if (session.mode === "payment") {
-          const full = await stripe.checkout.sessions.retrieve(session.id, {
-            expand: ["line_items"],
-          })
-          await grantLifetimeAccess({ userId, session: full })
-          break
-        }
-
-        if (session.mode !== "subscription") break
-
-        const subscription = await stripe.subscriptions.retrieve(
-          session.subscription as string
-        )
-        await syncSubscription({ userId, subscription })
+        await fulfillCheckout(session.id)
         break
       }
-
-      // Cubre altas, renovaciones, impagos, pausas y reactivaciones. Antes
-      // este caso solo sabía RETIRAR el acceso: si una suscripción volvía a
-      // `active` tras un impago resuelto, el usuario se quedaba suspendido
-      // para siempre. `syncSubscription` decide en ambos sentidos.
       case "customer.subscription.created":
       case "customer.subscription.updated":
-      case "customer.subscription.deleted": {
-        const sub = event.data.object as Stripe.Subscription
-
-        const userId = await resolveUserId({
-          metadataUserId: sub.metadata?.supabase_user_id,
-          customerId: sub.customer as string | null,
-        })
-        if (!userId) {
-          console.warn("[stripe webhook] suscripción sin usuario resoluble:", sub.id)
-          break
-        }
-
-        // Retrieve current state so an older delivery cannot undo a newer renewal.
-        const current = await stripe.subscriptions.retrieve(sub.id)
-        await syncSubscription({ userId, subscription: current })
+      case "customer.subscription.deleted":
+      case "customer.subscription.paused":
+      case "customer.subscription.resumed": {
+        await syncSubscription(event.data.object.id)
         break
       }
-
-      // Renovación cobrada: reconfirma el acceso por si un `past_due` previo
-      // lo había dejado en un estado intermedio.
+      case "invoice.paid":
       case "invoice.payment_succeeded": {
-        const invoice = event.data.object as Stripe.Invoice
-        const subscriptionId =
-          typeof invoice.parent?.subscription_details?.subscription === "string"
-            ? invoice.parent.subscription_details.subscription
-            : null
-        if (!subscriptionId) break
-
-        const sub = await stripe.subscriptions.retrieve(subscriptionId)
-        const userId = await resolveUserId({
-          metadataUserId: sub.metadata?.supabase_user_id,
-          customerId: sub.customer as string | null,
-        })
-        if (!userId) break
-
-        await syncSubscription({ userId, subscription: sub })
+        const subscription = event.data.object.parent?.subscription_details?.subscription
+        if (subscription) await syncSubscription(typeof subscription === "string" ? subscription : subscription.id)
         break
       }
 
@@ -145,10 +96,11 @@ export async function POST(req: NextRequest) {
     }
     const { error: recorded } = await supabase.from("stripe_processed_events").insert({ event_id: event.id })
     if (recorded && recorded.code !== "23505") throw new Error("No se pudo registrar el evento procesado")
-  } catch (error) {
+  } catch (err) {
     // Devolver 500 hace que Stripe reintente, que es lo correcto ante un
     // fallo transitorio de la base de datos.
-    console.error(`[stripe webhook] fallo procesando ${event.type}:`, error)
+    const reason = err instanceof Error ? err.message : "unknown"
+    console.error("[stripe webhook] fallo procesando evento", event.id, event.type, reason)
     return NextResponse.json({ error: "Processing failed" }, { status: 500 })
   }
 

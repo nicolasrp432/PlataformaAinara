@@ -40,7 +40,7 @@ export function SendMessageButton({ userId, className }: SendMessageButtonProps)
       onClick={handleClick}
       disabled={isPending}
       className={cn(
-        "h-10 w-full shrink-0 gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-accent sm:w-auto",
+        "min-h-11 w-full shrink-0 gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-accent sm:w-auto",
         className
       )}
     >
@@ -49,7 +49,7 @@ export function SendMessageButton({ userId, className }: SendMessageButtonProps)
       ) : (
         <MessageSquare className="h-4 w-4" aria-hidden="true" />
       )}
-      <span>Enviar mensaje</span>
+      <span>Mensaje privado</span>
     </Button>
   )
 }

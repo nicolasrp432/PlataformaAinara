@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { BrandMark } from "@/components/ui/brand"
 import { getAuthUser } from "@/lib/data-access"
 import { ResetPasswordForm } from "./reset-password-form"
@@ -18,20 +18,20 @@ export default async function ResetPasswordPage() {
   const user = await getAuthUser()
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-dvh items-center justify-center bg-[#faf9f5] p-4">
+      <Card className="w-full max-w-md text-[#203f39] [&_input]:min-h-11 [&_button]:min-h-11 [&_.bg-primary]:rounded-full [&_.bg-primary]:bg-[#203f39] [&_.bg-primary]:text-white">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex justify-center">
-            <BrandMark size="md" />
+            <Link href="/" aria-label="Mitra, volver al inicio"><BrandMark size="md" /></Link>
           </div>
           {user ? (
             <>
-              <CardTitle className="text-2xl">Nueva contraseña</CardTitle>
+              <h1 className="font-display text-3xl">Nueva contraseña</h1>
               <CardDescription>Ingresa tu nueva contraseña</CardDescription>
             </>
           ) : (
             <>
-              <CardTitle className="text-2xl">Enlace inválido o caducado</CardTitle>
+              <h1 className="font-display text-3xl">Enlace inválido o caducado</h1>
               <CardDescription>
                 Este enlace de recuperación ya no es válido
               </CardDescription>
@@ -43,7 +43,7 @@ export default async function ResetPasswordPage() {
             <ResetPasswordForm />
           ) : (
             <div className="space-y-4">
-              <div className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+              <div className="flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-danger-strong">
                 <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 <p>
                   Los enlaces de recuperación caducan y solo pueden usarse una

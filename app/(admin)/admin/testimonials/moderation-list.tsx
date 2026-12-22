@@ -146,14 +146,12 @@ function Review({ item }: { item: TestimonialReview }) {
   );
 }
 export function ModerationList({
-  testimonials,
+  testimonials, filter,
 }: {
+  filter: string;
   testimonials: TestimonialReview[];
 }) {
-  const [filter, setFilter] = useState("pending_review");
-  const visible = testimonials.filter(
-    (t) => filter === "all" || t.status === filter,
-  );
+  const router = useRouter();
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -161,25 +159,26 @@ export function ModerationList({
         <select
           aria-label="Filtrar por estado"
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
+          onChange={(e) => router.push(`/admin/testimonials?state=${e.target.value}`)}
           className="rounded-lg border bg-background p-2 text-sm"
         >
-          <option value="all">Todos ({testimonials.length})</option>
+          <option value="all">Todos</option>
+          <option value="reports">Con reportes</option>
           {Object.entries(labels).map(([value, label]) => (
             <option key={value} value={value}>
-              {label} ({testimonials.filter((t) => t.status === value).length})
+              {label}
             </option>
           ))}
         </select>
       </div>
       <p className="text-xs text-muted-foreground">
-        Últimos 100 testimonios. La publicación respeta la audiencia del
+        La publicación respeta la audiencia del
         consentimiento original.
       </p>
-      {visible.map((t) => (
+      {testimonials.map((t) => (
         <Review key={`${t.id}-${t.status}`} item={t} />
       ))}
-      {!visible.length && (
+      {!testimonials.length && (
         <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
           No hay testimonios en este estado.
         </p>

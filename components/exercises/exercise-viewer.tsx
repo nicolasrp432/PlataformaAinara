@@ -3,11 +3,9 @@
 import { useState, useEffect } from "react"
 import {
   CheckCircle2,
-  Sparkles,
   FileText,
   ExternalLink,
   Pencil,
-  Save,
   Share2,
   Copy,
   BookOpen,
@@ -15,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 
@@ -26,6 +23,9 @@ interface ExerciseResource {
 }
 
 interface ExerciseViewerProps {
+  userId: string
+  canShare: boolean
+  preview?: boolean
   lesson: {
     id: string
     title: string
@@ -41,48 +41,55 @@ interface ExerciseViewerProps {
 }
 
 export function ExerciseViewer({
+  userId,
+  canShare,
+  preview = false,
   lesson,
   isCompleted,
   onComplete,
   isSaving,
 }: ExerciseViewerProps) {
   const router = useRouter()
-  const storageKey = `exercise_note:${lesson.id}`
+  const storageKey = `mitra:journal:${userId}:exercise:${lesson.id}`
   const [response, setResponse] = useState("")
   const [lastSaved, setLastSaved] = useState<string | null>(null)
 
   // Cargar notas guardadas
   useEffect(() => {
+    if (preview) return
     try {
-      const saved = localStorage.getItem(storageKey)
+      const saved = sessionStorage.getItem(storageKey)
       if (saved) {
         setResponse(saved)
-        setLastSaved("Guardado")
+        setLastSaved("Guardado en esta pestaña hasta cerrar sesión.")
       }
     } catch {
-      // safe fallback
+      setLastSaved("No se pudo acceder al borrador. Copia tus notas antes de salir.")
     }
-  }, [storageKey])
+  }, [storageKey, preview])
 
   const handleResponseChange = (text: string) => {
     setResponse(text)
+    if (preview) return
     try {
-      localStorage.setItem(storageKey, text)
-      setLastSaved("Guardado")
+      sessionStorage.setItem(storageKey, text)
+      setLastSaved("Guardado en esta pestaña hasta cerrar sesión.")
     } catch {
-      // safe fallback
+      setLastSaved("No se pudo acceder al borrador. Copia tus notas antes de salir.")
     }
   }
 
-  const handleCopyNotes = () => {
+  const handleCopyNotes = async () => {
     if (!response.trim()) {
       toast.info("Escribe algo antes de copiar tus notas.")
       return
     }
-    navigator.clipboard.writeText(
-      `Ejercicio: ${lesson.title}\n\nMi respuesta:\n${response}`
-    )
-    toast.success("¡Notas copiadas al portapapeles!")
+    try {
+      await navigator.clipboard.writeText(`Ejercicio · ${lesson.title}\n\n${response}`)
+      toast.success("Notas copiadas.")
+    } catch {
+      toast.error("Selecciona tus notas y cópialas manualmente.")
+    }
   }
 
   const handleShareToCommunity = () => {
@@ -90,54 +97,28 @@ export function ExerciseViewer({
       toast.info("Escribe tu reflexión para compartirla con la comunidad.")
       return
     }
-    sessionStorage.setItem(
-      "taberna_draft",
-      JSON.stringify({
-        content: `💡 Reflexión sobre el ejercicio "${lesson.title}":\n\n${response}`,
-        source: lesson.title,
-      })
-    )
-    toast.success("Abriendo La Taberna con tu reflexión...")
-    router.push("/taberna")
+    if (!window.confirm("Se abrirá un borrador con tus notas en Comunidad. Podrás revisarlo antes de publicarlo. ¿Continuar?")) return
+    try {
+      sessionStorage.setItem(`mitra:journal:${userId}:share`, JSON.stringify({
+        content: `Reflexión sobre el ejercicio «${lesson.title}»\n\n${response}`,
+      }))
+      router.push("/taberna")
+    } catch {
+      toast.error("No se pudo preparar el borrador. Puedes copiar tus notas.")
+    }
   }
 
   const instructions = lesson.transcript || lesson.description
 
   return (
     <div className="w-full max-w-3xl mx-auto px-2 sm:px-4 py-4 sm:py-6 space-y-5">
-      {/* Header badge */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-primary/20 bg-primary/10">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/20 text-primary border border-primary/30 shadow-sm">
-            <Pencil className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-primary border-primary/40 text-3xs font-semibold tracking-wider rounded">
-                PRÁCTICA & INTEGRACIÓN
-              </Badge>
-              {lastSaved && (
-                <span className="text-2xs text-muted-foreground hidden sm:inline">
-                  ✓ {lastSaved}
-                </span>
-              )}
-            </div>
-            <h2 className="text-base sm:text-lg font-bold text-foreground mt-0.5">{lesson.title}</h2>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-xs font-semibold text-foreground">
-          <Sparkles className="h-3.5 w-3.5 text-primary" />
-          <span>+{lesson.xpReward} XP</span>
-        </div>
-      </div>
-
       {/* Completion badge */}
       {isCompleted && (
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-success-soft border border-success rounded-xl text-success-strong dark:text-success text-xs sm:text-sm font-medium">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <div>
             <p className="font-semibold">¡Ejercicio completado e integrado!</p>
-            <p className="text-2xs text-muted-foreground">Tus notas quedan guardadas en tu cuaderno personal para que las consultes cuando desees.</p>
+            <p className="text-2xs text-muted-foreground">Copia tus notas si quieres conservarlas al cerrar sesión.</p>
           </div>
         </div>
       )}
@@ -207,7 +188,7 @@ export function ExerciseViewer({
                 <Copy className="h-3.5 w-3.5 mr-1" />
                 Copiar
               </Button>
-              <Button
+              {canShare && <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleShareToCommunity}
@@ -216,12 +197,13 @@ export function ExerciseViewer({
               >
                 <Share2 className="h-3.5 w-3.5 mr-1" />
                 Comunidad
-              </Button>
+              </Button>}
             </div>
           </div>
         </CardHeader>
         <CardContent className="p-4 sm:p-5 space-y-3">
           <Textarea
+            aria-label="Notas del ejercicio"
             value={response}
             onChange={(e) => handleResponseChange(e.target.value)}
             placeholder="Escribe libremente lo que sentiste, tus conclusiones, las sombras o virtudes que identificaste..."
@@ -231,33 +213,23 @@ export function ExerciseViewer({
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
             <span className="text-2xs text-muted-foreground">
-              {response.length > 0 ? `${response.split(/\s+/).filter(Boolean).length} palabras escritas` : "Cuaderno privado y seguro"}
+              {preview ? "Vista previa sin guardado" : lastSaved ?? "Tus notas son privadas y se guardan en esta pestaña hasta cerrar sesión."}
             </span>
 
-            {!isCompleted ? (
+            {!isCompleted && (
               <Button
                 onClick={onComplete}
-                disabled={isSaving}
-                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 rounded-lg h-9 text-xs shadow-sm"
+                disabled={preview || isSaving}
+                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 rounded-lg min-h-11 h-auto whitespace-normal text-sm shadow-sm"
               >
                 {isSaving ? (
                   "Guardando..."
                 ) : (
                   <>
                     <CheckCircle2 className="h-4 w-4 mr-1.5" />
-                    Completar Ejercicio · +{lesson.xpReward} XP
+                    Completar ejercicio
                   </>
                 )}
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => toast.success("Notas guardadas correctamente.")}
-                className="border-primary/30 text-primary hover:bg-primary/5 rounded-lg text-xs h-8"
-              >
-                <Save className="h-3.5 w-3.5 mr-1.5" />
-                Guardar cambios
               </Button>
             )}
           </div>

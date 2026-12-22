@@ -18,26 +18,17 @@ export async function PATCH(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null) as Record<string, string> | null
-  if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "Datos inválidos." }, { status: 400 })
+  const value = body?.welcome_message
+  if (!body || Object.keys(body).length !== 1 || typeof value !== "string" ||
+      !value.trim() || value.length > 160) {
+    return NextResponse.json({ error: "Escribe un mensaje de 1 a 160 caracteres." }, { status: 400 })
   }
 
-  // Upsert each setting
-  const upserts = Object.entries(body).map(([key, value]) => ({
-    key,
-    value: String(value),
-    updated_at: new Date().toISOString(),
-  }))
-
-  if (upserts.length === 0) {
-    return NextResponse.json({ success: true })
-  }
-
-  const { error } = await supabase
-    .from("platform_settings")
-    .upsert(upserts, { onConflict: "key", ignoreDuplicates: false })
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  const { error } = await supabase.from("platform_settings").upsert({
+    key: "welcome_message", label: "Mensaje de bienvenida",
+    value: value.trim(), updated_at: new Date().toISOString(),
+  }, { onConflict: "key" }).select("key").single()
+  if (error) return NextResponse.json({ error: "No se pudo guardar la bienvenida." }, { status: 500 })
 
   revalidateTag(CACHE_TAGS.settings)
   return NextResponse.json({ success: true })

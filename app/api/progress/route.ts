@@ -36,19 +36,22 @@ export async function GET(request: NextRequest) {
       .single()
 
     if (error && error.code !== "PGRST116") {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: "No se pudo consultar el progreso." }, { status: 503 })
     }
 
     return NextResponse.json({ progress: data ?? null })
   }
 
   if (formationId) {
-    const { data: formation } = await supabase
+    const { data: formation, error: formationError } = await supabase
       .from("formations")
       .select("modules ( lessons:lesson_catalog (id) )")
       .eq("id", formationId)
-      .single()
+      .maybeSingle()
 
+    if (formationError) {
+      return NextResponse.json({ error: "No se pudo consultar la formación." }, { status: 503 })
+    }
     if (!formation) {
       return NextResponse.json({ error: "Formation not found" }, { status: 404 })
     }
@@ -58,12 +61,15 @@ export async function GET(request: NextRequest) {
       typedFormation.modules?.flatMap((m) => m.lessons?.map((l) => l.id) ?? []) ?? []
 
     if (!lessonIds.length) return NextResponse.json({ progress: [] })
-    const { data: progress } = await supabase
+    const { data: progress, error: progressError } = await supabase
       .from("user_progress")
       .select("*")
       .eq("user_id", user.id)
       .in("lesson_id", lessonIds)
 
+    if (progressError) {
+      return NextResponse.json({ error: "No se pudo consultar el progreso." }, { status: 503 })
+    }
     return NextResponse.json({ progress: progress ?? [] })
   }
 
@@ -99,12 +105,28 @@ export async function POST(request: NextRequest) {
   }
   const { lessonId, watchedSeconds, isCompleted } = parsed.data
 
-  const { data,error } = await supabase.rpc("save_lesson_progress", { p_lesson_id: lessonId,p_seconds: watchedSeconds ?? 0 })
-  if (error) return NextResponse.json({ error: "No se pudo guardar el progreso de esta lección." },{ status: error.code === "42501" ? 403 : 503 })
   if (isCompleted) {
+    // complete_lesson saves the final position and awards XP in one transaction.
+    // Read the committed row, including completion time, also on a retry.
     const completed = await supabase.rpc("complete_lesson", { p_lesson_id: lessonId })
-    if (completed.error) return NextResponse.json({ error: "No se pudo completar la lección." },{ status: 403 })
-    return NextResponse.json({ progress: { ...data,is_completed: true,status: "completed" },completion: completed.data })
+    if (completed.error) {
+      return NextResponse.json({ error: "No se pudo completar la lección." },
+        { status: completed.error.code === "42501" ? 403 : 503 })
+    }
+    const { data: progress, error } = await supabase.from("user_progress").select("*")
+      .eq("user_id", user.id).eq("lesson_id", lessonId).single()
+    if (error || !progress?.is_completed) {
+      return NextResponse.json({ error: "No se pudo verificar el progreso." }, { status: 503 })
+    }
+    return NextResponse.json({ progress, completion: completed.data })
+  }
+
+  const { data, error } = await supabase.rpc("save_lesson_progress", {
+    p_lesson_id: lessonId, p_seconds: watchedSeconds ?? 0,
+  })
+  if (error) {
+    return NextResponse.json({ error: "No se pudo guardar el progreso de esta lección." },
+      { status: error.code === "42501" ? 403 : 503 })
   }
   return NextResponse.json({ progress: data })
 }

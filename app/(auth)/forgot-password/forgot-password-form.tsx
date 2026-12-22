@@ -50,7 +50,7 @@ export function ForgotPasswordForm() {
         </div>
         <h3 className="text-lg font-semibold">Revisa tu email</h3>
         <p className="text-sm text-muted-foreground">
-          Si existe una cuenta con ese email, recibiras un enlace para restablecer tu contrasena.
+          Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña.
         </p>
       </div>
     )
@@ -59,7 +59,7 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-danger-strong">
           <AlertCircle className="h-4 w-4" />
           {error}
         </div>
@@ -82,7 +82,7 @@ export function ForgotPasswordForm() {
 
       <Button type="submit" className="w-full" disabled={isLoading}>
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        Enviar enlace de recuperacion
+        Enviar enlace de recuperación
       </Button>
     </form>
   )

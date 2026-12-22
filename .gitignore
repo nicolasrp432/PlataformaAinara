@@ -1,6 +1,7 @@
 # prod
 dist/
 .next/
+.vercel/
 .agents/
 .claude/
 
@@ -21,6 +22,7 @@ node_modules/
 # env
 .env
 .env.local
+.env.staging.local
 .env.development
 .env.test
 .env.production
@@ -41,3 +43,8 @@ lerna-debug.log*
 # Proyecto carta-natal: repo Git independiente, se despliega por separado en Vercel
 carta-natal/
 tsconfig.tsbuildinfo
+
+# Material local pesado y auditorías (excluidos de Git y Vercel)
+voz y oratoria/
+docs/mitra-emocional/
+docs/revision-mitra/

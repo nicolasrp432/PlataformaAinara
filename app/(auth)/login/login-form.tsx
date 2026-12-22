@@ -26,11 +26,12 @@ export function LoginForm() {
   // soltarla en el dashboard y obligarla a volver a navegar.
   const redirectTo = safeRedirectTarget(searchParams.get("redirect"))
 
+  const switchHref = "/register" + (redirectTo === "/dashboard" ? "" : "?redirect=" + encodeURIComponent(redirectTo))
   const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [errorKind, setErrorKind] = React.useState<AuthErrorKind | null>(null)
   const [lastEmail, setLastEmail] = React.useState("")
-  const [resendState, setResendState] = React.useState<"idle" | "sending" | "sent">("idle")
+  const [resendState, setResendState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle")
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -84,25 +85,29 @@ export function LoginForm() {
     setResendState("sending")
     try {
       const supabase = createClient()
-      await supabase.auth.resend({
+      const { error: sendError } = await supabase.auth.resend({
         type: "signup",
         email: lastEmail,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
         },
       })
+      if (sendError) throw sendError
       setResendState("sent")
     } catch {
-      setResendState("idle")
+      setResendState("failed")
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4">
+      {redirectTo.startsWith("/learn/") && (
+        <p className="rounded-xl bg-muted p-3 text-sm">Al entrar abrirás la clase que elegiste.</p>
+      )}
       {error && (
         <div
           role="alert"
-          className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-danger-strong"
         >
           <div className="flex items-start gap-2">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -115,9 +120,10 @@ export function LoginForm() {
               variant="outline"
               size="sm"
               className="ml-6"
-              disabled={resendState !== "idle"}
+              disabled={resendState === "sending" || resendState === "sent"}
               onClick={resendConfirmation}
             >
+              {resendState === "failed" && <span role="alert">Falló el envío. </span>}
               {resendState === "sending" && (
                 <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
               )}
@@ -176,6 +182,10 @@ export function LoginForm() {
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
         Iniciar sesión
       </Button>
+      <p className="text-center text-sm text-muted-foreground">
+        ¿No tienes cuenta?{" "}
+        <Link href={switchHref} className="font-semibold text-foreground underline underline-offset-4">Regístrate</Link>
+      </p>
     </form>
   )
 }

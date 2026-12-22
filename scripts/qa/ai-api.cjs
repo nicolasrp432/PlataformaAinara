@@ -194,6 +194,8 @@ async function main() {
   assert.equal((await response.json()).code, "CONVERSATION_CONTEXT_MISMATCH");
   assert.ok(warnings.some((entry) => entry[1]?.code === "CONVERSATION_CONTEXT_MISMATCH"));
   reset();
+  const paused = await GET(new NextRequest("http://localhost/api/ai/chat"));
+  assert.equal((await paused.json()).configured, false);
   const missing = await POST(request({ message: "Hola privado" }));
   assert.equal(missing.status, 503);
   assert.equal((await missing.json()).code, "AI_NOT_CONFIGURED");
@@ -270,9 +272,10 @@ async function main() {
   assert.equal(state.saved.length, 1);
   reset();
   state.owner = null;
+  process.env.GEMINI_API_KEY = "qa-not-real";
   response = await GET(new NextRequest("http://localhost/api/ai/chat"));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { conversationId: null, messages: [] });
+  assert.deepEqual(await response.json(), { configured: true, conversationId: null, messages: [] });
   reset();
   response = await GET(new NextRequest("http://localhost/api/ai/chat"));
   assert.equal(response.status, 200);
@@ -284,7 +287,7 @@ async function main() {
 }
 main()
   .catch((e) => {
-    console.error(e);
+    originalConsoleError(e);
     process.exitCode = 1;
   })
   .finally(() => {

@@ -25,6 +25,8 @@ CREATE FUNCTION public.mentorship_workspace() RETURNS jsonb LANGUAGE sql AS $$ S
 CREATE FUNCTION public.complete_lesson(uuid) RETURNS void LANGUAGE sql AS $$ SELECT $$;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 CREATE TABLE profiles(id uuid PRIMARY KEY,full_name text,role text);
+CREATE TABLE reflections(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),content text);
+INSERT INTO reflections(content) VALUES ('Anterior a 0029');
 CREATE FUNCTION public.is_platform_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT EXISTS(SELECT 1 FROM profiles WHERE id=auth.uid() AND role='admin') $$;
 CREATE FUNCTION public.has_community_access() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT auth.uid() IS NOT NULL $$;
 CREATE TABLE formations(id uuid PRIMARY KEY,title text,slug text,is_published boolean);
@@ -83,6 +85,14 @@ async function rpc(name: string, args: unknown[]) {
   const params = args.map((_, i) => `$${i + 1}`).join(",");
   return value(`SELECT ${name}(${params}) AS result`, args);
 }
+
+test("admin setup keeps legacy reflections and installs category validation", async () => {
+  assert.deepEqual(await value("SELECT content, category FROM reflections"), {
+    content: "Anterior a 0029",
+    category: "reflection",
+  });
+  await assert.rejects(db.exec("INSERT INTO reflections(category) VALUES ('invalid')"), {code:"23514"});
+});
 
 test("sample curriculum is interleaved, complete and repeatable without overwriting edits", async () => {
   const lessons = (

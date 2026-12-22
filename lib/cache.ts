@@ -1,5 +1,5 @@
 import "server-only"
-import { createClient as createServiceClient } from "@supabase/supabase-js"
+import { supabaseAdmin } from "@/lib/supabase/admin"
 
 /**
  * Tags centralizados para invalidación de caché cross-request (unstable_cache).
@@ -27,9 +27,5 @@ export const CACHE_TAGS = {
  * usuarios. NUNCA para datos privados por-usuario (progreso, enrollments, etc.).
  */
 export function cacheServiceClient() {
-  return createServiceClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } }
-  )
+  return supabaseAdmin()
 }

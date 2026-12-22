@@ -12,10 +12,12 @@ import {
 export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl
   const routeAccess = getRouteAccess(pathname)
+  const accountApi = pathname.startsWith("/api/") &&
+    !/^\/api\/(auth|cron|webhooks)\//.test(pathname) && !["/api/account/export", "/api/checkout/portal"].includes(pathname)
 
   // Atajo: en rutas públicas no hace falta resolver la sesión, salvo en
   // /login y /register, donde sí queremos expulsar a quien ya ha entrado.
-  if (routeAccess === "public" && !isAuthEntryRoute(pathname)) {
+  if (routeAccess === "public" && !accountApi && !isAuthEntryRoute(pathname)) {
     return NextResponse.next({ request })
   }
 
@@ -53,13 +55,12 @@ export async function updateSession(request: NextRequest) {
 
   // Ya autenticado en /login o /register → a la plataforma.
   if (user && isAuthEntryRoute(pathname)) {
-    const url = request.nextUrl.clone()
-    url.pathname = safeRedirectTarget(request.nextUrl.searchParams.get("redirect"))
-    url.search = ""
-    return NextResponse.redirect(url)
+    const target = safeRedirectTarget(request.nextUrl.searchParams.get("redirect"))
+    const url = new URL(target, request.url)
+    return NextResponse.redirect(isAuthEntryRoute(url.pathname) ? new URL("/dashboard", request.url) : url)
   }
 
-  if (routeAccess === "public") {
+  if (routeAccess === "public" && (!accountApi || !user)) {
     return supabaseResponse
   }
 
@@ -68,20 +69,28 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone()
     url.pathname = "/login"
     url.search = ""
-    url.searchParams.set("redirect", pathname)
+    const tab = request.nextUrl.searchParams.get("tab")
+    const suffix = pathname === "/profile" && tab ? "?tab=" + encodeURIComponent(tab) : ""
+    url.searchParams.set("redirect", pathname + suffix)
     return NextResponse.redirect(url)
   }
 
   // Authorization must come from the database, never an unsigned browser cookie.
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("role, access_status, has_lifetime_access")
+    .select("role, access_status, has_lifetime_access, deletion_requests(status)")
     .eq("id", user.id)
     .single()
 
   if (profileError || !profile) {
     return new NextResponse("No se pudo verificar tu acceso. Inténtalo de nuevo.", { status: 503 })
   }
+  if (profile.deletion_requests?.some((request: { status: string }) => request.status === "pending")) {
+    if (pathname === "/pending" || pathname === "/logout") return supabaseResponse
+    if (accountApi) return NextResponse.json({ error: "Cuenta en proceso de baja" }, { status: 403 })
+    return NextResponse.redirect(new URL("/pending", request.url))
+  }
+  if (accountApi) return supabaseResponse
   const role = profile.role
   const accessStatus = profile.access_status
   const hasLifetimeAccess = profile.has_lifetime_access === true

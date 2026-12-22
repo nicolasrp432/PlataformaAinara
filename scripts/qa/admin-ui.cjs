@@ -19,6 +19,7 @@ export async function createModuleAction(...args){capture('new-module',args);ret
 export async function deleteModuleAction(...args){capture('delete-module',args);return {success:true}}
 export async function saveMentor(...args){capture('mentor',args);return {success:true}}
 export async function moderateTestimonial(...args){capture('testimonial',args);return {success:true}}
+export async function previewCampaign(form){capture('preview',Object.fromEntries(form));return {count:2}}
 export async function sendCampaignAction(form){capture('campaign',Object.fromEntries(form));return {success:true,recipientCount:2}}
 `;
 const fixture = `
@@ -37,7 +38,7 @@ createRoot(document.getElementById('root')).render(<main className="mx-auto max-
 <section id="curriculum"><CurriculumEditor formationId="formation" initialModules={modules}/></section>
 <section id="quiz"><h2 className="text-2xl">Vista previa del alumno</h2><QuizPlayer lessonId="quiz-lesson" formationId="formation" formationSlug="emulsion" previewQuiz={quiz}/></section>
 <section id="mentor"><MentorSettings mentors={[]} staff={[{id:'admin',full_name:'Equipo Mitra'}]}/></section>
-<section id="testimonials"><ModerationList testimonials={[{id:'testimonial',subject_name:'Ana',caption:'Un espacio para aprender.',testimonial_text:null,playback_url:null,status:'pending_review',audience:'private_review',consent_granted_at:'2026-10-07',consent_version:'v1',consent_method:'uploader_checkbox',third_party_authorization_evidence:null,rejection_reason:null,created_at:'2026-10-07',community_testimonial_reports:[]}]}/></section>
+<section id="testimonials"><ModerationList filter="pending_review" testimonials={[{id:'testimonial',subject_name:'Ana',caption:'Un espacio para aprender.',testimonial_text:null,playback_url:null,status:'pending_review',audience:'private_review',consent_granted_at:'2026-10-07',consent_version:'v1',consent_method:'uploader_checkbox',third_party_authorization_evidence:null,rejection_reason:null,created_at:'2026-10-07',community_testimonial_reports:[]}]}/></section>
 <section id="notifications"><NotificationsAdminClient campaigns={[]} formations={[]}/></section>
 <Toaster/></main>);
 `;
@@ -118,7 +119,7 @@ createRoot(document.getElementById('root')).render(<main className="mx-auto max-
     await page.getByText("Diseña el recorrido").waitFor();
     const curriculum = page.locator("#curriculum");
     await curriculum
-      .getByRole("button", { name: "Bajar lección", exact: true })
+      .getByRole("button", { name: "Bajar lección Una primera mirada", exact: true })
       .first()
       .click();
     await curriculum
@@ -179,7 +180,7 @@ createRoot(document.getElementById('root')).render(<main className="mx-auto max-
     assert.deepEqual(call.args[1][1].lessons, ["l2"]);
     await page.evaluate(() => (window.__failSave = true));
     await curriculum
-      .getByRole("button", { name: "Bajar módulo", exact: true })
+      .getByRole("button", { name: "Bajar módulo Reconocer tu punto de partida", exact: true })
       .first()
       .click();
     await curriculum
@@ -223,8 +224,12 @@ createRoot(document.getElementById('root')).render(<main className="mx-auto max-
         exact: true,
       })
       .click();
-    await page.getByRole("button", { name: /Finalizar Quiz/ }).click();
+    await page.getByRole("button", { name: /Finalizar cuestionario/ }).click();
     await page.getByText("¡Aprobado!", { exact: true }).waitFor();
+    await page.locator("#quiz").getByRole("button", { name: "Intentar de nuevo" }).click();
+    await page.getByRole("button", { name: "Nunca soy capaz de concentrarme." }).click();
+    await page.getByRole("button", { name: /Finalizar cuestionario/ }).click();
+    await expect(page.locator("#quiz").getByText(/No aprobado/)).toBeVisible();
     await page
       .locator("#mentor")
       .getByRole("button", { name: "Nueva agenda" })
@@ -253,9 +258,14 @@ createRoot(document.getElementById('root')).render(<main className="mx-auto max-
       .getByLabel("Mensaje *", { exact: true })
       .fill("Ya está disponible.");
     await notifications.getByLabel("Enlace (opcional)").fill("/library");
-    await notifications
-      .getByRole("button", { name: "Enviar notificación", exact: true })
-      .click();
+    const preview = notifications.getByRole("button", { name: "Revisar envío" });
+    await expect(preview).toBeDisabled();
+    await notifications.getByRole("combobox", { name: "Audiencia" }).click();
+    await page.getByRole("option", { name: "Todos los usuarios" }).click();
+    await preview.click();
+    await expect(notifications.getByText("Vista previa · 2 destinatarios")).toBeVisible();
+    assert.equal(await page.evaluate(() => window.__calls.some(c => c.name === "campaign")), false);
+    await notifications.getByRole("button", { name: "Confirmar envío" }).click();
     call = await page.evaluate(() =>
       window.__calls.find((c) => c.name === "campaign"),
     );

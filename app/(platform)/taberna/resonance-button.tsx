@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { toast } from "sonner"
 import { Heart } from "lucide-react"
 import { resonarReflection } from "./actions"
 import { cn } from "@/lib/utils"
@@ -23,8 +24,8 @@ export function ResonanceButton({ reflectionId, initialCount }: ResonanceButtonP
       try {
         const result = await resonarReflection(reflectionId)
         if (typeof result.count === "number") setCount(result.count)
-        else { setCount(initialCount); setResonated(false) }
-      } catch { setCount(initialCount); setResonated(false) }
+        else { setCount(initialCount); setResonated(false); toast.error("No se pudo guardar tu reacción.") }
+      } catch { setCount(initialCount); setResonated(false); toast.error("No se pudo guardar tu reacción.") }
     })
   }
 
@@ -35,7 +36,7 @@ export function ResonanceButton({ reflectionId, initialCount }: ResonanceButtonP
       onClick={handleResonar}
       disabled={resonated || isPending}
       className={cn(
-        "flex items-center gap-2 text-xs font-medium transition-colors group/btn",
+        "flex min-h-11 min-w-11 items-center gap-2 text-xs font-medium transition-colors group/btn",
         resonated
           ? "text-primary cursor-default"
           : "text-muted-foreground hover:text-primary"
@@ -43,7 +44,7 @@ export function ResonanceButton({ reflectionId, initialCount }: ResonanceButtonP
     >
       <Heart
         className={cn(
-          "w-4 h-4 transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-200",
+          "w-5 h-5 transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-200",
           resonated
             ? "fill-primary text-primary scale-110"
             : "fill-transparent group-hover/btn:fill-primary/20"

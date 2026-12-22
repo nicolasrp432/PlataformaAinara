@@ -9,7 +9,7 @@ export function LifeWheelReport({ entry }: { entry: LifeWheelEntry }) {
   return <article className="life-wheel-report" aria-labelledby="life-wheel-report-title">
     <header className="life-wheel-report-header">
       <BrandLockup size="md" withTagline />
-      <div><p className="life-wheel-report-kicker">Informe personal</p><h1 id="life-wheel-report-title">Rueda de la vida</h1><time dateTime={entry.created_at}>{dateFormatter.format(new Date(entry.created_at))}</time></div>
+      <div><p className="life-wheel-report-kicker">Informe personal</p><h1 id="life-wheel-report-title" tabIndex={-1}>Rueda de la vida</h1><time dateTime={entry.created_at}>{dateFormatter.format(new Date(entry.created_at))}</time></div>
     </header>
     <div className="life-wheel-report-chart"><WheelChart scores={entry.scores} exportMode /></div>
     <div className="life-wheel-report-legend"><span><i /> Evaluación guardada</span><strong>Media: {wheelAverage(entry.scores).toFixed(1)}/10</strong></div>

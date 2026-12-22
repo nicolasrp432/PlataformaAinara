@@ -33,6 +33,8 @@ export default async function LifeWheelPage() {
   ]);
   return (
     <LifeWheelClient
+      userId={user.id}
+      key={user.id}
       entries={(recent.data ?? []) as LifeWheelEntry[]}
       baseline={first.data as LifeWheelEntry | null}
       unavailable={Boolean(recent.error || first.error)}

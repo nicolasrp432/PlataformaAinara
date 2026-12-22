@@ -39,12 +39,12 @@ export function IssueCertificateForm({
         Comprueba de nuevo la finalización y emite el certificado si falta. No
         duplica certificados existentes.
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <select
           name="enrollment"
           required
           aria-label="Alumno y formación completada"
-          className="min-w-0 flex-1 rounded-lg border bg-background p-2 text-sm"
+          className="min-h-11 min-w-0 w-full sm:flex-1 rounded-lg border bg-background p-2 text-sm"
           defaultValue=""
         >
           <option value="" disabled>

@@ -6,9 +6,9 @@ import {
   sendMessage,
   markConversationRead,
   getConversationMessages,
-  listConversations,
 } from "@/lib/services/messaging"
 import { revalidatePath } from "next/cache"
+import { inboxPage } from "./inbox-data"
 import { z } from "zod"
 
 export async function startConversationAction(otherUserId: string) {
@@ -58,6 +58,10 @@ export async function sendMessageAction(conversationId: string, formData: FormDa
   } = await supabase.auth.getUser()
   if (!user) return { error: "No autorizado" }
 
+  const id = z.string().uuid().safeParse(formData.get("id"))
+  if (!id.success || !z.string().uuid().safeParse(conversationId).success || formData.get("owner") !== user.id) {
+    return { error: "Vuelve a abrir la conversación para enviar." }
+  }
   const rawBody = formData.get("body")
   const parsed = messageSchema.safeParse({ body: rawBody })
   if (!parsed.success) {
@@ -66,20 +70,17 @@ export async function sendMessageAction(conversationId: string, formData: FormDa
   }
 
   try {
-    const msg = await sendMessage(conversationId, user.id, parsed.data.body)
-    revalidatePath(`/messages/${conversationId}`)
-    revalidatePath("/messages")
+    const msg = await sendMessage(conversationId, user.id, parsed.data.body, id.data)
     return {
       success: true,
       message: msg,
     }
-  } catch (e) {
-    console.error("[sendMessageAction] error:", e)
-    return { error: e instanceof Error ? e.message : "Error al enviar el mensaje" }
+  } catch {
+    return { error: "No se pudo confirmar el envío. Revisa la conexión y vuelve a intentarlo." }
   }
 }
 
-export async function markConversationReadAction(conversationId: string) {
+export async function markConversationReadAction(conversationId: string, through: string) {
   const supabase = await createClient()
   const {
     data: { user },
@@ -87,15 +88,15 @@ export async function markConversationReadAction(conversationId: string) {
   if (!user) return { error: "No autorizado" }
 
   try {
-    await markConversationRead(conversationId, user.id)
-    revalidatePath("/messages")
+    if (!z.string().uuid().safeParse(conversationId).success || !z.string().datetime({ offset: true }).safeParse(through).success) return { error: "Lectura inválida." }
+    await markConversationRead(conversationId, user.id, through)
     return { success: true }
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Error al marcar como leído" }
   }
 }
 
-const cursorSchema = z.object({ created_at: z.string().datetime({ offset: true }).transform(value => new Date(value).toISOString()),id: z.string().uuid() })
+const cursorSchema = z.object({ created_at: z.string().datetime({ offset: true }),id: z.string().uuid() })
 async function messagePage(conversationId: string,cursor: unknown,direction: "before" | "after") {
   if (!z.string().uuid().safeParse(conversationId).success) return { error: "Conversación inválida",messages: [] }
   const parsed = cursorSchema.safeParse(cursor)
@@ -119,10 +120,13 @@ export async function getOlderMessagesAction(conversationId: string,cursor: { cr
   return messagePage(conversationId,cursor,"before")
 }
 
-export async function listConversationsAction() {
+export async function listConversationsAction(owner: string, search: string, offset: number) {
   const client = await createClient()
   const { data: { user } } = await client.auth.getUser()
   if (!user) return { error: "No autorizado" }
-  try { return { conversations: await listConversations(user.id) } }
+  if (owner !== user.id || typeof search !== "string" || search.length > 100 || !Number.isSafeInteger(offset) || offset < 0) {
+    return { error: "Revisa la búsqueda o vuelve a abrir la bandeja." }
+  }
+  try { return await inboxPage(user.id, search, offset) }
   catch { return { error: "No se pudo actualizar la bandeja." } }
 }

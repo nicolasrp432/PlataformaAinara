@@ -1,3 +1,5 @@
+import { Pagination } from "../pagination"
+import { ADMIN_PAGE_SIZE, parseAdminFilters, type AdminSearchParams } from "@/lib/admin-pagination"
 import { IssueCertificateForm } from "./issue-form";
 import { requireAdmin } from "@/lib/guards";
 import { CertificateDownloadButton } from "@/components/certificates/download-button";
@@ -15,16 +17,24 @@ type CertificateRow = {
   formations: { title: string } | null;
 };
 
-export default async function CertificatesPage() {
+export default async function CertificatesPage({ searchParams }: { searchParams: Promise<AdminSearchParams> }) {
+  const params = await searchParams;
+  const { page, search } = parseAdminFilters(params);
+  const certPage = parseAdminFilters({ page: params.cert }).page;
+  const byCourse = params.by === "course";
+  const from = (page - 1) * ADMIN_PAGE_SIZE;
+  const start = (certPage - 1) * ADMIN_PAGE_SIZE;
   await requireAdmin();
   const supabase = await createClient();
 
-  const { data: completed, error: enrollmentError } = await supabase
+  let query = supabase
     .from("enrollments")
-    .select("user_id,formation_id,profiles(full_name),formations(title)")
-    .eq("status", "completed")
+    .select("user_id,formation_id,completed_at,profiles!inner(full_name),formations!inner(title)", { count: "exact" })
+    .eq("status", "completed");
+  if (search) query = query.ilike(byCourse ? "formations.title" : "profiles.full_name", `%${search}%`);
+  const { data: completed, error: enrollmentError, count } = await query
     .order("completed_at", { ascending: false })
-    .limit(100);
+    .order("id").range(from, from + ADMIN_PAGE_SIZE - 1);
   if (enrollmentError)
     throw new Error("No se pudieron consultar las inscripciones");
   const eligible = (completed ?? []).map((row) => {
@@ -37,7 +47,7 @@ export default async function CertificatesPage() {
     return {
       user_id: row.user_id,
       formation_id: row.formation_id,
-      label: `${profile?.full_name ?? "Alumno"} — ${formation?.title ?? "Formación"}`,
+      label: `${row.completed_at ? new Date(row.completed_at).toLocaleDateString("es-ES") + " · " : ""}${profile?.full_name ?? "Alumno"} — ${formation?.title ?? "Formación"}`,
     };
   });
   const { data: certificates, error: certificateError } = await supabase
@@ -50,7 +60,7 @@ export default async function CertificatesPage() {
     `,
     )
     .order("issued_at", { ascending: false })
-    .limit(100);
+    .order("id").range(start, start + ADMIN_PAGE_SIZE - 1);
 
   if (certificateError)
     throw new Error("No se pudieron consultar los certificados");
@@ -102,14 +112,30 @@ export default async function CertificatesPage() {
                 }
               </p>
               <p className="text-sm text-muted-foreground">
-                Usuarios en los últimos 100 certificados
+                Personas con certificado en esta página
               </p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <IssueCertificateForm enrollments={eligible} />
+      <form className="admin-toolbar">
+        <div className="min-w-0 flex-1">
+          <label htmlFor="filter-eligible">Matrículas completadas</label>
+          <input id="filter-eligible" name="q" type="search" maxLength={80} className="w-full" defaultValue={search} />
+        </div>
+        <div>
+          <label htmlFor="by">Buscar por</label>
+          <select id="by" name="by" defaultValue={byCourse ? "course" : "student"}>
+            <option value="student">Alumno</option><option value="course">Curso</option>
+          </select>
+        </div>
+        <button className="min-h-11 rounded-xl bg-primary px-4 text-primary-foreground">Buscar</button>
+      </form>
+      <Pagination label="Matrículas" path="/admin/certificates" page={page} total={count ?? 0} params={{ q: search, by: byCourse ? "course" : "student", cert: String(certPage) }} />
+      <IssueCertificateForm key={JSON.stringify([search, page, byCourse])} enrollments={eligible} />
+      <h2 className="text-xl font-semibold">Certificados emitidos</h2>
+      <Pagination label="Certificados" path="/admin/certificates" pageKey="cert" page={certPage} total={totalCerts ?? 0} params={{ q: search, by: byCourse ? "course" : "student", page: String(page) }} />
 
       {/* Table */}
       {!certificates || certificates.length === 0 ? (

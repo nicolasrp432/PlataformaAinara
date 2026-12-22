@@ -1,39 +1,119 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import Link from "next/link"
 import { redirect } from "next/navigation"
-import { Compass, NotebookPen, Sun } from "lucide-react"
-import { getAuthUser } from "@/lib/data-access"
-import { Button } from "@/components/ui/button"
-import { UpsellBanner, StatsSection, StatsSkeleton, ContinueLearningSection, ContinueLearningSkeleton, ReflexionCard, ActivityCard, CardSkeleton, QuickActions } from "./sections"
+import { MomentFlow } from "@/components/emotional/moment-flow"
+import { FocusCard } from "@/components/emotional/today"
+import { readEmotionalRecords } from "@/lib/emotional/server"
+import { activeGoal } from "@/lib/emotional/goal-data"
+import Link from "next/link"
+import { Route, ArrowUpRight, Footprints, BookOpen, ChartSpline } from "lucide-react"
+import { skills, isPracticeDue } from "@/lib/practice"
+import { getAuthUser, getUserProfile } from "@/lib/data-access"
 import { CheckoutResultToast } from "@/components/access/checkout-result-toast"
-import { createClient } from "@/lib/supabase/server"
-import { LIFE_AREAS, type LifeWheelEntry } from "@/lib/life-wheel"
+import { ActivityCard, ContinueLearningSection, PracticeCards, QuickActions } from "./sections"
 
-export const metadata: Metadata = { title: "Mi espacio", description: "Tu aprendizaje, tu diario y tu momento presente en un mismo lugar." }
-
-async function LifeWheelSummary({ userId }: { userId: string }) {
-  const supabase = await createClient()
-  const { data } = await supabase.from("life_wheel_entries").select("id,scores,focus,intention,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle()
-  const entry = data as LifeWheelEntry | null
-  const area = LIFE_AREAS.find(area => area.key === entry?.focus)
-  return <section data-tour="dashboard-wheel" className="ainara-wheel-summary">
-    <div className="ainara-summary-icon"><Compass size={28} /></div>
-    <div className="min-w-0 flex-1"><p className="ainara-eyebrow">TU RUEDA DE LA VIDA</p><h2 className="font-display text-2xl">{entry ? `Tu foco: ${area?.label ?? "tu bienestar"}` : "¿Dónde estás hoy?"}</h2><p className="mt-2 break-words text-sm text-muted-foreground">{entry ? entry.intention : "Observa ocho áreas de tu vida, elige una prioridad y transforma esa mirada en un pequeño paso."}</p>{entry && <p className="mt-2 text-xs text-muted-foreground">Última evaluación: {new Date(entry.created_at).toLocaleDateString("es-ES")}</p>}</div>
-    <Button asChild variant="outline" className="shrink-0"><Link href="/rueda-de-la-vida">{entry ? "Revisar mi rueda" : "Explorar mi rueda"}</Link></Button>
-  </section>
+export const metadata: Metadata = {
+  title: "Hoy",
+  description: "Tu aprendizaje, tu diario y tu momento presente en un mismo lugar.",
 }
+
 export default async function DashboardPage() {
   const user = await getAuthUser()
   if (!user) redirect("/login")
-  const userName = user.user_metadata?.first_name || user.user_metadata?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "viajero"
-  return <div className="ainara-dashboard space-y-8">
-    <Suspense fallback={null}><CheckoutResultToast /></Suspense>
-    <header data-tour="dashboard-header" className="ainara-page-header flex flex-wrap items-end justify-between gap-5"><div><p className="ainara-eyebrow"><Sun size={16} /> TU ESPACIO PERSONAL</p><h1>Qué bueno verte, <em>{userName}.</em></h1><p>Un paso a la vez. Hoy también cuenta.</p></div><Button asChild><Link href="/reflexion"><NotebookPen size={16} className="mr-2" />Mi reflexión de hoy</Link></Button></header>
-    <Suspense fallback={<StatsSkeleton />}><StatsSection userId={user.id} /></Suspense>
-    <Suspense fallback={<CardSkeleton height="h-36" />}><LifeWheelSummary userId={user.id} /></Suspense>
-    <div className="grid gap-8 lg:grid-cols-3"><section className="min-w-0 space-y-5 lg:col-span-2"><div className="flex items-center justify-between gap-3"><div><p className="ainara-eyebrow">TU CAMINO</p><h2 className="font-display text-2xl">Sigue donde lo dejaste.</h2></div><Button variant="ghost" size="sm" asChild><Link href="/library">Biblioteca</Link></Button></div><Suspense fallback={<ContinueLearningSkeleton />}><ContinueLearningSection userId={user.id} /></Suspense><QuickActions /></section>
-      <aside className="min-w-0 space-y-5"><div><p className="ainara-eyebrow">TU CONSTANCIA</p><h2 className="font-display text-2xl">Pequeños pasos, huella real.</h2></div><Suspense fallback={<CardSkeleton height="h-28" />}><ReflexionCard userId={user.id} /></Suspense><Suspense fallback={<CardSkeleton height="h-80" />}><ActivityCard userId={user.id} /></Suspense></aside></div>
-    <Suspense fallback={null}><UpsellBanner userId={user.id} /></Suspense>
-  </div>
+  const [profile, intentions, practices, goal] = await Promise.all([
+    getUserProfile(user.id),
+    readEmotionalRecords("intention", 1),
+    readEmotionalRecords("practice"),
+    activeGoal(user.id),
+  ])
+  const due = practices?.find((r) => isPracticeDue(r))?.payload.type
+  const name =
+    profile?.full_name?.trim().split(/\s+/)[0] ||
+    (typeof user.user_metadata?.first_name === "string" ? user.user_metadata.first_name : "")
+  return (
+    <div className="ainara-dashboard mx-auto max-w-6xl space-y-6 [overflow-wrap:anywhere]">
+      <Suspense fallback={null}>
+        <CheckoutResultToast />
+      </Suspense>
+      <FocusCard
+        key={user.id}
+        name={name}
+        owner={user.id}
+        latest={intentions === null ? null : intentions[0]}
+        due={due}
+      >
+        <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <MomentFlow key={user.id} owner={user.id} dashboard />
+        </div>
+        <section
+          aria-label="Para hoy"
+          className="grid min-w-0 grid-cols-2 gap-3 lg:col-start-1 lg:row-start-2"
+        >
+          {[
+            {
+              href: "/entrenador",
+              title: "Entrenador",
+              subtitle: "Ejercicio y reto de hoy",
+              Icon: Footprints,
+              colors: "bg-[#fce9b9] text-[#584116]",
+            },
+            {
+              href: "/acompanamiento",
+              title: "Mi guía",
+              subtitle: goal
+                ? skills[goal.skill].theme +
+                  " · " +
+                  goal.target +
+                  (goal.target === 1 ? " día" : " días") +
+                  " por semana"
+                : "Rueda y objetivo semanal",
+              Icon: Route,
+              colors: "bg-[#deeee3] text-[#1d5645]",
+            },
+            {
+              href: "/mi-mapa/evolucion",
+              title: "Mi evolución",
+              subtitle: "Revisar mi semana",
+              Icon: ChartSpline,
+              colors: "bg-[#ece6f8] text-[#51406f]",
+            },
+            {
+              href: "/library",
+              title: "Academia",
+              subtitle: "Explorar cursos",
+              Icon: BookOpen,
+              colors: "bg-[#e2eef7] text-[#244b61]",
+            },
+          ].map(({ href, title, subtitle, Icon, colors }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-label={title + " · " + subtitle}
+              className={"group rounded-[1.25rem] p-3.5 hover:shadow-sm sm:p-4 " + colors}
+            >
+              <span className="mb-2 flex items-center justify-between" aria-hidden>
+                <Icon size={22} strokeWidth={1.8} />
+                <ArrowUpRight
+                  size={17}
+                  className="opacity-70 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                />
+              </span>
+              <strong className="block text-sm sm:text-base">{title}</strong>
+              <span className="mt-0.5 block text-xs leading-snug">{subtitle}</span>
+            </Link>
+          ))}
+        </section>
+      </FocusCard>
+      <Suspense fallback={<div className="shimmer h-64 rounded-3xl" />}>
+        <ContinueLearningSection userId={user.id} />
+      </Suspense>
+      <Suspense fallback={<div className="shimmer h-48 rounded-2xl" />}>
+        <PracticeCards userId={user.id} />
+      </Suspense>
+      <Suspense fallback={<div className="shimmer h-48 rounded-2xl" />}>
+        <ActivityCard userId={user.id} />
+      </Suspense>
+      <QuickActions userId={user.id} />
+    </div>
+  )
 }

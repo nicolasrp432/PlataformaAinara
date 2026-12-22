@@ -4,8 +4,9 @@ import { lessonResources } from "@/lib/lesson-resources"
 import { cache } from "react"
 import { unstable_cache } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
-import { cacheServiceClient, CACHE_TAGS } from "@/lib/cache"
-import { progressToNextLevel } from "@/lib/utils"
+import { CACHE_TAGS } from "@/lib/cache"
+import { createPublicClient } from "@/lib/supabase/public"
+import { publishedModules, courseProgress, weeklyAwards, type LessonProgress } from "@/lib/learning"
 import {
   hasFullAccess,
   isLessonUnlocked,
@@ -65,307 +66,158 @@ export const getAccessTier = cache(
 
 // ─── Dashboard Data (1 batch en vez de ~8 queries) ─────────────────────
 
+const awardTitles: Record<string, string> = {
+  lesson: "Clase completada",
+  community_reflection: "Participación en la comunidad",
+  daily_reflection: "Entrada de diario",
+  life_wheel: "Rueda de la Vida",
+}
+
 export const getDashboardData = cache(async (userId: string) => {
   const supabase = await createClient()
-
-  // Calcular el lunes de esta semana a las 00:00:00
-  const today = new Date()
-  const dayOfWeek = today.getDay()
-  const daysToSubtract = dayOfWeek === 0 ? 6 : dayOfWeek - 1
-  const mondayOfThisWeek = new Date(today)
-  mondayOfThisWeek.setDate(today.getDate() - daysToSubtract)
-  mondayOfThisWeek.setHours(0, 0, 0, 0)
-
-  // 4 queries en paralelo + el perfil, que ya viene deduplicado por cache()
-  // desde getUserProfile (antes se volvía a pedir aquí con select("*")).
-  const [
-    profile,
-    { count: totalEnrollments },
-    { count: completedEnrollments },
-    { count: lessonsCompleted },
-    { data: currentWeekProgress },
-  ] = await Promise.all([
+  const now = new Date()
+  const monday = new Date(now)
+  monday.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7))
+  monday.setUTCHours(0, 0, 0, 0)
+  const [profile, awards, recent] = await Promise.all([
     getUserProfile(userId),
-    supabase
-      .from("enrollments")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", userId),
-    supabase
-      .from("enrollments")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .not("completed_at", "is", null),
-    supabase
-      .from("user_progress")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("is_completed", true),
-    supabase
-      .from("user_progress")
-      .select("completed_at")
-      .eq("user_id", userId)
-      .eq("is_completed", true)
-      .gte("completed_at", mondayOfThisWeek.toISOString()),
+    supabase.from("xp_awards").select("created_at,amount")
+      .eq("user_id", userId).gte("created_at", monday.toISOString()),
+    supabase.from("xp_awards").select("created_at,source,amount")
+      .eq("user_id", userId).order("created_at", { ascending: false }).limit(3),
   ])
-
-  // Calcular XP por día de la semana: 0=Lunes, ..., 6=Domingo
-  const weeklyXp = [0, 0, 0, 0, 0, 0, 0]
-  if (currentWeekProgress) {
-    currentWeekProgress.forEach((p) => {
-      if (!p.completed_at) return
-      const date = new Date(p.completed_at)
-      const day = date.getDay()
-      const index = day === 0 ? 6 : day - 1
-      weeklyXp[index] += 50
-    })
-  }
-
   return {
-    stats: {
-      formationsInProgress:
-        (totalEnrollments || 0) - (completedEnrollments || 0),
-      formationsCompleted: completedEnrollments || 0,
-      lessonsCompleted: lessonsCompleted || 0,
-      totalXp: profile?.xp ?? 0,
-      currentStreak: profile?.streak_days ?? 0,
-      level: profile?.level || 1,
-      nextLevelProgress: progressToNextLevel(profile?.xp || 0),
-      weeklyXp,
-    },
-    profile,
+    totalXp: profile?.xp ?? 0,
+    currentStreak: profile?.streak_days ?? 0,
+    level: profile?.level || 1,
+    weeklyXp: awards.error ? null : weeklyAwards(awards.data, now),
+    activity: (recent.data ?? []).map(row => ({
+      title: awardTitles[row.source] ?? "Actividad",
+      xp: row.amount,
+      time: formatTimeAgo(row.created_at),
+    })),
   }
 })
 
-export const getFormationsInProgress = cache(async (userId: string) => {
-  const supabase = await createClient()
-
-  type FormationInProgress = {
-    id: string
-    title: string
-    slug: string
-    progress: number
-    lessonsCompleted: number
-    totalLessons: number
-    thumbnailUrl: string | null
-  }
-
-  const { data: enrollments } = await supabase
-    .from("enrollments")
-    .select(
-      `
-      *,
-      formation:formations (
-        id,
-        title,
-        slug,
-        thumbnail_url,
+// La caché compartida no contiene datos de alumnos ni material de clases.
+// Con el cliente anónimo, lesson_catalog excluye borradores incluso para staff.
+const getPublishedFormationsBase = unstable_cache(
+  async () => {
+    const { data, error } = await createPublicClient()
+      .from("formations")
+      .select(`
+        id, title, slug, description, thumbnail_url, difficulty, duration_minutes,
         modules (
-          id,
-          lessons:lesson_catalog (id)
+          id, title, is_published, sort_order,
+          lessons:lesson_catalog (
+            id, title, duration_seconds, is_free, sort_order, xp_reward, content_type
+          )
         )
-      )
-    `
-    )
-    .eq("user_id", userId)
-    .is("completed_at", null)
-    .order("enrolled_at", { ascending: false })
-    .limit(3)
+      `)
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true })
+    if (error) throw new Error("No se pudo consultar el catálogo.", { cause: error })
+    return data.map(formation => ({
+      ...formation,
+      modules: publishedModules(formation.modules ?? []),
+    }))
+  },
+  ["published-curriculum-v2"],
+  { tags: [CACHE_TAGS.formations], revalidate: 300 }
+)
 
-  if (!enrollments || enrollments.length === 0) return []
+export const getPublishedCourses = cache(getPublishedFormationsBase)
 
-  // Recopilar TODOS los lesson IDs de todas las formaciones en 1 sola pasada
-  const allLessonIds: string[] = []
-  const formationLessonMap: Record<string, string[]> = {}
-
-  for (const enrollment of enrollments) {
-    const formation = enrollment.formation as any
-    if (!formation) continue
-    const lessonIds =
-      formation.modules?.flatMap(
-        (mod: any) => mod.lessons?.map((l: any) => l.id) || []
-      ) || []
-    formationLessonMap[formation.id] = lessonIds
-    allLessonIds.push(...lessonIds)
+async function getLearningProgress(userId: string, lessonIds?: string[]) {
+  const supabase = await createClient()
+  const progress = new Map<string, LessonProgress>()
+  // Evitar tanto el límite de filas de PostgREST como una URL con miles de UUID.
+  const size = 500
+  for (let offset = 0; ; offset += size) {
+    const query = supabase.from("user_progress")
+      .select("lesson_id,is_completed,updated_at,completed_at,last_position_seconds,watched_seconds")
+      .eq("user_id", userId).order("lesson_id").range(offset, offset + size - 1)
+    if (lessonIds && lessonIds.length <= 100) query.in("lesson_id", lessonIds)
+    const { data, error } = await query
+    if (error) throw new Error("No se pudo consultar el progreso.", { cause: error })
+    for (const row of data) progress.set(row.lesson_id, row)
+    if (data.length < size) return progress
   }
+}
 
-  // 1 SOLA query para obtener progreso de TODAS las lecciones (elimina N+1)
-  let completedLessonIds: string[] = []
-  if (allLessonIds.length > 0) {
-    const { data: progress } = await supabase
-      .from("user_progress")
-      .select("lesson_id")
-      .eq("user_id", userId)
-      .in("lesson_id", allLessonIds)
-      .eq("is_completed", true)
-    completedLessonIds = progress?.map((p) => p.lesson_id) || []
-  }
-
-  // Constant-time lookup when catalogs contain many lessons.
-  const completedSet = new Set(completedLessonIds)
-  // Calcular progreso por formación en JS (sin queries adicionales)
-  return enrollments
-    .map((enrollment) => {
-      const formation = enrollment.formation as any
-      if (!formation) return null
-
-      const lessonIds = formationLessonMap[formation.id] || []
-      const totalLessons = lessonIds.length
-      const completed = lessonIds.filter((id) =>
-        completedSet.has(id)
-      ).length
-
-      return {
-        id: formation.id,
-        title: formation.title,
-        slug: formation.slug,
-        progress:
-          totalLessons > 0 ? Math.round((completed / totalLessons) * 100) : 0,
-        lessonsCompleted: completed,
-        totalLessons,
-        thumbnailUrl: formation.thumbnail_url,
-      }
-    })
-    .filter((formation): formation is FormationInProgress => formation !== null)
+const getLearningData = cache(async (userId: string) => {
+  const supabase = await createClient()
+  const [courses, tier, enrollments, progress] = await Promise.all([
+    getPublishedCourses(),
+    getAccessTier(userId),
+    supabase.from("enrollments").select("formation_id,enrolled_at").eq("user_id", userId),
+    getLearningProgress(userId),
+  ])
+  if (enrollments.error) throw new Error("No se pudieron consultar tus cursos.", { cause: enrollments.error })
+  const enrolled = new Map(enrollments.data.map(row => [row.formation_id, row.enrolled_at]))
+  return courses.map(formation => {
+    const lessons = formation.modules.flatMap(module => module.lessons)
+    const summary = courseProgress(lessons, progress, (lesson, lessonIndex) =>
+      isLessonUnlocked({ tier, lessonIndex, isFree: lesson.is_free }))
+    return {
+      ...formation,
+      ...summary,
+      hasFullAccess: hasFullAccess(tier),
+      lessonsCount: lessons.length,
+      isEnrolled: enrolled.has(formation.id),
+      lastActive: summary.lastActive || Date.parse(enrolled.get(formation.id)) || 0,
+    }
+  })
 })
 
-export const getRecentActivity = cache(async (userId: string) => {
-  const supabase = await createClient()
+/** Candidate titles come from the public catalog. Reuse lesson access and completion rules. */
+export const getPathLessons = cache(async (userId:string) => {
+  const courses=await getLearningData(userId)
+  return courses.flatMap(course=>{
+    const available=new Set(course.unlockedLessons)
+    const completed=new Set(course.completedLessons)
+    return course.modules.flatMap(module=>module.lessons
+      .filter(lesson=>available.has(lesson.id)&&!completed.has(lesson.id))
+      .map(lesson=>({
+        title:lesson.title,course:course.title as string,courseId:course.id as string,enrolled:course.isEnrolled,slug:course.slug as string,id:lesson.id,
+        seconds:lesson.duration_seconds??0,
+        started:course.isEnrolled && course.nextLesson?.id===lesson.id,
+      })))
+  })
+})
 
-  const { data: progress } = await supabase
-    .from("user_progress")
-    .select("*, lesson:lessons(id, title)")
-    .eq("user_id", userId)
-    .eq("is_completed", true)
-    .order("completed_at", { ascending: false })
-    .limit(5)
-
-  if (!progress) return []
-
-  return progress.map((p) => ({
-    type: "lesson_completed" as const,
-    title: `Completaste: ${(p.lesson as any)?.title || "Lección"}`,
-    xp: 50,
-    time: formatTimeAgo(p.completed_at),
+export const getLibraryFormations = cache(async (userId: string) => {
+  const courses = await getLearningData(userId)
+  return courses.map(course => ({
+    id: course.id as string,
+    title: course.title as string,
+    slug: course.slug as string,
+    description: course.description as string | null,
+    thumbnailUrl: course.thumbnail_url as string | null,
+    difficulty: course.difficulty as string | null,
+    duration: course.duration_minutes as number | null,
+    lessonsCount: course.lessonsCount,
+    formats: [...new Set(course.modules.flatMap(module => module.lessons.map(lesson => lesson.content_type ?? "video")))],
+    unlockedCount: course.unlockedLessons.length,
+    completedCount: course.completedLessons.length,
+    progress: course.progress,
+    isEnrolled: course.isEnrolled,
+    isCompleted: course.isCompleted,
+    nextLesson: course.nextLesson,
+    lastActive: course.lastActive,
   }))
 })
 
-// ─── Library Data ──────────────────────────────────────────────────────
-
-/**
- * Base COMPARTIDA del catálogo: formaciones publicadas + ids de sus lecciones.
- * Idéntica para todos los usuarios → cacheada CROSS-REQUEST con unstable_cache
- * (service-role, sin cookies). Se procesa 1 sola vez y se reutiliza para todos
- * hasta que un admin edite contenido (revalidateTag(CACHE_TAGS.formations)).
- */
-const getPublishedFormationsBase = unstable_cache(
-  async () => {
-    const supabase = cacheServiceClient()
-
-    const { data: formations, error } = await supabase
-      .from("formations")
-      .select(
-        `
-      *,
-      modules (
-        id,
-        lessons:lesson_catalog (id)
-      )
-    `
-      )
-      .eq("is_published", true)
-      .order("sort_order", { ascending: true })
-
-    if (error || !formations) return []
-
-    // Pre-calcular ids de lecciones por formación (evita recalcular por request)
-    return formations.map((f) => ({
-      ...f,
-      _lessonIds:
-        (f.modules as any[])?.flatMap(
-          (mod: any) => mod.lessons?.map((l: any) => l.id) || []
-        ) || [],
-    }))
-  },
-  ["published-formations-base"],
-  { tags: [CACHE_TAGS.formations] }
-)
-
-export const getLibraryFormations = cache(
-  async (userId: string | null) => {
-    // Contenido compartido (cacheado cross-request)
-    const formations = await getPublishedFormationsBase()
-    if (formations.length === 0) return []
-
-    // Overlay por-usuario (NO cacheado cross-request: cambia por persona y debe
-    // verse al instante). Sigue deduplicado por request vía React.cache.
-    let enrollments: any[] = []
-    let completedLessonIds: string[] = []
-
-    if (userId) {
-      const supabase = await createClient()
-      // 2 queries en paralelo en vez de N+1
-      const allLessonIds = formations.flatMap((f) => f._lessonIds)
-
-      const [enrollmentsRes, progressRes] = await Promise.all([
-        supabase
-          .from("enrollments")
-          .select("formation_id, status")
-          .eq("user_id", userId),
-        allLessonIds.length > 0
-          ? supabase
-              .from("user_progress")
-              .select("lesson_id")
-              .eq("user_id", userId)
-              .in("lesson_id", allLessonIds)
-              .eq("is_completed", true)
-          : Promise.resolve({ data: [] }),
-      ])
-
-      enrollments = enrollmentsRes.data || []
-      completedLessonIds =
-        (progressRes.data as any[])?.map((p: any) => p.lesson_id) || []
-    }
-
-    const completedSet = new Set(completedLessonIds)
-    const enrollmentByFormation = new Map(enrollments.map(entry => [entry.formation_id, entry]))
-    return formations.map((formation) => {
-      const lessonIds = formation._lessonIds
-      const lessonsCount = lessonIds.length
-
-      const enrollment = enrollmentByFormation.get(formation.id)
-      const isEnrolled = !!enrollment
-
-      const completed = isEnrolled
-        ? lessonIds.filter((id: string) => completedSet.has(id)).length
-        : 0
-      const progress =
-        isEnrolled && lessonsCount > 0
-          ? Math.round((completed / lessonsCount) * 100)
-          : 0
-
-      return {
-        id: formation.id,
-        title: formation.title,
-        slug: formation.slug,
-        description: formation.description,
-        thumbnailUrl: formation.thumbnail_url,
-        difficulty: formation.difficulty || "beginner",
-        duration: formation.duration_minutes || 0,
-        lessonsCount,
-        isPremium: formation.is_premium,
-        isPublished: formation.is_published,
-        progress,
-        isEnrolled,
-        isCompleted: enrollment?.status === "completed",
-      }
-    })
-  }
-)
+export const getFormationBySlug = cache(async (slug: string, userId: string) => {
+  const courses = await getLearningData(userId)
+  return courses.find(course => course.slug === slug)
+})
 
 // Categorías: RLS público (USING true) y casi nunca cambian → cache cross-request.
 export const getCategories = unstable_cache(
   async () => {
-    const supabase = cacheServiceClient()
+    const supabase = createPublicClient()
     const { data } = await supabase
       .from("categories")
       .select("*")
@@ -428,131 +280,6 @@ export const getReflections = cache(async () => {
   }))
 })
 
-// ─── Formation Detail (replaces inline getFormation) ───────────────────
-
-export const getFormationBySlug = cache(
-  async (slug: string, userId: string | null) => {
-    const supabase = await createClient()
-
-    const [
-      { data: formation, error },
-      tier,
-    ] = await Promise.all([
-      supabase
-        .from("formations")
-        .select(`
-        *,
-        modules (
-          id,
-          title,
-          description,
-          sort_order,
-          lessons (
-            id,
-            title,
-            description,
-            duration_seconds,
-            video_url,
-            is_free,
-            sort_order
-          )
-        )
-      `)
-        .eq("slug", slug)
-        .eq("is_published", true)
-        .single(),
-      getAccessTier(userId),
-    ])
-
-    if (error || !formation) return null
-
-    // Sort modules and lessons by sort_order
-    formation.modules = formation.modules
-      ?.sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id)))
-      .map((mod: any) => ({
-        ...mod,
-        lessons:
-          mod.lessons?.sort(
-            (a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id))
-          ) || [],
-      })) || []
-
-    // Índice global de cada lección dentro de la formación aplanada: el
-    // candado se decide por la posición en el temario completo.
-    const flatLessons: any[] = formation.modules.flatMap(
-      (mod: any) => mod.lessons ?? []
-    )
-    const indexByLessonId = new Map<string, number>(
-      flatLessons.map((les: any, i: number) => [les.id, i])
-    )
-
-    const withLocks = <T extends object>(base: T) => ({
-      ...base,
-      tier,
-      hasFullAccess: hasFullAccess(tier),
-      /** ids de las lecciones que este usuario puede abrir ahora mismo. */
-      unlockedLessons: flatLessons
-        .filter((les: any) =>
-          isLessonUnlocked({
-            tier,
-            lessonIndex: indexByLessonId.get(les.id) ?? 0,
-            isFree: les.is_free,
-          })
-        )
-        .map((les: any) => les.id as string),
-    })
-
-    // If no user, return formation without enrollment data
-    if (!userId) {
-      return withLocks({
-        ...formation,
-        isEnrolled: false,
-        progress: 0,
-        completedLessons: [] as string[],
-      })
-    }
-
-    // Parallel: enrollment + progress in 1 batch
-    const lessonIds =
-      formation.modules?.flatMap(
-        (mod: any) => mod.lessons?.map((l: any) => l.id) || []
-      ) || []
-
-    const [{ data: enrollment }, progressRes] = await Promise.all([
-      supabase
-        .from("enrollments")
-        .select("*")
-        .eq("user_id", userId)
-        .eq("formation_id", formation.id)
-        .single(),
-      lessonIds.length > 0
-        ? supabase
-            .from("user_progress")
-            .select("lesson_id")
-            .eq("user_id", userId)
-            .in("lesson_id", lessonIds)
-            .eq("is_completed", true)
-        : Promise.resolve({ data: [] as any[] }),
-    ])
-
-    const isEnrolled = !!enrollment
-    const completedLessons =
-      (progressRes.data as any[])?.map((p: any) => p.lesson_id) || []
-    const totalLessons = lessonIds.length
-    const progress =
-      isEnrolled && totalLessons > 0
-        ? Math.round((completedLessons.length / totalLessons) * 100)
-        : 0
-
-    return withLocks({
-      ...formation,
-      isEnrolled,
-      progress,
-      completedLessons,
-    })
-  }
-)
-
 // ─── Lesson Page Data (replaces inline getLessonData) ──────────────────
 
 /** Lección de pago a la que el usuario aún no tiene acceso. */
@@ -567,92 +294,41 @@ export const getLessonPageData = cache(
   async (slug: string, lessonId: string, userId: string) => {
     const supabase = await createClient()
 
-    // 1. Get formation structure + user access tier in parallel
-    const [{ data: formation, error: formationError }, tier] = await Promise.all([
-      supabase
-        .from("formations")
-        .select(`
-        id, title, slug,
-        modules (
-          id, title, sort_order,
-          lessons:lesson_catalog (
-            id, title, duration_seconds, is_free, sort_order, xp_reward, content_type
-          )
-        )
-      `)
-        .eq("slug", slug)
-        .single(),
-      getAccessTier(userId),
-    ])
+    const [courses, tier] = await Promise.all([getPublishedCourses(), getAccessTier(userId)])
+    const formation = courses.find(course => course.slug === slug)
+    if (!formation) return null
 
-    if (formationError || !formation) return null
+    const allLessons = formation.modules.flatMap(module =>
+      module.lessons.map(lesson => ({ ...lesson, module }))
+    )
+    const currentIndex = allLessons.findIndex(lesson => lesson.id === lessonId)
+    if (currentIndex === -1) return null
+    const metadata = allLessons[currentIndex]
+    const currentModule = metadata.module
+    const previousLesson = allLessons[currentIndex - 1]
+    const nextLesson = allLessons[currentIndex + 1]
 
-    // Sort modules and lessons
-    formation.modules = formation.modules
-      ?.sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id)))
-      .map((mod: any) => ({
-        ...mod,
-        lessons:
-          mod.lessons?.sort(
-            (a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id))
-          ) || [],
-      })) || []
-
-    // Flatten all lessons
-    const allLessons: any[] = []
-    formation.modules.forEach((mod: any) => {
-      mod.lessons.forEach((les: any) => {
-        allLessons.push({ ...les, module: mod })
-      })
-    })
-
-    // Find current, previous, next
-    let currentLesson: any = null
-    let currentModule: any = null
-    let previousLesson: any = null
-    let nextLesson: any = null
-
-    let currentIndex = -1
-
-    for (let i = 0; i < allLessons.length; i++) {
-      if (allLessons[i].id === lessonId) {
-        currentLesson = allLessons[i]
-        currentModule = allLessons[i].module
-        currentIndex = i
-        if (i > 0) previousLesson = allLessons[i - 1]
-        if (i < allLessons.length - 1) nextLesson = allLessons[i + 1]
-        break
-      }
-    }
-
-    if (!currentLesson) return null
-
-    // ── Candado de la lección (antes de consultar contenido, progreso y comentarios) ──
-    // La inscripción ya no da acceso al contenido: la da la suscripción.
-    // Un usuario gratuito abre la primera lección de cualquier formación
-    // (más las marcadas explícitamente como `is_free`); el resto queda
-    // bloqueado hasta que pague. Verificar aquí evita 5 queries innecesarias
-    // cuando la lección está bloqueada.
+    // Los candados se comprueban antes de solicitar el contenido privado.
     if (!isLessonUnlocked({
       tier,
       lessonIndex: currentIndex,
-      isFree: currentLesson.is_free,
+      isFree: metadata.is_free,
     })) {
       const lockedPayload: LockedLessonPayload = {
         locked: true,
         formationSlug: formation.slug as string,
         formationTitle: formation.title as string,
-        lessonTitle: currentLesson.title as string,
+        lessonTitle: metadata.title,
       }
       return lockedPayload
     }
 
     // 2. Parallel: lesson content + user progress + comments (3 queries → 1 batch)
-    const lessonIds = allLessons.map((l) => l.id)
+    const lessonIds = allLessons.map(lesson => lesson.id)
 
     const [
       { data: content, error: contentError },
-      { data: userProgress },
+      progress,
       { data: rawComments },
     ] = await Promise.all([
       supabase
@@ -660,11 +336,7 @@ export const getLessonPageData = cache(
         .select("description,video_url,transcript,resources")
         .eq("id", lessonId)
         .single(),
-      supabase
-        .from("user_progress")
-        .select("lesson_id, is_completed, watched_seconds,last_position_seconds")
-        .eq("user_id", userId)
-        .in("lesson_id", lessonIds),
+      getLearningProgress(userId, lessonIds),
       supabase
         .from("reflections")
         .select("id, content, created_at, user_id, parent_id")
@@ -672,8 +344,11 @@ export const getLessonPageData = cache(
         .order("created_at", { ascending: true }),
     ])
 
-    if (contentError || !content) return null
-    currentLesson = { ...currentLesson, ...content }
+    if (contentError && contentError.code !== "PGRST116") {
+      throw new Error("No se pudo cargar el material de la clase.", { cause: contentError })
+    }
+    if (!content) return null
+    const currentLesson = { ...metadata, ...content }
 
     // Fetch comment author profiles + reactions in parallel
     const commentIds = (rawComments || []).map((c) => c.id)
@@ -746,47 +421,23 @@ export const getLessonPageData = cache(
 
     const comments = rootComments
 
-    const completedLessons =
-      userProgress?.filter((p) => p.is_completed).map((p) => p.lesson_id) || []
-    const completedLessonSet = new Set(completedLessons)
-    const currentProgress = userProgress?.find(
-      (p) => p.lesson_id === lessonId
-    )
-
-    // Índice global de cada lección dentro del temario aplanado. El candado
-    // depende de la posición en la formación entera, no dentro del módulo,
-    // así que se resuelve una sola vez y se consulta por id.
-    const indexByLessonId = new Map<string, number>(
-      allLessons.map((les: any, i: number) => [les.id, i])
-    )
-
-    // Build curriculum with completion + lock status
-    const curriculum = formation.modules.map(
-      (mod: any, modIndex: number) => ({
-        id: mod.id,
-        title: mod.title,
-        order: modIndex + 1,
-        lessons: mod.lessons.map((les: any) => ({
-          id: les.id,
-          title: les.title,
-          isCompleted: completedLessonSet.has(les.id),
-          isCurrent: les.id === lessonId,
-          isLocked: !isLessonUnlocked({
-            tier,
-            lessonIndex: indexByLessonId.get(les.id) ?? 0,
-            isFree: les.is_free,
-          }),
-        })),
-      })
-    )
-
-    const nextLessonUnlocked = nextLesson
-      ? isLessonUnlocked({
-          tier,
-          lessonIndex: currentIndex + 1,
-          isFree: nextLesson.is_free,
-        })
-      : false
+    const summary = courseProgress(allLessons, progress, (lesson, lessonIndex) =>
+      isLessonUnlocked({ tier, lessonIndex, isFree: lesson.is_free }))
+    const completedLessonSet = new Set(summary.completedLessons)
+    const unlocked = new Set(summary.unlockedLessons)
+    const currentProgress = progress.get(lessonId)
+    const curriculum = formation.modules.map((mod, modIndex) => ({
+      id: mod.id,
+      title: mod.title,
+      order: modIndex + 1,
+      lessons: mod.lessons.map(lesson => ({
+        id: lesson.id,
+        title: lesson.title,
+        isCompleted: completedLessonSet.has(lesson.id),
+        isCurrent: lesson.id === lessonId,
+        isLocked: !unlocked.has(lesson.id),
+      })),
+    }))
 
     return {
       lesson: {
@@ -806,10 +457,7 @@ export const getLessonPageData = cache(
       module: {
         id: currentModule.id,
         title: currentModule.title,
-        order:
-          formation.modules.findIndex(
-            (m: any) => m.id === currentModule.id
-          ) + 1,
+        order: formation.modules.indexOf(currentModule) + 1,
       },
       formation: {
         id: formation.id,
@@ -824,10 +472,11 @@ export const getLessonPageData = cache(
         ? {
             id: nextLesson.id,
             title: nextLesson.title,
-            isLocked: !nextLessonUnlocked,
+            isLocked: !unlocked.has(nextLesson.id),
           }
         : null,
-      completedCount: completedLessons.length,
+      completedCount: summary.completedLessons.length,
+      progressPercent: summary.progress,
       totalCount: allLessons.length,
       /** Si es false, esta lección es la muestra gratuita y lo siguiente está de pago. */
       hasFullAccess: hasFullAccess(tier),
@@ -851,18 +500,19 @@ export interface QuestData {
   todayHasJournal: boolean
   todayHasLesson: boolean
   todayHasCommunityPost: boolean
+  todayXp: Record<string, number> | null
   latestWheel: {
     focus: string
-    intention: string
     createdAt: string
   } | null
   activeFormation: {
     title: string
     slug: string
+    lessonId: string
   } | null
 }
 
-export const getQuestData = cache(async (userId: string): Promise<QuestData> => {
+export const getQuestData = cache(async (userId: string, loadRoutine = true): Promise<QuestData> => {
   const supabase = await createClient()
   const now = new Date()
   const today = now.toISOString().slice(0, 10)
@@ -878,12 +528,14 @@ export const getQuestData = cache(async (userId: string): Promise<QuestData> => 
     { data: wheelRows, count: lifeWheelCount },
     { count: todayLessonsCount },
     { count: todayCommunityCount },
-    { data: activeEnrollments },
+    library,
+    awards,
   ] = await Promise.all([
     getUserProfile(userId),
     supabase
       .from("reflections")
       .select("*", { count: "exact", head: true })
+      .eq("is_public", true).is("parent_id", null).is("lesson_id", null)
       .eq("user_id", userId),
     supabase
       .from("user_progress")
@@ -898,58 +550,50 @@ export const getQuestData = cache(async (userId: string): Promise<QuestData> => 
       .from("daily_reflections")
       .select("*", { count: "exact", head: true })
       .eq("user_id", userId),
-    supabase
+    loadRoutine ? supabase
       .from("daily_reflections")
       .select("id")
       .eq("user_id", userId)
       .eq("entry_date", today)
-      .maybeSingle(),
+      .maybeSingle() : {data: null},
     supabase
       .from("life_wheel_entries")
-      .select("focus, intention, created_at", { count: "exact" })
+      .select("focus, created_at", { count: "exact" })
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(1),
-    supabase
+    loadRoutine ? supabase
       .from("user_progress")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .eq("is_completed", true)
-      .gte("completed_at", startOfTodayISO),
-    supabase
+      .gte("completed_at", startOfTodayISO) : {count: null},
+    loadRoutine ? supabase
       .from("reflections")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
       .eq("is_public", true)
       .is("parent_id", null)
-      .gte("created_at", startOfTodayISO),
-    supabase
-      .from("enrollments")
-      .select("formation:formations (title, slug)")
-      .eq("user_id", userId)
-      .is("completed_at", null)
-      .order("enrolled_at", { ascending: false })
-      .limit(1),
+      .is("lesson_id", null)
+      .gte("created_at", startOfTodayISO) : {count: null},
+    loadRoutine ? getLibraryFormations(userId) : [],
+    loadRoutine ? supabase.from("xp_awards").select("source,amount")
+      .eq("user_id", userId).gte("created_at", startOfTodayISO) : {data: [], error: null},
   ])
 
   const latestWheelRow = wheelRows?.[0]
   const latestWheel = latestWheelRow
     ? {
         focus: latestWheelRow.focus as string,
-        intention: (latestWheelRow.intention as string) || "",
         createdAt: latestWheelRow.created_at as string,
       }
     : null
 
-  const firstEnrollment = activeEnrollments?.[0] as
-    | { formation: { title: string; slug: string } | { title: string; slug: string }[] | null }
-    | undefined
-  const rawFormation = firstEnrollment?.formation
-  const formationObj = Array.isArray(rawFormation) ? rawFormation[0] : rawFormation
-  const activeFormation =
-    formationObj?.title && formationObj?.slug
-      ? { title: formationObj.title, slug: formationObj.slug }
-      : null
+  const active = library.filter(course => course.isEnrolled && course.nextLesson)
+    .sort((a, b) => b.lastActive - a.lastActive)[0]
+  const activeFormation = active?.nextLesson
+    ? { title: active.title, slug: active.slug, lessonId: active.nextLesson.id }
+    : null
 
   return {
     level: profile?.level || 1,
@@ -962,6 +606,10 @@ export const getQuestData = cache(async (userId: string): Promise<QuestData> => 
     lifeWheelCount: lifeWheelCount || 0,
     hasReflection: (reflexCount || 0) > 0,
     hasCompletedLesson: (lessonsCount || 0) > 0,
+    todayXp: awards.error ? null : awards.data.reduce<Record<string, number>>((totals, award) => {
+      totals[award.source] = (totals[award.source] ?? 0) + award.amount
+      return totals
+    }, {}),
     todayHasJournal: Boolean(todayJournal),
     todayHasLesson: (todayLessonsCount || 0) > 0,
     todayHasCommunityPost: (todayCommunityCount || 0) > 0,

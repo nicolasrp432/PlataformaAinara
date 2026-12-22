@@ -56,44 +56,23 @@ export async function updatePrivacySettings(formData: FormData) {
   const { error } = await supabase
     .from("profiles")
     .update(parsed.data)
-    .eq("id", user.id)
+    .eq("id", user.id).select("id").single()
 
-  if (error) return { error: error.message }
+  if (error) return { error: "No pudimos guardar tu privacidad." }
 
   revalidatePath("/profile/settings")
   return { success: true }
 }
 
-/**
- * Solicitud de supresión de cuenta (art. 17 RGPD).
- *
- * Suspende el acceso de inmediato y deja constancia de la solicitud, para que
- * el borrado efectivo sea auditable y tenga plazo. Antes solo marcaba el perfil
- * como `suspended` sin registrar nada, así que no había forma de saber quién
- * había pedido la baja ni cuándo.
- */
+// A pending request is independent of payment and subscription status.
 export async function requestAccountDeactivation(reason?: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: "No autenticado." }
-
-  const { error } = await supabase
-    .from("profiles")
-    .update({ access_status: "suspended" })
-    .eq("id", user.id)
-
-  if (error) return { error: error.message }
-
-  // Registro de la solicitud. Si la migración 0016 aún no se ha aplicado, esto
-  // falla en silencio: la suspensión ya surtió efecto y no tiene sentido
-  // bloquear al usuario por ello.
-  const { error: requestError } = await supabase
-    .from("deletion_requests")
-    .insert({ user_id: user.id, reason: reason?.slice(0, 500) || null })
-
-  if (requestError) {
-    console.error("No se pudo registrar la solicitud de borrado:", requestError.message)
-  }
+  const { data, error } = await supabase.rpc("request_account_deletion", {
+    p_reason: typeof reason === "string" ? reason.slice(0, 500) : null,
+  })
+  if (error || !data) return { error: "No se pudo registrar la baja. Reintenta o escribe a soporte." }
 
   // Aviso a administración para ejecutar el borrado dentro de plazo.
   try {
@@ -116,7 +95,18 @@ export async function requestAccountDeactivation(reason?: string) {
     console.error("No se pudo avisar a los administradores:", err)
   }
 
-  revalidatePath("/profile")
+  revalidatePath("/", "layout")
+  return { success: true }
+}
+
+export async function saveDailyPhrase(enabled: boolean) {
+  if (typeof enabled !== "boolean") return { error: "Preferencia inválida." }
+  const db = await createClient()
+  const { data: { user } } = await db.auth.getUser()
+  if (!user) return { error: "Inicia sesión de nuevo." }
+  const { error } = await db.from("profiles").update({ daily_phrase_enabled: enabled })
+    .eq("id", user.id).select("id").single()
+  if (error) return { error: "No se pudo actualizar la preferencia. Inténtalo de nuevo." }
   revalidatePath("/profile/settings")
   return { success: true }
 }

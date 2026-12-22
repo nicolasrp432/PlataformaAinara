@@ -35,14 +35,11 @@ export async function POST(req: NextRequest) {
       ),
     );
     if (limited) return limited;
-    const { error } = await client
-      .from("mentorship_requests")
-      .insert({
-        user_id: user.id,
-        mentor_id: parsed.data.mentorId ?? null,
-        notes: parsed.data.notes,
-      });
-    if (error)
+    const { data, error } = await client.rpc("request_mentorship_once", {
+      p_mentor_id: parsed.data.mentorId ?? null,
+      p_notes: parsed.data.notes,
+    });
+    if (error || !data)
       return NextResponse.json(
         { error: "No se pudo guardar tu solicitud. Inténtalo de nuevo." },
         { status: 503 },

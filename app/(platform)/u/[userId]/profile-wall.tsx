@@ -59,6 +59,7 @@ export function ProfileWall({
 
     const formData = new FormData()
     formData.set("content", trimmed)
+    formData.set("owner", currentUserId)
 
     const optimistic: ProfileComment = {
       id: `temp-${Date.now()}`,
@@ -78,7 +79,7 @@ export function ProfileWall({
     setText("")
 
     startTransition(async () => {
-      const result = await addProfileCommentAction(profileId, formData)
+      const result = await addProfileCommentAction(profileId, formData).catch(() => ({error:"No se pudo publicar el comentario."}))
       if (result?.error) {
         toast.error(result.error)
         setComments((prev) => prev.filter((c) => c.id !== optimistic.id))
@@ -91,11 +92,12 @@ export function ProfileWall({
   }
 
   const handleDelete = (commentId: string) => {
+    if (!window.confirm("¿Eliminar este comentario del muro?")) return
     const previous = comments
     setComments((prev) => prev.filter((c) => c.id !== commentId))
 
     startTransition(async () => {
-      const result = await deleteProfileCommentAction(commentId, profileId)
+      const result = await deleteProfileCommentAction(commentId, profileId).catch(() => ({error:"No se pudo eliminar el comentario."}))
       if (result?.error) {
         toast.error(result.error)
         setComments(previous)
@@ -110,7 +112,7 @@ export function ProfileWall({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-4 w-4 text-primary-strong" aria-hidden="true" />
-          <h2 className="font-display text-xl font-medium text-foreground">Muro</h2>
+          <h2 className="font-display text-xl font-medium text-foreground">Muro de la comunidad</h2>
         </div>
         <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
           {comments.length}
@@ -125,14 +127,15 @@ export function ProfileWall({
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={2}
-            placeholder="Deja un mensaje en el muro…"
-            aria-label="Deja un mensaje en el muro"
+            placeholder="Escribir en el muro de la comunidad…"
+            aria-label="Escribir en el muro de la comunidad"
             maxLength={1000}
             required
             disabled={isPending}
-            className="min-h-[76px] resize-none rounded-2xl border-border/40 bg-secondary/50 px-3.5 py-2.5 text-sm focus-visible:bg-card"
+            className="min-h-[76px] resize-none rounded-2xl border-border/40 bg-secondary/50 px-3.5 py-2.5 text-base focus-visible:bg-card"
           />
-          <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">Quienes visiten este perfil en Comunidad podrán leer tu comentario y ver tu nombre.</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             {text.length > 0 ? (
               <span className="text-3xs tabular-nums text-muted-foreground">
                 {text.length}/1000
@@ -144,14 +147,14 @@ export function ProfileWall({
               type="submit"
               size="sm"
               disabled={isPending || !text.trim()}
-              className="h-9 gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-accent"
+              className="min-h-11 gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-accent"
             >
               {isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               ) : (
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              Publicar
+              Publicar en el muro
             </Button>
           </div>
         </form>
@@ -206,7 +209,7 @@ export function ProfileWall({
                           onClick={() => handleDelete(comment.id)}
                           aria-label="Eliminar mensaje"
                           title="Eliminar"
-                          className="rounded-md p-1 text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          className="grid min-h-11 min-w-11 place-items-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

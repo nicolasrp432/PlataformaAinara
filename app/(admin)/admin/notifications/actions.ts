@@ -1,7 +1,6 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendAdminCampaign } from "@/lib/services/notifications";
 import { revalidatePath } from "next/cache";
 import { validNotificationLink } from "@/lib/notification-link";
@@ -34,7 +33,7 @@ const campaignSchema = z.object({
   audienceValue: z.string().optional(),
 });
 
-export async function sendCampaignAction(formData: FormData) {
+async function parseCampaign(formData: FormData) {
   const user = await requireAdmin();
   if (!user) return { error: "No autorizado" };
 
@@ -86,15 +85,30 @@ export async function sendCampaignAction(formData: FormData) {
     audience = { type: "user_ids", value: [...new Set(ids)] };
   }
 
+  return { campaign: { audience, title, body, link: link || undefined, adminId: user.id, requestId } };
+}
+
+export async function previewCampaign(formData: FormData) {
+  const { campaign, error } = await parseCampaign(formData);
+  if (!campaign) return { error };
+  const db = await createClient();
+  const { audience } = campaign;
+  const opts = { count: "exact", head: true } as const;
+  let query = db.from("profiles").select("id", opts);
+  if (audience.type === "role") query = query.eq("role", audience.value);
+  if (audience.type === "user_ids") query = query.in("id", audience.value);
+  const result = audience.type === "formation" ? await db.from("profiles")
+    .select("id,enrollments!inner(formation_id)", opts).eq("enrollments.formation_id", audience.value) : await query;
+  if (result.error || result.count == null) return { error: "No pudimos comprobar la audiencia." };
+  if (!result.count) return { error: "La audiencia está vacía." };
+  return { count: result.count };
+}
+
+export async function sendCampaignAction(formData: FormData) {
+  const { campaign, error } = await parseCampaign(formData);
+  if (!campaign) return { error };
   try {
-    const result = await sendAdminCampaign({
-      audience,
-      title,
-      body,
-      link: link || undefined,
-      adminId: user.id,
-      requestId,
-    });
+    const result = await sendAdminCampaign(campaign);
     revalidatePath("/admin/notifications");
     return { success: true, recipientCount: result.recipientCount };
   } catch {
@@ -109,7 +123,7 @@ export async function getNotificationCampaigns() {
   const user = await requireAdmin();
   if (!user) return [];
 
-  const admin = supabaseAdmin();
+  const admin = await createClient();
   const { data } = await admin
     .from("notification_campaigns")
     .select("id, title, body, audience, recipient_count, sent_at, channel")
@@ -123,7 +137,7 @@ export async function getFormationsForAudience() {
   const user = await requireAdmin();
   if (!user) return [];
 
-  const admin = supabaseAdmin();
+  const admin = await createClient();
   const { data } = await admin
     .from("formations")
     .select("id, title")

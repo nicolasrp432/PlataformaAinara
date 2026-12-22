@@ -39,22 +39,12 @@ export default function CookiesPage() {
             </td>
             <td>Sesión / hasta cierre de sesión</td>
           </tr>
-          <tr>
-            <td><code>x-user-access</code></td>
-            <td>
-              Recuerda tu rol y el estado de tu suscripción para no consultar la
-              base de datos en cada navegación. Hace la plataforma más rápida y
-              da acceso al contenido que te corresponde.
-            </td>
-            <td>60 segundos</td>
-          </tr>
         </tbody>
       </table>
 
       <h2>2. Almacenamiento local del navegador</h2>
       <p>
-        No son cookies, pero conviene saberlo: guardamos en tu navegador algunas
-        preferencias que nunca salen de tu dispositivo.
+        El navegador conserva preferencias de interfaz y borradores locales. Los borradores de sesión se separan por cuenta y se eliminan al cerrar la pestaña o la sesión.
       </p>
       <table>
         <thead>
@@ -64,6 +54,10 @@ export default function CookiesPage() {
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>mitra:journal:*</code> y <code>mitra:messages:*</code></td>
+            <td>Recuperar notas y mensajes en esta pestaña antes de guardarlos o enviarlos.</td>
+          </tr>
           <tr>
             <td><code>sendero:sidebar:collapsed</code></td>
             <td>Recuerda si dejaste el menú lateral plegado.</td>

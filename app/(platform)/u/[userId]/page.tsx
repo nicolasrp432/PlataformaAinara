@@ -10,7 +10,7 @@ import {
   Star,
 } from "lucide-react"
 import { z } from "zod"
-import { requireUser } from "@/lib/guards"
+import { requireContentAccess } from "@/lib/guards"
 import { createClient } from "@/lib/supabase/server"
 import { getProfileComments } from "@/lib/services/messaging"
 import { getUserProfile } from "@/lib/data-access"
@@ -30,12 +30,15 @@ const ROLE_LABELS: Record<string, string> = {
 
 export default async function PublicProfilePage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ thread?: string }>
   params: Promise<{ userId: string }>
 }) {
-  const current = await requireUser()
+  const thread = z.string().uuid().safeParse((await searchParams).thread)
   const { userId } = await params
   if (!z.string().uuid().safeParse(userId).success) notFound()
+  const current = await requireContentAccess(`/u/${userId}`)
 
   const client = await createClient()
   const { data: profile, error } = await client
@@ -59,6 +62,7 @@ export default async function PublicProfilePage({
       .eq("user_id", userId)
       .eq("is_public", true)
       .is("parent_id", null)
+      .is("lesson_id", null)
       .order("created_at", { ascending: false })
       .limit(6),
     isSelf ? getProfileActivity(userId) : Promise.resolve(null),
@@ -71,18 +75,18 @@ export default async function PublicProfilePage({
   const sharedReflections = reflections.data ?? []
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-8">
+    <div className="mx-auto max-w-5xl space-y-4 pb-8 [overflow-wrap:anywhere] sm:space-y-6">
       {/* Navegación contextual ligera */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           variant="ghost"
           size="sm"
-          className="-ml-2 h-9 gap-1.5 rounded-xl px-3 text-muted-foreground hover:text-foreground"
+          className="-ml-2 min-h-11 gap-1.5 rounded-xl px-3 text-muted-foreground hover:text-foreground"
           asChild
         >
-          <Link href="/taberna">
+          <Link href={thread.success ? `/messages/${thread.data}` : "/taberna"}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Comunidad</span>
+            <span>{thread.success ? "Volver al chat" : "Comunidad"}</span>
           </Link>
         </Button>
 
@@ -97,14 +101,12 @@ export default async function PublicProfilePage({
       </div>
 
       {/* Tarjeta principal de identidad y acción directa */}
-      <section className="overflow-hidden rounded-3xl border border-border/35 bg-card shadow-sm">
-        <div className="h-1.5 w-full gold-gradient" aria-hidden="true" />
-
-        <div className="p-6 sm:p-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="overflow-hidden rounded-2xl bg-[#e1efe4] text-[#193f38] sm:rounded-3xl">
+        <div className="p-4 sm:p-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* Avatar + Identidad + Métricas en una línea */}
             <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-              <Avatar className="h-20 w-20 shrink-0 border-4 border-background ring-2 ring-primary/35 sm:h-22 sm:w-22">
+              <Avatar className="h-16 w-16 shrink-0 border-4 border-background ring-2 ring-primary/35 sm:h-22 sm:w-22">
                 <AvatarImage src={profile.avatar_url ?? undefined} alt={displayName} />
                 <AvatarFallback className="bg-primary/15 text-xl font-semibold text-primary-strong">
                   {getInitials(displayName)}
@@ -115,7 +117,7 @@ export default async function PublicProfilePage({
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge
                     variant="secondary"
-                    className="rounded-full border-0 bg-primary/20 px-2.5 py-0.5 text-3xs font-bold uppercase tracking-wider text-primary-strong"
+                    className="rounded-full border-0 bg-primary/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-strong"
                   >
                     {roleLabel}
                   </Badge>
@@ -144,7 +146,7 @@ export default async function PublicProfilePage({
                 <Button
                   asChild
                   variant="outline"
-                  className="h-10 w-full gap-2 rounded-xl border-border/50 px-5 text-sm font-semibold sm:w-auto"
+                  className="min-h-11 w-full gap-2 rounded-full border-border/50 px-5 text-sm font-semibold sm:w-auto"
                 >
                   <Link href="/profile">
                     <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -154,7 +156,7 @@ export default async function PublicProfilePage({
               ) : profile.allow_direct_messages ? (
                 <SendMessageButton userId={userId} />
               ) : (
-                <span className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-border/40 bg-secondary px-4 text-xs font-medium text-muted-foreground sm:w-auto">
+                <span className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border/40 bg-secondary px-4 text-xs font-medium text-muted-foreground sm:w-auto">
                   <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                   Mensajes desactivados
                 </span>
@@ -183,7 +185,7 @@ export default async function PublicProfilePage({
       {/* Actividad y Muro en rejilla equilibrada en escritorio */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Reflexiones compartidas */}
-        <section className="rounded-3xl border border-border/35 bg-card p-6 shadow-sm lg:col-span-7">
+        <section className="rounded-2xl border border-[#dee5da] bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-7">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4 text-primary-strong" aria-hidden="true" />
@@ -206,7 +208,7 @@ export default async function PublicProfilePage({
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">
                     {reflection.content}
                   </p>
-                  <p className="mt-2.5 text-3xs font-medium text-muted-foreground">
+                  <p className="mt-2.5 text-xs font-medium text-muted-foreground">
                     {new Date(reflection.created_at).toLocaleDateString("es-ES", {
                       day: "numeric",
                       month: "long",
@@ -224,7 +226,7 @@ export default async function PublicProfilePage({
         </section>
 
         {/* Muro interactivo */}
-        <section className="rounded-3xl border border-border/35 bg-card p-6 shadow-sm lg:col-span-5">
+        <section className="rounded-2xl border border-[#dee5da] bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-5">
           <ProfileWall
             profileId={userId}
             currentUserId={current.id}
@@ -258,7 +260,7 @@ export default async function PublicProfilePage({
 
       {/* Solo visible para el propio usuario si tiene lecciones recientes */}
       {activity && activity.recentLessons.length > 0 && (
-        <section className="rounded-3xl border border-border/35 bg-card p-6 shadow-sm">
+        <section className="rounded-2xl border border-[#dee5da] bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary-strong" aria-hidden="true" />
             <h2 className="font-display text-xl font-medium text-foreground">

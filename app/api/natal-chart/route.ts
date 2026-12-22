@@ -46,27 +46,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Datos de carta natal inválidos" }, { status: 422 })
   }
 
-  const { row, derived } = toNatalChartRow(user.id, parsed.data)
+  const { data: savedId, error } = await supabase.rpc("save_natal_chart", {
+    p_chart: toNatalChartRow(parsed.data),
+  })
 
-  const { data: saved, error } = await supabase
-    .from("natal_charts")
-    .upsert(row, { onConflict: "user_id" })
-    .select("id")
-    .single()
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error || !savedId) {
+    return NextResponse.json({ error: "No se pudo guardar la carta natal." }, { status: 503 })
   }
 
-  await supabase
-    .from("profiles")
-    .update({
-      sun_sign: derived.sun_sign,
-      moon_sign: derived.moon_sign,
-      rising_sign: derived.rising_sign,
-      natal_chart_id: saved?.id ?? null,
-    })
-    .eq("id", user.id)
-
-  return NextResponse.json({ success: true, id: saved?.id })
+  return NextResponse.json({ success: true, id: savedId })
 }

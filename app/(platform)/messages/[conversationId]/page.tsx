@@ -1,18 +1,17 @@
 import { notFound, redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import {
-  getConversationMessages,
-  listConversations,
-  markConversationRead,
-} from "@/lib/services/messaging"
+import { getConversationMessages } from "@/lib/services/messaging"
 import { ConversationsInbox } from "../conversations-inbox"
+import { hasFullAccess } from "@/lib/access"
+import { getAccessTier } from "@/lib/data-access"
+import { inboxPage } from "../inbox-data"
 import { MessagesThread } from "./messages-thread"
 
 interface PageProps {
   params: Promise<{ conversationId: string }>
 }
 
-export const metadata = { title: "Conversación | Plataforma Ainara" }
+export const metadata = { title: { absolute: "Conversación · Mitra" } }
 
 export default async function ConversationPage({ params }: PageProps) {
   const { conversationId } = await params
@@ -23,9 +22,10 @@ export default async function ConversationPage({ params }: PageProps) {
   if (!user) redirect("/login")
 
   // 1. Cargar mensajes del hilo
-  const [messages, conversations] = await Promise.all([
+  const [messages, inbox, tier] = await Promise.all([
     getConversationMessages(conversationId, user.id),
-    listConversations(user.id),
+    inboxPage(user.id).catch(() => null),
+    getAccessTier(user.id),
   ])
 
   if (messages === null) notFound()
@@ -35,7 +35,7 @@ export default async function ConversationPage({ params }: PageProps) {
 
   const { data: participants } = await client
     .from("conversation_participants")
-    .select("user_id, last_read_at, profiles:member_profiles(id, full_name, avatar_url)")
+    .select("user_id, last_read_at, profiles:member_profiles(id, full_name, avatar_url, allow_direct_messages)")
     .eq("conversation_id", conversationId)
     .neq("user_id", user.id)
     .limit(1)
@@ -45,6 +45,7 @@ export default async function ConversationPage({ params }: PageProps) {
     id: string
     full_name: string
     avatar_url: string | null
+    allow_direct_messages: boolean
   } | null
 
   const other = otherProfile
@@ -53,9 +54,6 @@ export default async function ConversationPage({ params }: PageProps) {
         last_read_at: participants?.[0]?.last_read_at ?? null,
       }
     : null
-
-  // 3. Marcar como leído al abrir
-  await markConversationRead(conversationId, user.id)
 
   const safeMessages = (messages ?? []).map((m) => {
     const rawP = (m as Record<string, unknown>).profiles
@@ -74,11 +72,15 @@ export default async function ConversationPage({ params }: PageProps) {
   })
 
   return (
-    <div className="messaging-workspace flex overflow-hidden max-w-7xl mx-auto ">
+    <div className="messaging-workspace @container mx-auto flex max-w-7xl overflow-hidden">
+      <h1 className="sr-only @min-[660px]:hidden">Conversación con {other?.full_name || "un miembro de Mitra"}</h1>
       {/* Columna Izquierda: Lista de conversaciones (visible en escritorio; oculta en móvil para dar foco al chat) */}
-      <div className="hidden md:block md:w-[380px] lg:w-[420px] h-full shrink-0">
+      <div className="hidden @min-[660px]:block @min-[660px]:w-[300px] @min-[920px]:w-[350px] h-full shrink-0">
         <ConversationsInbox
-          initialConversations={conversations}
+          key={user.id}
+          initialConversations={inbox?.conversations ?? []}
+          initialMore={inbox?.more ?? false}
+          initialFailed={!inbox}
           currentUserId={user.id}
           activeConversationId={conversationId}
         />
@@ -86,7 +88,8 @@ export default async function ConversationPage({ params }: PageProps) {
 
       {/* Columna Derecha: Hilo de chat activo (ocupa 100% en móvil y el resto en escritorio) */}
       <div className="flex-1 w-full h-full overflow-hidden flex flex-col bg-background/50">
-        <MessagesThread key={conversationId}
+        <MessagesThread key={user.id + conversationId}
+          canViewProfile={hasFullAccess(tier)}
           conversationId={conversationId}
           currentUserId={user.id}
           otherUser={other}

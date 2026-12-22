@@ -11,7 +11,7 @@ interface LockedLessonProps {
 
 const INCLUDED = [
   "Todas las lecciones de todas las formaciones",
-  "Mentoría 1 a 1 y comunidad privada",
+  "Comunidad privada y asistente de aprendizaje",
   "Certificados y seguimiento de tu progreso",
 ]
 
@@ -54,14 +54,14 @@ export function LockedLesson({
         <div className="gold-divider" />
 
         <div className="text-center">
-          <p className="label-luxury">Siguiente lección</p>
+          <p className="text-sm font-semibold text-primary-strong">Lección con acceso completo</p>
           <h1 className="mt-2 text-balance text-2xl font-light leading-snug tracking-tight text-foreground sm:text-3xl">
             {lessonTitle}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-            Ya has visto la clase de muestra de{" "}
+            Prueba gratis la primera clase de{" "}
             <span className="font-medium text-foreground">{formationTitle}</span>.
-            El resto del camino se abre con la suscripción.
+            Para seguir, elige un pago único o una suscripción mensual con mentoría.
           </p>
         </div>
 
@@ -69,7 +69,7 @@ export function LockedLesson({
           {INCLUDED.map((item) => (
             <li key={item} className="flex items-start gap-2.5 text-sm">
               <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/15">
-                <Check className="h-2.5 w-2.5 text-primary" aria-hidden />
+                <Check className="h-2.5 w-2.5 text-primary-strong" aria-hidden />
               </span>
               <span className="text-muted-foreground">{item}</span>
             </li>
@@ -77,14 +77,14 @@ export function LockedLesson({
         </ul>
 
         <div className="mt-7 space-y-2">
-          <UpgradeButton label="Desbloquear todo el contenido" />
+          <UpgradeButton />
           <Button variant="ghost" className="w-full text-muted-foreground" asChild>
             <Link href={`/formations/${formationSlug}`}>Ver el temario completo</Link>
           </Button>
         </div>
 
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          Pago seguro con Stripe · Cancela cuando quieras
+          Revisa las opciones y los precios antes de pagar.
         </p>
       </div>
     </div>

@@ -1,7 +1,14 @@
 "use client";
 import { RichText } from "@/components/ui/rich-text";
-import { VideoPlayer } from "@/components/video/video-player";
-import { QuizPlayer, type QuizData } from "@/components/exercises/quiz-player";
+import dynamic from "next/dynamic";
+import type { QuizData } from "@/components/exercises/quiz-player";
+import { ClassMaterial } from "@/components/exercises/class-material";
+const QuizPlayer = dynamic(() =>
+  import("@/components/exercises/quiz-player").then((mod) => mod.QuizPlayer),
+);
+const ExerciseViewer = dynamic(() =>
+  import("@/components/exercises/exercise-viewer").then((mod) => mod.ExerciseViewer),
+);
 import { lessonResources } from "@/lib/lesson-resources";
 export function ContentPreview({
   lesson,
@@ -19,44 +26,36 @@ export function ContentPreview({
   quiz: QuizData | null;
 }) {
   return (
-    <div className="space-y-6 rounded-2xl border bg-card p-5 sm:p-8">
+    <div className="space-y-6 py-3">
       {lesson.content_type === "quiz" ? (
-        quiz ? (
-          <QuizPlayer
-            lessonId={lesson.id}
-            formationId=""
-            formationSlug=""
-            previewQuiz={quiz}
-          />
+        quiz?.questions.length ? (
+          <QuizPlayer lessonId={lesson.id} formationId="" formationSlug="" previewQuiz={quiz} />
         ) : (
-          <p>
-            Este cuestionario todavía no tiene preguntas. Añádelas desde el
-            editor.
-          </p>
+          <p>Este cuestionario todavía no tiene preguntas. Añádelas desde el editor.</p>
         )
-      ) : lesson.content_type === "text" ||
-        lesson.content_type === "exercise" ? (
-        <RichText
-          text={
-            lesson.transcript ||
-            lesson.description ||
-            "Añade el contenido desde el editor."
-          }
-          className="mx-auto max-w-3xl text-base leading-relaxed"
+      ) : lesson.content_type === "exercise" ? (
+        <ExerciseViewer
+          lesson={{ ...lesson, resources: null, xpReward: 0, isCompleted: false }}
+          userId=""
+          preview
+          canShare={false}
+          isCompleted={false}
+          onComplete={async () => {}}
         />
-      ) : lesson.video_url ? (
-        lesson.content_type === "audio" ? (
-          <audio src={lesson.video_url} controls className="w-full" />
-        ) : (
-          <VideoPlayer src={lesson.video_url} title={lesson.title} />
-        )
       ) : (
-        <p className="p-10 text-center text-muted-foreground">
-          Archivo multimedia pendiente
-        </p>
+        <ClassMaterial
+          lesson={{ ...lesson, contentType: lesson.content_type, videoUrl: lesson.video_url }}
+        />
+      )}
+      {lesson.transcript && ["video", "audio"].includes(lesson.content_type) && (
+        <details>
+          <summary className="min-h-11 cursor-pointer">Transcripción</summary>
+          <RichText text={lesson.transcript} />
+        </details>
       )}
       {lesson.description &&
-        !["text", "exercise"].includes(lesson.content_type) && (
+        !["text", "exercise"].includes(lesson.content_type) &&
+        lesson.description.trim() !== lesson.transcript?.trim() && (
           <RichText text={lesson.description} />
         )}
       {lessonResources(lesson.resources).map((r) => (

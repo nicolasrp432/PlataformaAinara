@@ -8,14 +8,20 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { getSignSymbol, getSignElement } from "@/lib/utils/astrology"
+import { natalChartEndpoint } from "@/lib/natal-chart-endpoint"
 import { NatalChartModal } from "./NatalChartModal"
 import { NatalChartReport } from "./natal-chart-report"
+import { ChartReflection } from "./chart-reflection"
+import { hasBirthTime } from "./chart-exploration"
+import { ChartDetails } from "./chart-wheel"
 import { fetchNatalChartForReport, natalChartPdfFilename } from "@/lib/natal-chart-report"
 import type { NatalChartRecord } from "@/types"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
 interface NatalChartSectionProps {
   chart: NatalChartRecord | null
+  lookupFailed?: boolean
+  owner: string
   birthCity: string | null
   birthTime: string | null
   /** Fallback simple cuando aún no hay carta calculada */
@@ -29,6 +35,8 @@ interface NatalChartSectionProps {
 
 export function NatalChartSection({
   chart,
+  lookupFailed = false,
+  owner,
   birthCity,
   fallbackSign = "",
   fallbackSymbol = "",
@@ -37,6 +45,7 @@ export function NatalChartSection({
 }: NatalChartSectionProps) {
   const [modalOpen, setModalOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [withoutTime, setWithoutTime] = useState(false)
   const [reportChart, setReportChart] = useState<NatalChartRecord | null>(null)
   const [reportOpen, setReportOpen] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -46,6 +55,7 @@ export function NatalChartSection({
     try {
       // Se vuelve a leer desde la API autenticada: nunca inspeccionamos el iframe.
       const savedChart = await fetchNatalChartForReport()
+      if (savedChart.user_id !== owner) throw new Error("La sesión cambió. Vuelve a entrar antes de exportar.")
       setReportChart(savedChart)
       setReportOpen(true)
     } catch (error) {
@@ -64,9 +74,11 @@ export function NatalChartSection({
 
   const handleOpenInteractive = () => {
     if (!chart) return
-    const baseUrl = process.env.NEXT_PUBLIC_CARTA_NATAL_URL || "https://carta-natal-sand.vercel.app/"
+    const baseUrl = natalChartEndpoint()
+    if (!baseUrl) return toast.error("El servicio externo no está disponible.")
+    if (!window.confirm(`Se abrirá ${baseUrl.hostname} con tus datos de nacimiento en la dirección del navegador. La dirección quedará en el historial. ¿Continuar?`)) return
     const params = new URLSearchParams()
-    params.set("name", userName)
+    params.set("name", "Mitra")
     params.set("birthDate", chart.birth_date || "")
     params.set("birthTime", chart.birth_time || "")
     params.set("city", chart.birth_city || "")
@@ -75,12 +87,26 @@ export function NatalChartSection({
     if (chart.longitude != null) params.set("longitude", String(chart.longitude))
     if (chart.timezone != null) params.set("timezone", chart.timezone)
     
-    window.open(`${baseUrl}?${params.toString()}`, "_blank")
+    baseUrl.search = params.toString()
+    window.open(baseUrl.href, "_blank", "noopener,noreferrer")
   }
 
+  const needsTime = Boolean(chart && !hasBirthTime(chart.birth_time))
   const sun = chart?.planets?.find((p) => p.name === "Sol")
   const moon = chart?.planets?.find((p) => p.name === "Luna")
-  const asc = chart?.ascendant
+  const asc = chart?.birth_time ? chart.ascendant : null
+
+  if (lookupFailed) return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 text-foreground" role="alert">
+        <p>No pudimos consultar tu carta. Puedes explorar las preguntas sin calcular ni reemplazar nada.</p>
+        <Button className="mt-3 min-h-11" variant="outline" onClick={() => window.location.reload()}>
+          Volver a consultar mi carta
+        </Button>
+      </div>
+      <ChartReflection owner={owner} chart={null} />
+    </div>
+  )
 
   const sunSign = sun?.sign ?? fallbackSign
   const sunSymbol = sun ? getSignSymbol(sun.sign) : fallbackSymbol || getSignSymbol(fallbackSign)
@@ -91,20 +117,39 @@ export function NatalChartSection({
       <div className="absolute -top-12 -right-12 w-48 h-48 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors duration-300 ease-out pointer-events-none" />
       <CardHeader className="pb-2">
         <CardTitle className="font-display text-xl text-foreground flex items-center gap-2">
-          <Star className="w-5 h-5 text-primary" /> Diseño Cósmico
+          <Star className="w-5 h-5 text-primary" /> Carta natal
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-5 px-3 sm:px-6">
+        {editable && <div className="flex flex-wrap gap-2" role="group" aria-label="Hora de nacimiento">
+          {[false, true].map(unknown => (
+            <Button key={String(unknown)} variant={withoutTime === unknown ? "default" : "outline"}
+              className="min-h-11 rounded-full" aria-pressed={withoutTime === unknown}
+              onClick={() => setWithoutTime(unknown)}>
+              {unknown ? "No sé la hora" : "Usar hora exacta"}
+            </Button>
+          ))}
+        </div>}
+        {withoutTime || needsTime ? <>
+          <div className="space-y-2 rounded-2xl bg-[#dfeee0] p-4 text-[#193f38]" role="status">
+            <h3 className="font-serif text-xl">Explorar sin hora</h3>
+            <p className="text-sm">Sin una hora precisa, algunas posiciones pueden variar a lo largo del día. Aquí puedes usar las preguntas como símbolos, sin calcular posiciones, ascendente ni casas. No se envían datos al servicio de cálculo.</p>
+            {chart && <p className="text-sm">Tu carta guardada se conserva. Esta opción solo cambia lo que ves ahora.</p>}
+          </div>
+          {needsTime && !withoutTime && editable && <Button className="min-h-11" onClick={() => setModalOpen(true)}>Recalcular mi carta natal</Button>}
+          <ChartReflection owner={owner} chart={null} />
+        </> : <>
+        {editable && owner && chart && <ChartReflection key={chart.updated_at} owner={owner} chart={chart} />}
         {/* Resumen principal */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
           <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
-            <span className="text-4xl text-primary drop-shadow-sm">{sunSymbol}</span>
+            {sunSymbol ? <span className="text-4xl text-primary-strong drop-shadow-sm">{sunSymbol}</span> : <Sun size={32} aria-hidden />}
           </div>
           <div className="space-y-2 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-lg font-bold text-foreground">Signo Solar {sunSign}</h3>
+              <h3 className="text-lg font-bold text-foreground">{sunSign ? `Signo solar${sun ? "" : " estimado"} · ${sunSign}` : "Tu carta personal"}</h3>
               {element && (
-                <Badge variant="outline" className="border-primary/20 text-primary text-xs">
+                <Badge variant="outline" className="border-primary/20 text-primary-strong text-xs">
                   {element}
                 </Badge>
               )}
@@ -118,9 +163,9 @@ export function NatalChartSection({
             ) : (
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {birthCity ? (
-                  <>Naciste en <strong>{birthCity}</strong> marcando tu entrada al sistema con una energía vital única.</>
+                  <>Lugar de nacimiento en tu perfil · <strong>{birthCity}</strong>. Comprueba la fecha y la hora antes de calcular.</>
                 ) : (
-                  <>Calcula tu carta natal real para descubrir tu Sol, Luna y Ascendente.</>
+                  <>Con tu fecha, hora y lugar de nacimiento puedes consultar las posiciones del Sol, la Luna y el Ascendente.</>
                 )}
               </p>
             )}
@@ -133,8 +178,9 @@ export function NatalChartSection({
             <Button
               variant="ghost"
               size="sm"
+              aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
-              className="gap-1.5 text-primary hover:text-primary"
+              className="gap-1.5 text-primary-strong hover:text-primary"
             >
               {expanded ? "Ocultar carta completa" : "Ver carta natal completa"}
               <ChevronDown className={cn("w-4 h-4 transition-transform", expanded && "rotate-180")} />
@@ -142,8 +188,11 @@ export function NatalChartSection({
 
             {expanded && (
               <div className="space-y-4 pt-1 animate-in fade-in duration-300">
+                <p className="text-sm text-muted-foreground">
+                  Hora local de nacimiento · {chart.birth_time} · {chart.timezone || "Zona horaria sin especificar"}
+                </p>
                 {/* Ángulos */}
-                <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+                {chart.birth_time && <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                   <AngleBox label="Ascendente" sign={asc?.sign} degree={asc?.degree} minutes={asc?.minutes} />
                   <AngleBox
                     label="Medio Cielo"
@@ -151,7 +200,7 @@ export function NatalChartSection({
                     degree={chart.midheaven?.degree}
                     minutes={chart.midheaven?.minutes}
                   />
-                </div>
+                </div>}
 
                 {/* Planetas */}
                 <div>
@@ -159,12 +208,12 @@ export function NatalChartSection({
                     Posiciones planetarias
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {chart.planets.map((p) => (
+                    {chart.planets?.map((p) => (
                       <div
                         key={p.name}
                         className="flex items-center gap-3 px-3 py-2 rounded-lg border border-border/40 bg-background/40"
                       >
-                        <span className="text-xl text-primary w-6 text-center shrink-0">
+                        <span className="text-xl text-primary-strong w-6 text-center shrink-0">
                           {getSignSymbol(p.sign)}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -176,13 +225,14 @@ export function NatalChartSection({
                             )}
                           </div>
                           <p className="text-2xs text-muted-foreground font-mono tabular-nums">
-                            {p.degree}° {p.minutes}&apos; — Casa {p.house}
+                            {p.degree}° {p.minutes}&apos;{chart.birth_time && ` — Casa ${p.house}`}
                           </p>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
+                <ChartDetails chart={chart} />
               </div>
             )}
           </div>
@@ -191,20 +241,20 @@ export function NatalChartSection({
         {/* Acción: calcular / recalcular (solo perfil propio) */}
         {editable && (
           <div className="pt-1">
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-wrap gap-3">
               {chart && (
                 <>
-                  <Button onClick={handleOpenInteractive} className="gap-2 w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-sm hover:shadow">
+                  <Button onClick={handleOpenInteractive} className="gap-2 min-h-11 h-auto whitespace-normal w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-sm hover:shadow">
                     <Sparkles className="w-4 h-4" />
-                    Abrir Carta Interactiva (IA)
+                    Abrir carta externa
                   </Button>
-                  <Button onClick={handleExport} disabled={exporting} variant="outline" className="gap-2 w-full sm:w-auto">
+                  <Button onClick={handleExport} disabled={exporting} variant="outline" className="gap-2 min-h-11 h-auto whitespace-normal w-full sm:w-auto">
                     {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                     Exportar PDF
                   </Button>
                 </>
               )}
-              <Button onClick={() => setModalOpen(true)} variant={chart ? "outline" : "default"} className="gap-2 w-full sm:w-auto">
+              <Button onClick={() => setModalOpen(true)} variant={chart ? "outline" : "default"} className="gap-2 min-h-11 h-auto whitespace-normal w-full sm:w-auto">
                 {chart ? "Recalcular mi carta natal" : "Calcular mi carta natal"}
               </Button>
             </div>
@@ -218,9 +268,11 @@ export function NatalChartSection({
             )}
           </div>
         )}
+        {editable && owner && !chart && <ChartReflection owner={owner} chart={null} />}
+        </>}
       </CardContent>
 
-      {editable && <NatalChartModal open={modalOpen} onOpenChange={setModalOpen} />}
+      {editable && owner && modalOpen && <NatalChartModal previousVersion={chart?.updated_at ?? null} owner={owner} open={modalOpen} onOpenChange={setModalOpen} />}
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="max-h-[94vh] max-w-4xl overflow-y-auto p-0 print:fixed print:inset-0 print:max-h-none print:max-w-none print:overflow-visible">
           <DialogHeader className="sticky top-0 z-10 border-b bg-background px-6 py-4 print:hidden">
@@ -261,7 +313,7 @@ function AngleBox({
     <div className="rounded-lg border border-border/40 bg-background/40 px-4 py-3">
       <div className="flex items-center justify-between mb-1">
         <span className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
-        <span className="text-lg text-primary leading-none">{getSignSymbol(sign)}</span>
+        <span className="text-lg text-primary-strong leading-none">{getSignSymbol(sign)}</span>
       </div>
       <p className="text-sm font-semibold text-foreground">{sign ?? "—"}</p>
       {degree != null && (

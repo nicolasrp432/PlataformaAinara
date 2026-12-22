@@ -1,38 +1,21 @@
 export default function LibraryLoading() {
   return (
-    <div className="space-y-8 animate-pulse">
-      {/* Header */}
-      <div className="space-y-2">
-        <div className="h-9 w-56 bg-muted/60 rounded-lg" />
-        <div className="h-4 w-96 max-w-full bg-muted/40 rounded" />
+    <div role="status" className="mx-auto max-w-6xl space-y-5">
+      <span className="sr-only">Cargando academia…</span>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="shimmer h-16 w-80 max-w-full rounded-xl" />
+        <div className="shimmer h-11 w-72 max-w-full rounded-full" />
       </div>
-
-      {/* Filter bar */}
-      <div className="flex gap-3 flex-wrap">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-9 w-24 bg-muted/30 rounded-full" />
+      <div className="grid grid-cols-2 gap-2 pt-12 sm:gap-3 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div className="shimmer h-28 rounded-2xl" key={index} />
         ))}
       </div>
-
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={i}
-            className="rounded-xl border border-border/30 bg-card/30 backdrop-blur-sm overflow-hidden"
-          >
-            <div className="aspect-[16/9] bg-muted/25" />
-            <div className="p-5 space-y-3">
-              <div className="flex gap-2">
-                <div className="h-5 w-16 bg-muted/40 rounded-full" />
-                <div className="h-5 w-20 bg-muted/30 rounded-full" />
-              </div>
-              <div className="h-5 w-4/5 bg-muted/50 rounded" />
-              <div className="h-3 w-full bg-muted/30 rounded" />
-              <div className="h-3 w-3/4 bg-muted/25 rounded" />
-              <div className="h-9 w-full bg-muted/30 rounded-lg mt-4" />
-            </div>
-          </div>
+      <div className="shimmer h-8 w-64 max-w-full rounded-xl" />
+      <div className="shimmer h-12 rounded-full" />
+      <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 3 }, (_, index) => (
+          <div className="shimmer h-72 rounded-2xl" key={index} />
         ))}
       </div>
     </div>

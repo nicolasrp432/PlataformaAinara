@@ -1,28 +1,6 @@
+import { compareOrder } from "@/lib/learning";
 import { createClient } from '@/lib/supabase/server';
 import { CreateFormationInput, UpdateFormationInput, CreateModuleInput, UpdateModuleInput } from '@/lib/validations/content';
-
-interface CountRow {
-  count?: number | null;
-}
-
-interface FormationCountRow {
-  modules?: CountRow[];
-  lessons?: {
-    lessons?: CountRow[];
-  }[];
-  [key: string]: unknown;
-}
-
-interface ModuleLessonRow {
-  sort_order?: number | null;
-  [key: string]: unknown;
-}
-
-interface ModuleRow {
-  sort_order?: number | null;
-  lessons?: ModuleLessonRow[];
-  [key: string]: unknown;
-}
 
 export interface FormationSummary {
   id: string;
@@ -34,6 +12,8 @@ export interface FormationSummary {
   is_published: boolean;
   is_premium: boolean;
   created_at: string;
+  publishedModules: number;
+  publishedLessons: number;
   modules_count: number;
   lessons_count: number;
 }
@@ -48,9 +28,8 @@ export async function getFormations(
   let query = supabase
     .from('formations')
     .select(`
-      *,
-      modules:modules(count),
-      lessons:modules(lessons(count))
+      id,title,slug,description,difficulty,duration_minutes,is_published,is_premium,created_at,
+      modules(is_published,lessons(is_published))
     `)
     .order('created_at', { ascending: false });
 
@@ -64,12 +43,16 @@ export async function getFormations(
 
   if (error) throw new Error(error.message);
   
-  return ((data || []) as FormationCountRow[]).map((f) => ({
-    ...f,
-    modules_count: f.modules?.[0]?.count || 0,
-    lessons_count:
-      f.lessons?.reduce((acc: number, m) => acc + (m.lessons?.[0]?.count || 0), 0) || 0,
-  })) as FormationSummary[];
+  return (data ?? []).map(({ modules, ...formation }) => {
+    const visible = modules.filter(module => module.is_published && module.lessons.some(lesson => lesson.is_published))
+    return {
+      ...formation,
+      modules_count: modules.length,
+      lessons_count: modules.reduce((count, module) => count + module.lessons.length, 0),
+      publishedModules: visible.length,
+      publishedLessons: visible.reduce((count, module) => count + module.lessons.filter(lesson => lesson.is_published).length, 0),
+    }
+  })
 }
 
 export async function getFormationById(id: string) {
@@ -78,7 +61,7 @@ export async function getFormationById(id: string) {
   // Both reads are independent: fetch metadata and syllabus together.
   const [formationResult, modulesResult] = await Promise.all([
     supabase.from('formations').select('*').eq('id', id).single(),
-    supabase.from('modules').select('*, lessons(*)').eq('formation_id', id).order('sort_order', { ascending: true }),
+    supabase.from('modules').select('id,title,description,formation_id,sort_order,is_published,lessons(id,title,module_id,content_type,sort_order,is_published,duration_seconds,is_free)').eq('formation_id', id).order('sort_order', { ascending: true }),
   ]);
   const { data: formationData, error: formationError } = formationResult;
   if (formationError) {
@@ -89,9 +72,9 @@ export async function getFormationById(id: string) {
   if (modulesError) throw new Error(modulesError.message);
 
   // Sort lessons within each module
-  const sortedModules = ((modulesData || []) as ModuleRow[]).map((m) => ({
+  const sortedModules = (modulesData ?? []).sort(compareOrder).map((m) => ({
     ...m,
-    lessons: (m.lessons || []).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+    lessons: (m.lessons ?? []).sort(compareOrder)
   }));
   
   return { ...formationData, modules: sortedModules };

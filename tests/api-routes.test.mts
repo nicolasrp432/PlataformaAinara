@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 for (const [name, script] of [
+  ["Account holds preserve billing and export, failed exports cannot download partial data", "account-api"],
   [
     "Admin routes protect quiz answers and certificate PDF downloads",
     "admin-api",

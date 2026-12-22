@@ -17,6 +17,7 @@ import {
   CheckCheck,
   ChevronDown,
   Sparkles,
+  Smile,
 } from "lucide-react"
 import {
   sendMessageAction,
@@ -24,7 +25,8 @@ import {
   getLatestMessagesAction,
   getOlderMessagesAction,
 } from "../actions"
-import { playMessageChime } from "@/components/messages/audio-chime"
+import { cursorOf, mergeMessages } from "@/components/messages/message-list"
+import { useNotifications } from "@/components/notifications/notifications-provider"
 import { getInitials, cn } from "@/lib/utils"
 
 export interface Message {
@@ -38,20 +40,22 @@ export interface Message {
 interface MessagesThreadProps {
   conversationId: string
   currentUserId: string
+  canViewProfile: boolean
   otherUser: {
     id: string
     full_name: string
     avatar_url: string | null
     last_read_at?: string | null
+    allow_direct_messages?: boolean
   } | null
   initialMessages: Message[]
 }
 
 const QUICK_EMOJIS = ["✨", "🙏", "💛", "💡", "🔥", "👍"]
 const ICEBREAKERS = [
-  "¡Hola! ¿Cómo estás? 👋",
-  "Me gustó tu reflexión en La Taberna ✨",
-  "¿Qué tal vas con las formaciones? 📚",
+  "¿Tienes unos minutos para escucharme?",
+  "Te leí en Círculos. ¿Quieres que te escuche o prefieres ideas?",
+  "¿Te apetece ensayar una conversación conmigo?",
 ]
 
 function formatMessageTime(dateStr: string) {
@@ -94,10 +98,12 @@ function formatDateSeparator(dateStr: string) {
 export function MessagesThread({
   conversationId,
   currentUserId,
+  canViewProfile,
   otherUser,
   initialMessages,
 }: MessagesThreadProps) {
   const router = useRouter()
+  const disabled = otherUser?.allow_direct_messages === false
   const [messages, setMessages] = React.useState<Message[]>(initialMessages)
   const [body, setBody] = React.useState("")
   const [isPending, setIsPending] = React.useState(false)
@@ -110,7 +116,7 @@ export function MessagesThread({
 
   const [hasOlder,setHasOlder] = React.useState(initialMessages.length >= 100)
   const [loadingOlder,setLoadingOlder] = React.useState(false)
-  const pollCursorRef = React.useRef<{ created_at: string; id: string }>(initialMessages.at(-1) ?? { created_at: "1970-01-01T00:00:00.000Z",id: "00000000-0000-4000-8000-000000000000" })
+  const pollCursorRef = React.useRef<{ created_at: string; id: string }>(initialMessages.length ? cursorOf(initialMessages[initialMessages.length - 1]) : { created_at: "1970-01-01T00:00:00.000Z",id: "00000000-0000-4000-8000-000000000000" })
   const messagesRef = React.useRef(messages)
   React.useEffect(() => { messagesRef.current = messages }, [messages])
   const sendingRef = React.useRef(false)
@@ -123,11 +129,80 @@ export function MessagesThread({
     null
   )
 
+  const draftKey = `mitra:messages:${currentUserId}:${conversationId}`
+  const retryId = React.useRef<string | null>(null)
+  const [sendError, setSendError] = React.useState<string | null>(null)
+  const [showEmojis, setShowEmojis] = React.useState(false)
+  const [offline, setOffline] = React.useState(false)
+  const [pendingId, setPendingId] = React.useState<string | null>(null)
+  const { refresh } = useNotifications()
+  const chatRef = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    const viewport = window.visualViewport
+    const panel = chatRef.current?.closest<HTMLElement>(".messaging-workspace")
+    if (!viewport || !panel) return
+    const adjust = () => {
+      if (viewport.height >= window.innerHeight - 80 || viewport.scale !== 1) {
+        panel.style.removeProperty("height")
+        panel.style.removeProperty("min-height")
+      } else {
+        const top = Math.max(0, panel.getBoundingClientRect().top - viewport.offsetTop)
+        panel.style.minHeight = "0"
+        panel.style.height = `${Math.max(160, viewport.height - top - 8)}px`
+      }
+    }
+    viewport.addEventListener("resize", adjust)
+    return () => {
+      viewport.removeEventListener("resize", adjust)
+      panel.style.removeProperty("height")
+      panel.style.removeProperty("min-height")
+    }
+  }, [])
+  const lastReceipt = React.useRef("")
+
+  React.useEffect(() => {
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? "{}")
+      if (typeof draft.body === "string" && draft.body.length <= 2000) {
+        setBody(draft.body)
+        if (typeof draft.id === "string") retryId.current = draft.id
+      }
+    } catch { /* Optional, scoped to this tab. */ }
+  }, [draftKey])
+
+  function editBody(next: string, id: string | null = null) {
+    retryId.current = id
+    setBody(next)
+    setSendError(null)
+    try {
+      if (next) sessionStorage.setItem(draftKey, JSON.stringify({ body: next, id }))
+      else sessionStorage.removeItem(draftKey)
+    } catch { /* Sending still works without web storage. */ }
+  }
+
+  const acknowledge = React.useCallback(() => {
+    if (document.visibilityState !== "visible") return
+    const area = scrollAreaRef.current
+    if (!area || area.scrollHeight - area.scrollTop - area.clientHeight > 90) return
+    const message = messagesRef.current.findLast(row => row.sender_id !== currentUserId)
+    if (!message || lastReceipt.current === message.id) return
+    lastReceipt.current = message.id
+    markConversationReadAction(conversationId, message.created_at)
+      .then(result => {
+        if (result.error) lastReceipt.current = ""
+        else refresh()
+      })
+      .catch(() => { lastReceipt.current = "" })
+  }, [conversationId, currentUserId, refresh])
+
   // Desplazamiento automático al fondo
   const scrollToBottom = React.useCallback((behavior: ScrollBehavior = "smooth") => {
     const area = scrollAreaRef.current
-    requestAnimationFrame(() => area?.scrollTo({ top: area.scrollHeight, behavior }))
-  }, [])
+    requestAnimationFrame(() => {
+      area?.scrollTo({ top: area.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : behavior })
+      acknowledge()
+    })
+  }, [acknowledge])
 
   // Desplazarse al cargar
   React.useEffect(() => {
@@ -139,7 +214,8 @@ export function MessagesThread({
     if (!scrollAreaRef.current) return
     const { scrollTop, scrollHeight, clientHeight } = scrollAreaRef.current
     const distanceToBottom = scrollHeight - scrollTop - clientHeight
-    setShowScrollBottom(distanceToBottom > 200)
+    setShowScrollBottom(distanceToBottom > 90)
+    if (distanceToBottom <= 90) acknowledge()
   }
 
   // ── Multi-Transport Realtime Engine ──────────────────────────────────────
@@ -188,27 +264,12 @@ export function MessagesThread({
           body: string
           created_at: string
         }
-        if (raw.sender_id === currentUserId) return
-
+        if (!active || raw.conversation_id !== conversationId) return
         const area = scrollAreaRef.current
-        const pinned = !area || area.scrollHeight - area.scrollTop - area.clientHeight < 200
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === raw.id)) return prev
-          const msgWithProfile: Message = {
-            ...raw,
-            profiles: otherUser
-              ? {
-                  id: otherUser.id,
-                  full_name: otherUser.full_name,
-                  avatar_url: otherUser.avatar_url,
-                }
-              : null,
-          }
-          return [...prev, msgWithProfile]
-        })
-        if (document.visibilityState === "visible") markConversationReadAction(conversationId).catch(() => {})
-        playMessageChime()
-        if (pinned) scrollToBottom("smooth")
+        const pinned = !area || area.scrollHeight - area.scrollTop - area.clientHeight < 90
+        const item = { ...raw, profiles: raw.sender_id === currentUserId ? null : otherUser }
+        setMessages(prev => mergeMessages(prev, [item]))
+        if (pinned) scrollToBottom("auto")
       }
     )
 
@@ -219,48 +280,63 @@ export function MessagesThread({
       const row = payload.new as { user_id: string; last_read_at: string | null }
       if (row.user_id === otherUser?.id) setOtherLastRead(row.last_read_at)
     })
-    channel.subscribe(status => { if (status === "SUBSCRIBED") channel.track({ userId: currentUserId }); else setOtherOnline(false) })
-
     // 5. Smart Polling & Tab Focus Synchronization
     let active = true
+    let connected = false
     let syncing = false
     const syncLatest = async () => {
-      if (syncing || !active) return
+      if (syncing || !active || document.visibilityState !== "visible") return
       syncing = true
       try {
         for (let page = 0; page < 5 && active; page++) {
           const res = await getLatestMessagesAction(conversationId,pollCursorRef.current)
-          if (!active || res.error || !res.messages.length) break
+          if (!active) break
+          setOffline(Boolean(res.error))
+          if (res.error || !res.messages.length) break
           const received = res.messages as unknown as Message[]
-          pollCursorRef.current = received.at(-1)!
+          pollCursorRef.current = cursorOf(received.at(-1)!)
           const area = scrollAreaRef.current
-          const pinned = !area || area.scrollHeight - area.scrollTop - area.clientHeight < 200
-          setMessages(prev => {
-            const ids = new Set(prev.map(message => message.id))
-            const missing = received.filter(message => !ids.has(message.id))
-            if (!missing.length) return prev
-            return [...prev,...missing].sort((a,b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))
-          })
-          if (pinned) scrollToBottom("smooth")
-          if (document.visibilityState === "visible") markConversationReadAction(conversationId).catch(() => {})
+          const pinned = !area || area.scrollHeight - area.scrollTop - area.clientHeight < 90
+          setMessages(prev => mergeMessages(prev, received))
+          if (pinned) scrollToBottom("auto")
           if (res.messages.length < 50) break
         }
-      } catch { /* Retry when the connection returns. */ }
+      } catch { if (active) setOffline(true) }
       finally { syncing = false }
     }
+
+    // Joining a private channel can precede the database subscription.
+    // Read the gap again when Postgres Changes confirms delivery is ready.
+    channel.on("system", {}, event => {
+      if (!active || event.extension !== "postgres_changes") return
+      connected = event.status === "ok"
+      if (connected) void syncLatest()
+    })
+    channel.subscribe(status => {
+      if (!active) return
+      if (status === "SUBSCRIBED") {
+        void channel.track({ userId: currentUserId })
+      } else {
+        connected = false
+        setOtherOnline(false)
+      }
+    })
 
     const handleFocus = () => {
       if (document.visibilityState !== "visible") return
       syncLatest()
-      markConversationReadAction(conversationId).catch(() => {})
+      acknowledge()
     }
 
+    window.addEventListener("online", handleFocus)
     window.addEventListener("focus", handleFocus)
     document.addEventListener("visibilitychange", handleFocus)
 
-    // Sondeo de respaldo cada 5 segundos si la ventana está activa
+    let lastPoll = Date.now()
     const pollInterval = setInterval(() => {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === "visible" && (!connected || Date.now() - lastPoll >= 30_000)) {
+        lastPoll = Date.now()
+        acknowledge()
         syncLatest()
       }
     }, 5000)
@@ -268,22 +344,23 @@ export function MessagesThread({
     return () => {
       active = false
       supabase.removeChannel(channel)
+      window.removeEventListener("online", handleFocus)
       window.removeEventListener("focus", handleFocus)
       document.removeEventListener("visibilitychange", handleFocus)
       clearInterval(pollInterval)
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
     }
-  }, [conversationId, currentUserId, otherUser, scrollToBottom])
+  }, [conversationId, currentUserId, otherUser, scrollToBottom, acknowledge])
 
   const loadOlder = async () => {
-    const first = messagesRef.current.find(message => !message.id.startsWith("opt-"))
+    const first = messagesRef.current.find(message => message.id !== pendingId)
     if (!first || loadingOlder) return
     setLoadingOlder(true)
     const area = scrollAreaRef.current
     const oldHeight = area?.scrollHeight ?? 0
     const oldTop = area?.scrollTop ?? 0
     try {
-      const result = await getOlderMessagesAction(conversationId,first)
+      const result = await getOlderMessagesAction(conversationId, cursorOf(first))
       if (result.error) { toast.error(result.error); return }
       setHasOlder(result.messages.length === 50)
       setMessages(prev => { const ids = new Set(prev.map(message => message.id)); return [...(result.messages as unknown as Message[]).filter(message => !ids.has(message.id)),...prev] })
@@ -294,7 +371,7 @@ export function MessagesThread({
 
   // Difundir evento de escritura
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setBody(e.target.value)
+    editBody(e.target.value)
     e.target.style.height = "auto"
     e.target.style.height = `${Math.min(e.target.scrollHeight,128)}px`
 
@@ -312,55 +389,40 @@ export function MessagesThread({
   // Enviar mensaje
   const handleSendText = async (textToSend: string) => {
     const trimmed = textToSend.trim()
-    if (!trimmed || sendingRef.current) return
+    if (disabled || !trimmed || sendingRef.current || trimmed.length > 2000) return
+    const id = retryId.current ?? crypto.randomUUID()
     sendingRef.current = true
-
-    const optimisticId = `opt-${Date.now()}`
-    const nowIso = new Date().toISOString()
-    const optimisticMessage: Message = {
-      id: optimisticId,
-      sender_id: currentUserId,
-      body: trimmed,
-      created_at: nowIso,
-      profiles: null,
-    }
-
-    setMessages((prev) => [...prev, optimisticMessage])
-    setBody("")
-    if (textareaRef.current) textareaRef.current.style.height = ""
+    editBody(textToSend, id)
+    setPendingId(id)
     setIsPending(true)
+    setShowEmojis(false)
+    const optimistic: Message = {
+      id, sender_id: currentUserId, body: trimmed, created_at: new Date().toISOString(), profiles: null,
+    }
+    setMessages(prev => mergeMessages(prev, [optimistic]))
     scrollToBottom("smooth")
-
     const formData = new FormData()
     formData.set("body", trimmed)
-
+    formData.set("id", id)
+    formData.set("owner", currentUserId)
+    let failure = "No se pudo confirmar el envío. Vuelve a intentarlo."
     try {
       const result = await sendMessageAction(conversationId, formData)
-
-      if (result?.error) {
-        toast.error(result.error)
-        setBody(trimmed)
-        setMessages((prev) => prev.filter((m) => m.id !== optimisticId))
-        return
+      if (!result.message) {
+        failure = result.error ?? failure
+        throw new Error()
       }
-
-      if (result?.message) {
-        const confirmed = result.message as Message
-        // Reemplazar optimista con mensaje confirmado por el servidor
-        setMessages((prev) =>
-          prev.filter(m => m.id !== confirmed.id).map((m) => (m.id === optimisticId ? confirmed : m))
-        )
-
-
-      }
+      setMessages(prev => mergeMessages(prev, [result.message as Message]))
+      editBody("")
+      if (textareaRef.current) textareaRef.current.style.height = ""
     } catch {
-      toast.error("Error al enviar el mensaje. Inténtalo de nuevo.")
-      setBody(trimmed)
-      setMessages((prev) => prev.filter((m) => m.id !== optimisticId))
+      setSendError(failure)
+      setMessages(prev => prev.filter(row => row.id !== id))
     } finally {
       sendingRef.current = false
       setIsPending(false)
-      textareaRef.current?.focus()
+      setPendingId(null)
+      requestAnimationFrame(() => textareaRef.current?.focus())
     }
   }
 
@@ -372,20 +434,21 @@ export function MessagesThread({
   }
 
   const handleQuickEmoji = (emoji: string) => {
-    setBody((prev) => prev + emoji)
+    if (body.length + emoji.length <= 2000) editBody(body + emoji)
+    setShowEmojis(false)
     textareaRef.current?.focus()
   }
 
   return (
-    <div className="flex flex-col h-full w-full bg-background/60 backdrop-blur-md overflow-hidden relative">
+    <div ref={chatRef} className="flex flex-col h-full w-full bg-[#f5f8f3] overflow-hidden relative">
       {/* ── Header del hilo ─────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border/70 bg-card/85 backdrop-blur-md shrink-0 shadow-xs z-10">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-[#dee5da] bg-card shrink-0 sm:px-4 sm:py-3 z-10">
         <div className="flex items-center gap-3 min-w-0">
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={() => router.push("/messages")}
-            className="md:hidden text-muted-foreground hover:text-foreground shrink-0 rounded-lg -ml-1"
+            className="@min-[660px]:hidden min-h-11 min-w-11 text-muted-foreground hover:text-foreground shrink-0 rounded-lg -ml-1"
             aria-label="Volver a la lista de mensajes"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -393,9 +456,9 @@ export function MessagesThread({
 
           {otherUser ? (
             <Link
-              href={`/u/${otherUser.id}`}
+              href={canViewProfile ? `/u/${otherUser.id}?thread=${conversationId}` : "/billing?reason=access&from=%2Ftaberna"}
               className="flex items-center gap-3 min-w-0 group hover:opacity-90 transition-opacity"
-              title="Ver perfil de este explorador"
+              title={canViewProfile ? "Ver perfil" : "El perfil requiere acceso completo"}
             >
               <div className="relative shrink-0">
                 <Avatar className="h-9 w-9 ring-1 ring-border group-hover:ring-primary/40 transition-colors">
@@ -410,8 +473,8 @@ export function MessagesThread({
                 <span className="text-sm font-bold truncate block group-hover:text-primary transition-colors leading-tight text-foreground">
                   {otherUser.full_name}
                 </span>
-                <span className="text-3xs text-muted-foreground block leading-tight flex items-center gap-1 mt-0.5">
-                  <span>{otherOnline ? "Conectado al chat · Ver perfil" : "Ver perfil"}</span>
+                <span className="text-xs text-muted-foreground block leading-tight flex items-center gap-1 mt-0.5">
+                  <span>{!canViewProfile ? "Perfil · Requiere acceso completo" : otherOnline ? "En línea · Ver perfil" : "Ver perfil"}</span>
                 </span>
               </div>
             </Link>
@@ -426,15 +489,16 @@ export function MessagesThread({
         </div>
       </div>
 
+      {offline && <div role="status" className="bg-warning-soft px-4 py-2 text-xs text-warning-strong">Sin conexión. Reintentando…</div>}
       {/* ── Lista de mensajes ───────────────────────────────────────────── */}
       <div
         ref={scrollAreaRef}
         onScroll={handleScroll}
-        className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 [overflow-anchor:none]"
       >
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-12 px-4 text-center text-muted-foreground space-y-4">
-            <div className="h-14 w-14 rounded-3xl bg-primary/10 text-primary flex items-center justify-center shadow-inner border border-primary/20">
+          <div className="flex flex-col items-center justify-center py-3 text-center text-muted-foreground space-y-3 [overflow-wrap:anywhere] sm:py-8 sm:px-4">
+            <div className="h-14 w-14 rounded-3xl bg-[#eee9f9] text-[#49405d] flex items-center justify-center">
               <MessageCircle className="h-7 w-7" />
             </div>
             <div className="max-w-sm">
@@ -442,22 +506,23 @@ export function MessagesThread({
                 Inicia una conversación con {otherUser?.full_name ?? "este explorador"}
               </p>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Este es un espacio seguro y privado para conectar, compartir reflexiones e intercambiar experiencias.
+                Pregunta si es buen momento para hablar. Respeta sus límites y evita compartir detalles de otras personas.
               </p>
             </div>
 
             {/* Sugerencias de apertura */}
             <div className="pt-2 w-full max-w-sm space-y-2">
-              <p className="text-3xs font-semibold text-muted-foreground/80 uppercase tracking-wider text-left pl-1">
-                Rompehielos sugeridos:
+              <p className="text-xs font-semibold text-muted-foreground/80 uppercase tracking-wider text-left pl-1">
+                Elige una frase y adáptala
               </p>
               <div className="flex flex-col gap-1.5">
                 {ICEBREAKERS.map((text, i) => (
                   <button
                     key={i}
                     type="button"
-                    onClick={() => handleSendText(text)}
-                    className="w-full text-left text-xs px-3.5 py-2 rounded-xl bg-card hover:bg-primary/10 border border-border/50 hover:border-primary/30 text-foreground/90 hover:text-primary transition-colors shadow-2xs flex items-center justify-between group"
+                    disabled={disabled || isPending || Boolean(body)}
+                    onClick={() => { editBody(text); textareaRef.current?.focus() }}
+                    className="min-h-11 w-full text-left text-sm px-3.5 py-2 rounded-2xl bg-card hover:bg-[#dfeee0] border border-[#dee5da] text-[#193f38] transition-colors disabled:opacity-60 flex items-center justify-between group"
                   >
                     <span>{text}</span>
                     <Sparkles className="h-3 w-3 opacity-0 group-hover:opacity-100 text-primary transition-opacity shrink-0" />
@@ -489,7 +554,7 @@ export function MessagesThread({
             <React.Fragment key={msg.id}>
               {isFirstOfDay && (
                 <div className="flex justify-center my-3">
-                  <span className="text-3xs px-3 py-0.5 rounded-full bg-muted/60 text-muted-foreground border border-border/40 font-medium shadow-2xs">
+                  <span className="text-xs px-3 py-0.5 rounded-full bg-muted/60 text-muted-foreground border border-border/40 font-medium shadow-2xs">
                     {formatDateSeparator(msg.created_at)}
                   </span>
                 </div>
@@ -504,7 +569,7 @@ export function MessagesThread({
                 {!isOwn && (
                   <Avatar className="h-7 w-7 shrink-0 ring-1 ring-border/50 mb-0.5">
                     <AvatarImage src={msg.profiles?.avatar_url ?? otherUser?.avatar_url ?? undefined} />
-                    <AvatarFallback className="text-3xs bg-primary/10 text-primary font-semibold">
+                    <AvatarFallback className="text-xs bg-primary/10 text-primary font-semibold">
                       {getInitials(msg.profiles?.full_name ?? otherUser?.full_name ?? "?")}
                     </AvatarFallback>
                   </Avatar>
@@ -520,22 +585,22 @@ export function MessagesThread({
                     className={cn(
                       "px-4 py-2.5 text-sm leading-relaxed shadow-xs relative break-words select-text",
                       isOwn
-                        ? "bg-primary text-primary-foreground rounded-2xl rounded-br-xs font-normal"
-                        : "bg-card/90 text-foreground border border-border/60 rounded-2xl rounded-bl-xs"
+                        ? "bg-[#193f38] text-white rounded-2xl rounded-br-xs font-normal"
+                        : "bg-card text-foreground border border-[#dee5da] rounded-2xl rounded-bl-xs"
                     )}
                   >
-                    <p className="whitespace-pre-wrap">{msg.body}</p>
+                    <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{msg.body}</p>
                   </div>
 
                   {/* Metadatos: Hora y Doble Check */}
                   <div
                     className={cn(
-                      "flex items-center gap-1 mt-1 px-1 text-3xs font-medium",
+                      "flex items-center gap-1 mt-1 px-1 text-xs font-medium",
                       isOwn ? "text-muted-foreground" : "text-muted-foreground/80"
                     )}
                   >
                     <span>{formatMessageTime(msg.created_at)}</span>
-                    {isOwn && (
+                    {pendingId === msg.id ? <span role="status">Enviando…</span> : isOwn && (
                       <span
                         title={isRead ? "Leído" : "Enviado"}
                         className={cn(
@@ -548,6 +613,7 @@ export function MessagesThread({
                         ) : (
                           <Check className="h-3 w-3" />
                         )}
+                        <span className="ml-1 text-muted-foreground">{isRead ? "Leído" : "Enviado"}</span>
                       </span>
                     )}
                   </div>
@@ -562,11 +628,11 @@ export function MessagesThread({
           <div className="flex items-center gap-2 text-xs text-muted-foreground px-2 pt-1 animate-fadeIn">
             <Avatar className="h-5 w-5 shrink-0 ring-1 ring-border">
               <AvatarImage src={otherUser?.avatar_url ?? undefined} />
-              <AvatarFallback className="text-3xs">
+              <AvatarFallback className="text-xs">
                 {getInitials(otherUser?.full_name ?? "?")}
               </AvatarFallback>
             </Avatar>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/60 border border-border/40 text-3xs font-medium">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted/60 border border-border/40 text-xs font-medium">
               <span>{otherUser?.full_name?.split(" ")[0]} está escribiendo</span>
               <span className="flex gap-0.5">
                 <span className="h-1 w-1 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
@@ -585,18 +651,21 @@ export function MessagesThread({
         <button
           type="button"
           onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-24 right-6 h-9 w-9 rounded-full bg-card border border-border shadow-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all z-20"
+          className="absolute bottom-24 right-6 h-11 w-11 rounded-full bg-card border border-border shadow-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all z-20"
           aria-label="Ir al último mensaje"
         >
           <ChevronDown className="h-4 w-4" />
         </button>
       )}
 
-      {/* ── Input bar de lujo ────────────────────────────────────────────── */}
-      <div className="p-3 sm:p-4 border-t border-border/70 bg-card/85 backdrop-blur-md shrink-0 shadow-xs space-y-2">
-        {/* Barra de emojis rápidos */}
-        <div className="flex items-center gap-1 px-1 overflow-x-auto no-scrollbar">
-          <span className="text-3xs text-muted-foreground/70 mr-1 font-medium hidden sm:inline">
+      {disabled ? (
+        <p className="border-t bg-card p-4 text-sm text-muted-foreground" role="status">
+          Esta persona ha desactivado los mensajes privados. Puedes consultar el historial.
+        </p>
+      ) : <div className="p-2 sm:p-3 border-t border-[#dee5da] bg-card shrink-0 space-y-2">
+        {sendError && <p role="alert" className="text-sm text-destructive">{sendError}</p>}
+        {showEmojis && <div className="flex flex-wrap items-center gap-1 px-1">
+          <span className="text-xs text-muted-foreground/70 mr-1 font-medium hidden sm:inline">
             Reacción rápida:
           </span>
           {QUICK_EMOJIS.map((emoji) => (
@@ -604,32 +673,37 @@ export function MessagesThread({
               key={emoji}
               type="button"
               onClick={() => handleQuickEmoji(emoji)}
-              className="text-sm px-2 py-0.5 rounded-lg hover:bg-muted/60 transition-colors active:scale-95"
+              className="min-h-11 min-w-11 text-lg px-2 py-0.5 rounded-lg hover:bg-muted/60 transition-colors active:scale-95"
             >
               {emoji}
             </button>
           ))}
-        </div>
+        </div>}
 
         {/* Caja de redacción con botón de envío */}
         <div className="flex gap-2 items-end">
+          <Button type="button" className="h-11 w-11 shrink-0" variant="ghost" size="icon"
+            disabled={isPending} aria-label="Reacciones rápidas" aria-expanded={showEmojis}
+            onClick={() => setShowEmojis(value => !value)}><Smile /></Button>
           <Textarea
+            readOnly={isPending}
             ref={textareaRef}
             aria-label="Escribe un mensaje"
-            value={body}
+            value={isPending ? "" : body}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             rows={1}
             placeholder="Escribe un mensaje…"
             maxLength={2000}
-            className="flex-1 resize-none bg-background/70 border-border/70 text-sm min-h-[44px] max-h-32 rounded-xl px-3.5 py-2.5 focus-visible:ring-primary/20 leading-relaxed"
+            className="min-w-0 flex-1 resize-none bg-card border-[#b8c5bd] text-base min-h-[44px] max-h-32 rounded-xl px-3.5 py-2.5 focus-visible:ring-primary/20 leading-relaxed"
           />
           <Button
             type="button"
             size="icon"
             onClick={() => handleSendText(body)}
             disabled={!body.trim() || isPending}
-            className="shrink-0 h-11 w-11 rounded-xl shadow-md font-medium gold-gradient"
+            className="shrink-0 h-11 w-11 rounded-full bg-[#ffdc68] font-medium"
+            aria-label={sendError ? "Reintentar envío" : "Enviar mensaje privado"}
             title="Enviar mensaje (Enter)"
           >
             {isPending ? (
@@ -639,7 +713,7 @@ export function MessagesThread({
             )}
           </Button>
         </div>
-      </div>
+      </div>}
     </div>
   )
 }

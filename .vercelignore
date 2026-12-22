@@ -1,0 +1,16 @@
+.env
+.env.*
+**/.env.*
+.agents/
+.codex/
+.claude/
+tmp_pg/
+carta-natal/
+voz y oratoria/
+docs/
+scripts/qa/
+migrations/
+seed.sql
+tests/
+*.dump
+*.log

@@ -33,80 +33,44 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     )
   }
-  const { formationId, slug } = parsed.data
-  
-  // Check if formation exists and is published
-  const { data: formation, error: formationError } = await supabase
-    .from("formations")
-    .select("id, is_premium, is_published")
-    .eq("id", formationId)
-    .single()
-  
-  if (formationError || !formation) {
-    return NextResponse.json({ error: "Formation not found" }, { status: 404 })
+  const { formationId } = parsed.data
+  const [course, account] = await Promise.all([
+    supabase.from("formations").select("id,slug,is_published").eq("id", formationId).maybeSingle(),
+    supabase.from("profiles").select("access_status,role,has_lifetime_access").eq("id", user.id).single(),
+  ])
+  if (account.error || course.error) {
+    return NextResponse.json({ error: "No se pudo comprobar el acceso." }, { status: 503 })
   }
-  
-  if (!formation.is_published) {
-    return NextResponse.json({ error: "Formation not available" }, { status: 403 })
+  if (!course.data?.is_published) {
+    return NextResponse.json({ error: "Curso no disponible." }, { status: 404 })
   }
-  
-  // Check if already enrolled
-  const { data: existing } = await supabase
-    .from("enrollments")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("formation_id", formationId)
-    .single()
-  
-  if (existing) {
-    return NextResponse.json({ message: "Already enrolled", enrollment: existing })
-  }
-  
-  // Inscribirse es gratis: solo abre el seguimiento de progreso. Lo que la
-  // suscripción compra es el acceso a las lecciones, y eso se comprueba
-  // lección a lección en `getLessonPageData`, no aquí. Un usuario gratuito
-  // debe poder inscribirse para que su avance en la clase de muestra quede
-  // guardado y aparezca en «Continuar aprendiendo».
-  //
-  // Una cuenta suspendida sí queda fuera.
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("access_status, role, has_lifetime_access")
-    .eq("id", user.id)
-    .single()
-
   const tier = resolveAccessTier({
-    role: profile?.role,
-    accessStatus: profile?.access_status,
-    hasLifetimeAccess: profile?.has_lifetime_access,
+    role: account.data.role,
+    accessStatus: account.data.access_status,
+    hasLifetimeAccess: account.data.has_lifetime_access,
   })
-
   if (!canEnterPlatform(tier)) {
-    return NextResponse.json(
-      { error: "Tu acceso está suspendido. Reactiva tu suscripción para continuar." },
-      { status: 403 }
-    )
+    return NextResponse.json({ error: "Tu acceso está suspendido." }, { status: 403 })
   }
-  
-  // Create enrollment
-  const { data: enrollment, error: enrollError } = await supabase
-    .from("enrollments")
-    .insert({
-      user_id: user.id,
-      formation_id: formationId,
-      status: "active",
-      enrolled_at: new Date().toISOString(),
-    })
+
+  // La restricción única también protege frente a toques simultáneos. Nunca
+  // sobrescribir una matrícula existente ni reiniciar su progreso.
+  const inserted = await supabase.from("enrollments")
+    .insert({ user_id: user.id, formation_id: formationId, status: "active", enrolled_at: new Date().toISOString() })
     .select()
     .single()
-  
-  if (enrollError) {
-    return NextResponse.json({ error: enrollError.message }, { status: 500 })
+  let enrollment = inserted.data
+  if (inserted.error?.code === "23505") {
+    const existing = await supabase.from("enrollments").select("*")
+      .eq("user_id", user.id).eq("formation_id", formationId).single()
+    enrollment = existing.data
   }
-
-  revalidatePath('/library')
-  if (slug) revalidatePath(`/formations/${slug}`)
-
+  if (!enrollment) {
+    return NextResponse.json({ error: "No se pudo guardar la inscripción." }, { status: 500 })
+  }
+  revalidatePath("/dashboard")
+  revalidatePath("/library")
+  revalidatePath(`/formations/${course.data.slug}`)
   return NextResponse.json({ enrollment })
 }
 

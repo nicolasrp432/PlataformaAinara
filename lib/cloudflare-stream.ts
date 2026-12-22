@@ -94,19 +94,21 @@ export function getStreamConfig(): CloudflareStreamConfig {
  */
 export async function createTusUploadUrl(
   fileName: string,
-  options?: {
+  options: {
+    size: number
     maxDurationSeconds?: number
     requireSignedURLs?: boolean
     allowedOrigins?: string[]
     meta?: Record<string, string>
   }
 ): Promise<TusUploadResponse> {
+  if (!Number.isSafeInteger(options.size) || options.size <= 0) throw new Error("Invalid upload length")
   const config = getStreamConfig()
   
   const headers: Record<string, string> = {
     Authorization: `Bearer ${config.apiToken}`,
     "Tus-Resumable": "1.0.0",
-    "Upload-Length": "0", // Will be set by the client
+    "Upload-Length": String(options.size),
     "Upload-Metadata": encodeMetadata({
       name: fileName,
       ...options?.meta,
@@ -334,7 +336,7 @@ export function getThumbnailUrl(videoId: string, options?: {
 // Helper function to encode metadata for TUS upload
 function encodeMetadata(meta: Record<string, string>): string {
   return Object.entries(meta)
-    .map(([key, value]) => `${key} ${btoa(value)}`)
+    .map(([key, value]) => `${key} ${Buffer.from(value, "utf8").toString("base64")}`)
     .join(",")
 }
 

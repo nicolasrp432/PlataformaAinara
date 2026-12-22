@@ -258,7 +258,7 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
                   {children}
                 </div>
 
-                <SheetPrimitive.Close className="absolute right-4 top-4 z-20 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none">
+                <SheetPrimitive.Close className="absolute right-1 top-1 z-20 grid size-11 place-items-center rounded-full bg-card/95 opacity-90 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none">
                   <X className="h-4 w-4" />
                   <span className="sr-only">Cerrar</span>
                 </SheetPrimitive.Close>

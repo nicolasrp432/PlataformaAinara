@@ -1,10 +1,11 @@
 import { Metadata } from "next"
 import { getQuestData } from "@/lib/data-access"
+import { readSkillProgress } from "@/lib/emotional/progress"
 import { requireContentAccess } from "@/lib/guards"
 import { QuestClient } from "./quest-client"
 
 export const metadata: Metadata = {
-  title: "Rutina y Logros",
+  title: "Rutina e insignias",
   description: "Tu rutina diaria adaptada, constancia real e insignias de avance.",
 }
 
@@ -12,7 +13,10 @@ export default async function QuestPage() {
   // Sesión + suscripción activa. Segunda capa junto al middleware.
   const user = await requireContentAccess("/quest")
 
-  const questData = await getQuestData(user.id)
+  const [questData, progress] = await Promise.all([
+    getQuestData(user.id),
+    readSkillProgress().catch(() => null),
+  ])
 
-  return <QuestClient questData={questData} />
+  return <QuestClient questData={questData} progress={progress} />
 }

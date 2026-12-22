@@ -137,11 +137,6 @@ export async function POST(req: NextRequest) {
         { error: parsed.error.issues[0]?.message ?? "Pregunta inválida." },
         { status: 400 },
       );
-    maybeSweep();
-    const limited = rateLimitResponse(
-      rateLimit(req, "ai-chat", { windowMs: 86_400_000, max: 80 }, user.id),
-    );
-    if (limited) return limited;
     const input = parsed.data;
     let lessonId = input.lessonId;
     let formationId = input.formationId;
@@ -215,6 +210,11 @@ export async function POST(req: NextRequest) {
       logAiError({ code: "AI_NOT_CONFIGURED" });
       return aiErrorResponse("AI_NOT_CONFIGURED", "El asistente no está disponible ahora. Puedes continuar la clase o volver a intentarlo más tarde.");
     }
+    maybeSweep();
+    const limited = rateLimitResponse(
+      rateLimit(req, "ai-chat", { windowMs: 86_400_000, max: 80 }, user.id),
+    );
+    if (limited) return limited;
     const prompt = await buildSystemPrompt(lessonId, formationId);
     let history: Array<{ role: "user" | "assistant"; content: string }> = [];
     let historyWarning = false;
@@ -381,9 +381,10 @@ export async function GET(req: NextRequest) {
       .limit(1)
       .maybeSingle();
     if (error) throw error;
+    const configured = readAiEnvironment().configured;
     if (!conversation)
       return NextResponse.json(
-        { conversationId: null, messages: [] },
+        { configured, conversationId: null, messages: [] },
         { headers: { "Cache-Control": "no-store" } },
       );
     const { data: messages, error: messageError } = await client
@@ -395,7 +396,7 @@ export async function GET(req: NextRequest) {
       .limit(40);
     if (messageError) throw messageError;
     return NextResponse.json(
-      { conversationId: conversation.id, messages: (messages ?? []).reverse() },
+      { configured, conversationId: conversation.id, messages: (messages ?? []).reverse() },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

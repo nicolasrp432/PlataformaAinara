@@ -1,6 +1,7 @@
 export interface LessonResource {
   title: string;
   url: string;
+  type?: "link" | "pdf" | "video";
 }
 /** Supports stored JSON and arrays while excluding script/data URLs. */
 export function lessonResources(value: unknown): LessonResource[] {
@@ -24,6 +25,8 @@ export function lessonResources(value: unknown): LessonResource[] {
     } catch {
       return [];
     }
-    return [{ title: title.trim().slice(0, 200), url }];
+    const resource: LessonResource = { title: title.trim().slice(0, 200), url };
+    if (["link", "pdf", "video"].includes(item.type)) resource.type = item.type;
+    return [resource];
   });
 }

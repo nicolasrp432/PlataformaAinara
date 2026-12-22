@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/guards";
 import { getFormationById } from '@/lib/services/formationService';
 import FormationEditorClientPage from './client-page';
 import { notFound } from 'next/navigation';
@@ -5,6 +6,7 @@ import { notFound } from 'next/navigation';
 export const dynamic = 'force-dynamic';
 
 export default async function FormationEditorPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const resolvedParams = await params;
   const isNew = resolvedParams.id === 'new';
   

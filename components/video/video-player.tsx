@@ -64,7 +64,7 @@ interface VideoPlayerProps {
   poster?: string
   title?: string
   lessonId?: string
-  onProgress?: (currentTime: number, duration: number) => void
+  onProgress?: (currentTime: number, duration: number, immediate?: boolean) => void
   onComplete?: () => void
   initialProgress?: number
   autoTrackProgress?: boolean
@@ -257,6 +257,10 @@ function YouTubePlayer({
             },
             onStateChange: (event) => {
               if (destroyed) return
+              if (event.data === 2 && autoTrackProgress && playerRef.current) {
+                const player = playerRef.current
+                onProgressRef.current?.(player.getCurrentTime(), player.getDuration(), true)
+              }
               // Video ended → trigger completion
               if (event.data === 0 && !hasCompletedRef.current) {
                 hasCompletedRef.current = true
@@ -284,7 +288,7 @@ function YouTubePlayer({
       playerRef.current = null
       container.replaceChildren()
     }
-  }, [videoId, retryCount])
+  }, [videoId, retryCount, autoTrackProgress])
 
   // Progress tracking — starts only after player is ready
   useEffect(() => {
@@ -488,7 +492,10 @@ function NativePlayer({
       }
     }
     const onPlay = () => setIsPlaying(true)
-    const onPause = () => setIsPlaying(false)
+    const onPause = () => {
+      setIsPlaying(false)
+      if (autoTrackProgress && !video.ended) onProgressRef.current?.(video.currentTime, video.duration, true)
+    }
     const onWaiting = () => setIsBuffering(true)
     const onCanPlay = () => setIsBuffering(false)
 
@@ -509,7 +516,7 @@ function NativePlayer({
       video.removeEventListener("waiting", onWaiting)
       video.removeEventListener("canplay", onCanPlay)
     }
-  }, [src])
+  }, [src, autoTrackProgress])
 
   useEffect(() => {
     if (autoTrackProgress && isPlaying) {

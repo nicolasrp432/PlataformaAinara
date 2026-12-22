@@ -66,7 +66,7 @@ interface QuizPlayerProps {
   formationSlug: string;
   formationId: string;
   previewQuiz?: QuizData;
-  onPassed?: () => void;
+  onPassed?: (xp: number, leveledUp: boolean) => void;
 }
 
 type Stage = "loading" | "error" | "intro" | "playing" | "results";
@@ -125,14 +125,13 @@ export function QuizPlayer({
   };
 
   const handleNext = () => {
-    if (!selectedOption || !quiz) return;
+    if (!selectedOption || !quiz || submitting) return;
 
     const currentQuestion = quiz.questions[currentIndex];
     const newAnswers = { ...answers, [currentQuestion.id]: selectedOption };
     setAnswers(newAnswers);
-    setSelectedOption(null);
-
     if (currentIndex < quiz.questions.length - 1) {
+      setSelectedOption(null);
       setCurrentIndex(currentIndex + 1);
     } else {
       submitQuiz(newAnswers);
@@ -186,20 +185,20 @@ export function QuizPlayer({
         const { error } = await res
           .json()
           .catch(() => ({ error: "Error al enviar." }));
-        toast.error(error ?? "Error al enviar el quiz.");
+        toast.error(error ?? "Error al enviar el cuestionario.");
         setStage("playing");
         return;
       }
       const data: AttemptResult = await res.json();
       setResult(data);
-      if (data.passed) onPassed?.();
+      if (data.passed) onPassed?.(data.xpEarned ?? 0, Boolean(data.leveledUp));
       setBestScore((prev) =>
         prev === null || data.score > prev ? data.score : prev,
       );
       setStage("results");
 
       if (data.xpEarned > 0) {
-        toast.success(`¡Quiz superado! +${data.xpEarned} XP`, {
+        toast.success(`¡Cuestionario superado! +${data.xpEarned} XP`, {
           description: data.leveledUp ? "¡Subiste de nivel! 🎉" : undefined,
         });
       }
@@ -215,16 +214,16 @@ export function QuizPlayer({
     return (
       <div className="w-full max-w-2xl mx-auto px-4 py-16 flex flex-col items-center gap-4 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-sm">Cargando quiz...</p>
+        <p className="text-sm">Cargando cuestionario…</p>
       </div>
     );
   }
 
-  if (stage === "error" || !quiz) {
+  if (stage === "error" || !quiz?.questions?.length) {
     return (
       <div className="w-full max-w-2xl mx-auto px-4 py-12 text-center">
         <AlertCircle className="h-10 w-10 mx-auto mb-3 text-muted-foreground/50" />
-        <p className="text-muted-foreground">No se pudo cargar el quiz.</p>
+        <p className="text-muted-foreground">No se pudo cargar el cuestionario.</p>
         <Button variant="outline" onClick={loadQuiz} className="mt-4">
           <RefreshCw className="h-4 w-4 mr-2" /> Reintentar
         </Button>
@@ -235,16 +234,16 @@ export function QuizPlayer({
   if (stage === "intro") {
     return (
       <div className="w-full max-w-2xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20">
             <HelpCircle className="h-5 w-5 text-primary" />
           </div>
           <div>
             <Badge
               variant="outline"
-              className="text-primary border-primary/40 mb-1"
+              className="text-primary-strong border-primary/40 mb-1"
             >
-              Quiz
+              Cuestionario
             </Badge>
             <h2 className="text-xl font-semibold text-foreground">
               {quiz.title}
@@ -252,7 +251,7 @@ export function QuizPlayer({
           </div>
           <div className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground shrink-0">
             <Sparkles className="h-4 w-4 text-primary" />
-            <span>+{quiz.xp_reward} XP</span>
+            <span>{previewQuiz ? "Simulación sin XP" : bestScore !== null && bestScore >= quiz.passing_score ? "Ya aprobado" : `+${quiz.xp_reward} XP`}</span>
           </div>
         </div>
 
@@ -291,9 +290,9 @@ export function QuizPlayer({
 
         <Button
           onClick={startQuiz}
-          className="w-full bg-primary hover:bg-primary/90"
+          className="w-full min-h-11 h-auto whitespace-normal bg-primary hover:bg-primary/90"
         >
-          {bestScore !== null ? "Intentar de nuevo" : "Comenzar Quiz"}
+          {bestScore !== null ? "Intentar de nuevo" : "Comenzar cuestionario"}
           <ChevronRight className="h-4 w-4 ml-2" />
         </Button>
       </div>
@@ -314,7 +313,7 @@ export function QuizPlayer({
             </span>
             <span>{Math.round(progress)}%</span>
           </div>
-          <Progress value={progress} className="h-1.5" />
+          <Progress aria-label="Progreso del cuestionario" value={progress} className="h-1.5" />
         </div>
 
         {/* Question */}
@@ -328,6 +327,8 @@ export function QuizPlayer({
             {currentQuestion.options.map((option) => (
               <button
                 key={option.id}
+                aria-pressed={selectedOption === option.id}
+                disabled={submitting}
                 onClick={() => handleOptionSelect(option.id)}
                 className={cn(
                   "w-full text-left p-3.5 rounded-xl border text-sm transition-[transform,background-color,border-color,color,box-shadow,opacity]",
@@ -345,7 +346,7 @@ export function QuizPlayer({
         <Button
           onClick={handleNext}
           disabled={!selectedOption || submitting}
-          className="w-full bg-primary hover:bg-primary/90"
+          className="w-full min-h-11 h-auto whitespace-normal bg-primary hover:bg-primary/90"
         >
           {submitting ? (
             <>
@@ -357,7 +358,7 @@ export function QuizPlayer({
             </>
           ) : (
             <>
-              Finalizar Quiz <CheckCircle2 className="h-4 w-4 ml-2" />
+              Finalizar cuestionario <CheckCircle2 className="h-4 w-4 ml-2" />
             </>
           )}
         </Button>

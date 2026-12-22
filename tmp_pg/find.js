@@ -1,30 +1,31 @@
-const { Client } = require('pg');
+// The session pooler hostname is available under Connect in Supabase Studio.
+// Check the single configured connection instead of searching other regions.
+const { Client } = require("pg")
+const { readFileSync } = require("node:fs")
 
-const regions = [
-  'eu-central-1', 'eu-west-1', 'eu-west-2', 'eu-west-3', 'eu-south-1', 'eu-south-2', 'eu-north-1',
-  'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2',
-  'sa-east-1', 'ca-central-1',
-  'ap-southeast-1', 'ap-northeast-1', 'ap-northeast-2', 'ap-southeast-2', 'ap-south-1'
-];
-
-async function tryRegion(region) {
-  const uri = `postgresql://postgres.suseccacxdfozgsxkmxx:135792000Pr.@aws-0-${region}.pooler.supabase.com:6543/postgres`;
-  const client = new Client({ connectionString: uri, statement_timeout: 8000, connectionTimeoutMillis: 8000 });
+async function checkDatabase() {
+  const uri = process.env.DATABASE_URL
+  if (!uri) throw new Error("DATABASE_URL required")
+  const url = new URL(uri)
+  url.search = ""
+  const client = new Client({
+    connectionString: url.toString(),
+    ssl: { rejectUnauthorized: true, ca: process.env.DATABASE_SSL_CA
+      ? readFileSync(process.env.DATABASE_SSL_CA, "utf8") : undefined },
+    connectionTimeoutMillis: 10000,
+    statement_timeout: 10000,
+  })
   try {
-    await client.connect();
-    return uri;
-  } catch (e) {
-    if (e.message.includes('password authentication failed') || e.code !== 'ENOTFOUND') {
-       return uri + ' -> ' + e.message;
-    }
+    await client.connect()
+    await client.query("BEGIN READ ONLY")
+    await client.query("SELECT 1")
+    await client.query("ROLLBACK")
+    console.log("Conexión PostgreSQL verificada.")
+  } finally {
+    await client.end()
   }
 }
-
-async function run() {
-  const promises = regions.map(r => tryRegion(r));
-  const results = await Promise.all(promises);
-  console.log('Results:');
-  results.forEach((r, i) => r && console.log(regions[i], r));
-}
-
-run();
+checkDatabase().catch((error) => {
+  console.error("Revisa DATABASE_URL y el certificado TLS.", error.code ?? "")
+  process.exitCode = 1
+})

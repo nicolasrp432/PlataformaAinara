@@ -10,7 +10,17 @@ const finiteDegree = z.number().finite().min(0).max(360)
 const degreeInSign = z.number().int().min(0).max(29)
 const minutes = z.number().int().min(0).max(59)
 
-const planetPosition = z.object({
+// AstroAPI sometimes sends whole-circle DMS instead of degrees within the sign.
+// Only convert a whole degree corroborated by the separately rounded longitude.
+function normalizeLongitude(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value
+  const { degree, absoluteDegree } = value as Record<string, unknown>
+  if (typeof degree !== "number" || !Number.isInteger(degree) || degree < 30 || degree >= 360 ||
+      typeof absoluteDegree !== "number" || absoluteDegree < degree || absoluteDegree > degree + 1) return value
+  return { ...value, degree: degree % 30 }
+}
+
+const planetPosition = z.preprocess(normalizeLongitude, z.object({
   name: z.string().min(1).max(80),
   sign: zodiacSign,
   degree: degreeInSign,
@@ -18,22 +28,23 @@ const planetPosition = z.object({
   absoluteDegree: finiteDegree,
   house: z.number().int().min(1).max(12),
   retrograde: z.boolean(),
-}).strict()
+}).strict())
 
-const houseCusp = z.object({
+const houseCusp = z.preprocess(normalizeLongitude, z.object({
   houseNumber: z.number().int().min(1).max(12),
   sign: zodiacSign,
-  degree: degreeInSign,
+  // House cusps arrive rounded to hundredths, including 30.00 at the boundary.
+  degree: z.number().finite().min(0).max(30),
   absoluteDegree: finiteDegree,
-}).strict()
+}).strict())
 
-const anglePoint = z.object({
+const anglePoint = z.preprocess(normalizeLongitude, z.object({
   name: z.string().min(1).max(80),
   sign: zodiacSign,
   degree: degreeInSign,
   minutes,
   absoluteDegree: finiteDegree,
-}).strict()
+}).strict())
 
 const aspect = z.object({
   planet1: z.string().min(1).max(80),
@@ -72,33 +83,21 @@ export const natalChartMessageSchema = z.object({
 
 export type NatalChartDataInput = z.infer<typeof natalChartDataSchema>
 
-/** Convierte el payload de carta-natal a la fila de la tabla natal_charts */
-export function toNatalChartRow(userId: string, data: NatalChartDataInput) {
-  const sun = data.planets.find((p) => p.name === "Sol")
-  const moon = data.planets.find((p) => p.name === "Luna")
-
+/** La RPC toma el propietario de la sesión y guarda también el resumen del perfil. */
+export function toNatalChartRow(data: NatalChartDataInput) {
   return {
-    row: {
-      user_id: userId,
-      birth_date: data.subject.birthDate,
-      birth_time: data.subject.birthTime,
-      birth_city: data.subject.city,
-      birth_country: data.subject.country || null,
-      latitude: data.subject.latitude ?? null,
-      longitude: data.subject.longitude ?? null,
-      timezone: data.subject.timezone ?? null,
-      planets: data.planets,
-      houses: data.houses,
-      aspects: data.aspects,
-      ascendant: data.ascendant,
-      midheaven: data.midheaven,
-      calculated_at: data.calculatedAt ?? new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-    derived: {
-      sun_sign: sun?.sign ?? null,
-      moon_sign: moon?.sign ?? null,
-      rising_sign: data.ascendant?.sign ?? null,
-    },
+    birth_date: data.subject.birthDate,
+    birth_time: data.subject.birthTime,
+    birth_city: data.subject.city,
+    birth_country: data.subject.country || null,
+    latitude: data.subject.latitude ?? null,
+    longitude: data.subject.longitude ?? null,
+    timezone: data.subject.timezone ?? null,
+    planets: data.planets,
+    houses: data.houses,
+    aspects: data.aspects,
+    ascendant: data.ascendant,
+    midheaven: data.midheaven,
+    calculated_at: data.calculatedAt ?? new Date().toISOString(),
   }
 }

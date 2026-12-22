@@ -23,6 +23,7 @@ interface SearchResult {
   full_name: string | null
   avatar_url: string | null
   level?: number
+  allow_direct_messages?: boolean
 }
 
 export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
@@ -30,6 +31,7 @@ export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const [results, setResults] = React.useState<SearchResult[]>([])
+  const [searchFailed, setSearchFailed] = React.useState(false)
   const [isSearching, setIsSearching] = React.useState(false)
   const [isPending, startTransition] = React.useTransition()
   const [pendingUserId, setPendingUserId] = React.useState<string | null>(null)
@@ -45,43 +47,54 @@ export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
   // Búsqueda con debounce sobre el endpoint existente
   React.useEffect(() => {
     const trimmed = query.trim()
-    if (!trimmed) {
+    setSearchFailed(false)
+    if (!trimmed || !open) {
       setResults([])
+      setIsSearching(false)
       return
     }
 
+    const controller = new AbortController()
+    setResults([])
+    setIsSearching(true)
     const timer = setTimeout(async () => {
-      setIsSearching(true)
       try {
-        const res = await fetch(`/api/users/search?q=${encodeURIComponent(trimmed)}`)
-        if (res.ok) {
+        const res = await fetch(`/api/users/search?q=${encodeURIComponent(trimmed)}`, {signal: controller.signal})
+        if (!res.ok) throw new Error()
+        if (!controller.signal.aborted) {
           const data = await res.json()
+          if (controller.signal.aborted) return
           setResults(
-            (data.users || []).filter((u: SearchResult) => u.id !== currentUserId)
+            (data.users || []).filter((u: SearchResult) => u.id !== currentUserId && u.allow_direct_messages !== false)
           )
         }
       } catch {
-        // silencioso: el estado vacío ya comunica que no hay resultados
+        if (!controller.signal.aborted) setSearchFailed(true)
       } finally {
-        setIsSearching(false)
+        if (!controller.signal.aborted) setIsSearching(false)
       }
     }, 300)
 
-    return () => clearTimeout(timer)
-  }, [query, currentUserId])
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [open, query, currentUserId])
 
   const handleSelect = (userId: string) => {
     if (isPending) return
     setPendingUserId(userId)
     startTransition(async () => {
-      const result = await startConversationAction(userId)
-      if (result?.error) {
-        toast.error(result.error)
+      try {
+        const result = await startConversationAction(userId)
+        if (result?.error) {
+          toast.error(result.error)
+        } else if (result?.conversationId) {
+          setOpen(false)
+          router.push(`/messages/${result.conversationId}`)
+          router.refresh()
+        }
+      } catch {
+        toast.error("No se pudo abrir la conversación. Vuelve a intentarlo.")
+      } finally {
         setPendingUserId(null)
-      } else if (result?.conversationId) {
-        setOpen(false)
-        router.push(`/messages/${result.conversationId}`)
-        router.refresh()
       }
     })
   }
@@ -89,12 +102,12 @@ export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="gap-2 shadow-md">
+        <Button size="sm" className="min-h-11 gap-2 rounded-full bg-[#ffdc68] shadow-none">
           <PenSquare className="h-3.5 w-3.5" />
           Nuevo mensaje
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Nuevo mensaje</DialogTitle>
           <DialogDescription>
@@ -105,10 +118,13 @@ export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            aria-label="Buscar por nombre"
+            type="search"
+            maxLength={80}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Busca por nombre..."
-            className="pl-9"
+            className="min-h-11 rounded-full pl-9 pr-10 text-base"
             autoFocus
           />
           {isSearching && (
@@ -116,7 +132,7 @@ export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
           )}
         </div>
 
-        <div className="max-h-72 overflow-y-auto space-y-0.5 -mx-1 px-1">
+        <div aria-live="polite" aria-busy={isSearching} className="max-h-72 overflow-y-auto space-y-0.5 -mx-1 px-1">
           {!query.trim() && (
             <div className="text-center py-8 text-muted-foreground space-y-1">
               <Users className="h-8 w-8 mx-auto opacity-30 text-primary" />
@@ -126,7 +142,12 @@ export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
             </div>
           )}
 
-          {query.trim() && !isSearching && results.length === 0 && (
+          {searchFailed && (
+            <p className="py-6 text-center text-sm text-danger-strong">
+              No se pudo completar la búsqueda. Vuelve a escribir el nombre.
+            </p>
+          )}
+          {query.trim() && !isSearching && !searchFailed && results.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
               <p className="text-xs">No se encontraron usuarios.</p>
             </div>

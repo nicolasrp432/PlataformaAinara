@@ -1,39 +1,28 @@
 import Link from "next/link"
 import { AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 
-export default async function AuthErrorPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>
-}) {
-  const { error } = await searchParams
-
+export default function AuthErrorPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-dvh items-center justify-center bg-[#faf9f5] p-4">
+      <Card className="w-full max-w-md text-[#203f39] [&_input]:min-h-11 [&_button]:min-h-11 [&_.bg-primary]:rounded-full [&_.bg-primary]:bg-[#203f39] [&_.bg-primary]:text-white">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-            <AlertCircle className="h-6 w-6 text-destructive" />
+            <AlertCircle className="h-6 w-6 text-danger-strong" />
           </div>
-          <CardTitle>Error de autenticacion</CardTitle>
+          <h1 className="font-display text-3xl">No pudimos iniciar tu sesión</h1>
           <CardDescription>
-            Ha ocurrido un problema al intentar autenticarte
+            El enlace puede haber caducado o ya se ha usado. Vuelve a entrar o recupera tu contraseña.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {error && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              {decodeURIComponent(error)}
-            </div>
-          )}
           <div className="flex flex-col gap-2">
             <Button asChild>
-              <Link href="/forgot-password">Solicitar nuevo enlace</Link>
+              <Link href="/login">Iniciar sesión</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link href="/login">Volver a iniciar sesion</Link>
+              <Link href="/forgot-password">Recuperar contraseña</Link>
             </Button>
             <Button variant="ghost" asChild>
               <Link href="/">Ir al inicio</Link>

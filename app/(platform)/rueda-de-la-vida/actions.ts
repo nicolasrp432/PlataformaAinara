@@ -6,7 +6,7 @@ import { awardXP } from "@/lib/services/xpService"
 import type { LifeWheelEntry } from "@/lib/life-wheel"
 import { lifeWheelSchema } from "@/lib/validations/life-wheel"
 
-export async function saveLifeWheel(input: unknown): Promise<{
+export async function saveLifeWheel(input: unknown, owner: string): Promise<{
   entry?: LifeWheelEntry
   xpAwarded?: number
   leveledUp?: boolean
@@ -27,6 +27,7 @@ export async function saveLifeWheel(input: unknown): Promise<{
     if (authError || !user) {
       return { error: "Inicia sesión para guardar tu evaluación." }
     }
+    if (user.id !== owner) return { error: "La sesión ha cambiado. Vuelve a abrir la rueda." }
     const { data, error } = await supabase
       .from("life_wheel_entries")
       .insert({ user_id: user.id, ...parsed.data })
@@ -40,12 +41,17 @@ export async function saveLifeWheel(input: unknown): Promise<{
     }
 
     // Recompensa real de XP y racha diaria (idempotente por id de evaluación)
-    const xpResult = await awardXP(user.id, 30, "life_wheel", data.id as string)
+    const xpResult = await awardXP(supabase, "life_wheel", data.id)
 
     revalidatePath("/rueda-de-la-vida")
+    revalidatePath("/acompanamiento")
+    revalidatePath("/entrenador", "layout")
+    revalidatePath("/mi-mapa")
+    revalidatePath("/mi-mapa/evolucion")
     revalidatePath("/dashboard")
     revalidatePath("/reflexion")
     revalidatePath("/quest")
+    revalidatePath("/profile")
 
     return {
       entry: data as LifeWheelEntry,

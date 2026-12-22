@@ -37,7 +37,7 @@ export default async function AdminUsersPage({
     query = query.eq("access_status", filters.status);
   if (filters.role !== "all") query = query.eq("role", filters.role);
   const from = (filters.page - 1) * ADMIN_PAGE_SIZE;
-  const [rows, total, approved, pending, suspended] = await Promise.all([
+  const [rows, total, approved, pending, suspended, holds] = await Promise.all([
     query.range(from, from + ADMIN_PAGE_SIZE - 1),
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase
@@ -52,6 +52,8 @@ export default async function AdminUsersPage({
       .from("profiles")
       .select("id", { count: "exact", head: true })
       .eq("access_status", "suspended"),
+    supabase.from("deletion_requests").select("id,due_at,profiles(email)", { count: "exact" })
+      .eq("status", "pending").order("due_at").limit(10),
   ]);
   if (
     [rows, total, approved, pending, suspended].some((result) => result.error)
@@ -71,6 +73,20 @@ export default async function AdminUsersPage({
           registrados.
         </p>
       </header>
+      {holds.error ? <p role="alert">No se pudo comprobar si hay solicitudes de baja pendientes.</p> :
+        !!holds.data?.length && <details className="rounded-xl border bg-card p-4">
+          <summary className="cursor-pointer font-semibold">Solicitudes de baja pendientes ({holds.count})</summary>
+          <p className="my-2 text-sm">Próximos vencimientos. Verifica la identidad y el estado de los pagos antes de tramitar la eliminación.</p>
+          <ul className="divide-y">
+            {holds.data.map(hold => {
+              const profile = Array.isArray(hold.profiles) ? hold.profiles[0] : hold.profiles
+              return <li key={hold.id} className="flex flex-wrap justify-between gap-2 py-2 [overflow-wrap:anywhere]">
+                <span>{profile?.email || hold.id}</span>
+                <time dateTime={hold.due_at}>{new Date(hold.due_at).toLocaleDateString("es-ES")}</time>
+              </li>
+            })}
+          </ul>
+        </details>}
       <form action="/admin/users" method="get" className="admin-toolbar">
         <div className="min-w-0 flex-1">
           <label htmlFor="admin-user-search">Nombre o email</label>

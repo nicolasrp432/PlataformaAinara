@@ -1,6 +1,9 @@
+import {readEmotionalRecords} from "@/lib/emotional/server"
+import {MomentJournal} from "@/components/emotional/journal"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
-import { getAuthUser, getDailyReflectionData } from "@/lib/data-access"
+import { hasFullAccess } from "@/lib/access"
+import { getAuthUser, getDailyReflectionData, getAccessTier } from "@/lib/data-access"
 import { createClient } from "@/lib/supabase/server"
 import { LIFE_AREAS } from "@/lib/life-wheel"
 import { ReflexionClient } from "./reflexion-client"
@@ -16,8 +19,10 @@ export default async function ReflexionPage() {
   if (!user) redirect("/login")
 
   const supabase = await createClient()
-  const [data, { data: latestWheel }] = await Promise.all([
+  const [moments,data, tier, { data: latestWheel }] = await Promise.all([
+    readEmotionalRecords("moment",200),
     getDailyReflectionData(user.id),
+    getAccessTier(user.id),
     supabase
       .from("life_wheel_entries")
       .select("focus, intention")
@@ -35,6 +40,9 @@ export default async function ReflexionPage() {
 
   return (
     <ReflexionClient
+      moments={<MomentJournal records={moments} now={Date.now()}/>}
+      userId={user.id}
+      canShare={hasFullAccess(tier)}
       todayEntry={data.todayEntry}
       recent={data.recent}
       streak={data.streak}

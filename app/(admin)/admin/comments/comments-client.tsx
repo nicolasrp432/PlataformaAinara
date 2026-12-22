@@ -1,9 +1,8 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { Search, Trash2, MessageSquare, BookOpen, ExternalLink, Calendar } from "lucide-react"
+import { Trash2, MessageSquare, ExternalLink, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -36,116 +35,51 @@ interface Comment {
 }
 
 export function CommentsClient({ initialComments }: { initialComments: Comment[] }) {
-  const [comments, setComments] = useState<Comment[]>(initialComments)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [filterType, setFilterType] = useState<"all" | "lessons" | "community">("all")
   const [isPending, startTransition] = useTransition()
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const handleDelete = (commentId: string) => {
-    if (confirm("¿Estás seguro de que deseas eliminar este comentario? Esta acción también eliminará todas las respuestas asociadas.")) {
+    const item = initialComments.find(c => c.id === commentId)
+    if (!item || isPending) return
+    const author = item.profiles?.full_name || "Usuario"
+    const origin = item.lessons?.title || "Comunidad"
+    if (confirm(`¿Eliminar el comentario de ${author} en ${origin} y sus respuestas?\n\n«${item.content.slice(0, 130)}»`)) {
       setDeletingId(commentId)
       startTransition(async () => {
-        const res = await deleteCommentAdmin(commentId)
-        setDeletingId(null)
-        if (res?.error) {
-          toast.error(res.error)
-        } else {
-          toast.success("Comentario eliminado correctamente")
-          setComments((prev) => prev.filter((c) => c.id !== commentId))
-        }
+        try {
+          const result = await deleteCommentAdmin(commentId)
+          if (result.error) toast.error(result.error)
+          else toast.success("Comentario eliminado")
+        } catch { toast.error("No se pudo eliminar el comentario. Inténtalo de nuevo.") }
+        finally { setDeletingId(null) }
       })
     }
   }
-
-  // Filter comments based on search query and type
-  const filteredComments = comments.filter((comment) => {
-    const matchesSearch =
-      comment.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (comment.profiles?.full_name ?? "Usuario").toLowerCase().includes(searchQuery.toLowerCase())
-
-    const isLessonComment = comment.lessons !== null
-    const matchesType =
-      filterType === "all" ||
-      (filterType === "lessons" && isLessonComment) ||
-      (filterType === "community" && !isLessonComment)
-
-    return matchesSearch && matchesType
-  })
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleString("es-ES", {
       dateStyle: "short",
       timeStyle: "short",
+      timeZone: "UTC",
     })
   }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Comentarios</h1>
-        <p className="text-muted-foreground text-sm mt-1">
-          Modera y gestiona los comentarios y reflexiones publicados en las lecciones y la Comunidad.
-        </p>
-      </div>
-
-      {/* Filters and Search */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder="Buscar por contenido o autor..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 text-sm"
-          />
-        </div>
-
-        <div className="flex gap-2 self-stretch sm:self-auto justify-end">
-          <Button
-            variant={filterType === "all" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setFilterType("all")}
-          >
-            Todos
-          </Button>
-          <Button
-            variant={filterType === "lessons" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setFilterType("lessons")}
-            className="gap-1.5"
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            Lecciones
-          </Button>
-          <Button
-            variant={filterType === "community" ? "default" : "outline"}
-            size="sm"
-            onClick={() => setFilterType("community")}
-            className="gap-1.5"
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            Comunidad
-          </Button>
-        </div>
-      </div>
-
       {/* Comments List */}
-      {filteredComments.length === 0 ? (
+      {initialComments.length === 0 ? (
         <Card className="border-dashed border-border/60">
           <CardContent className="flex flex-col items-center justify-center py-16 text-center">
             <MessageSquare className="h-10 w-10 text-muted-foreground/40 mb-3" />
             <p className="font-medium text-muted-foreground">No se encontraron comentarios</p>
             <p className="text-sm text-muted-foreground/70 mt-1">
-              {searchQuery ? "Intenta con otra búsqueda o filtro." : "Aún no hay comentarios publicados."}
+              Prueba con otra búsqueda o filtro.
             </p>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
-          {filteredComments.map((comment) => {
+          {initialComments.map((comment) => {
             const isLessonComment = comment.lessons !== null
             const authorName = comment.profiles?.full_name ?? "Usuario Desconocido"
             const authorRole = comment.profiles?.role ?? "student"
@@ -173,7 +107,7 @@ export function CommentsClient({ initialComments }: { initialComments: Comment[]
                       <p className="font-semibold text-sm text-foreground truncate w-full" title={authorName}>
                         {authorName}
                       </p>
-                      <Badge variant="secondary" className="mt-1 bg-primary/15 text-primary text-3xs uppercase font-bold tracking-wider px-2 py-0">
+                      <Badge variant="secondary" className="mt-1 bg-primary/15 text-primary-strong text-xs uppercase font-bold tracking-wider px-2 py-0">
                         {authorRole === "admin" ? "Admin" : authorRole === "mentor" ? "Mentor" : "Alumno"}
                       </Badge>
                     </div>
@@ -185,7 +119,7 @@ export function CommentsClient({ initialComments }: { initialComments: Comment[]
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       {isLessonComment ? (
                         <>
-                          <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 text-3xs">
+                          <Badge variant="outline" className="text-primary-strong border-primary/20 bg-primary/5 text-xs">
                             Lección
                           </Badge>
                           <span className="truncate max-w-[200px] font-medium text-foreground" title={lessonTitle}>
@@ -195,18 +129,18 @@ export function CommentsClient({ initialComments }: { initialComments: Comment[]
                           <span className="truncate max-w-[150px] italic">{formationTitle}</span>
                         </>
                       ) : (
-                        <Badge variant="outline" className="text-purple-500 border-purple-500/20 bg-purple-500/5 text-3xs">
+                        <Badge variant="outline" className="text-primary-strong border-primary/30 bg-primary/10 text-xs">
                           Comunidad
                         </Badge>
                       )}
                       <span className="text-muted-foreground/60 ml-auto flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {formatDate(comment.created_at)}
+                        <time dateTime={comment.created_at}>{formatDate(comment.created_at)} UTC</time>
                       </span>
                     </div>
 
                     {/* Content Text */}
-                    <p className="text-foreground text-sm whitespace-pre-wrap leading-relaxed">
+                    <p className="text-foreground text-sm whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">
                       {comment.content}
                     </p>
 
@@ -232,8 +166,9 @@ export function CommentsClient({ initialComments }: { initialComments: Comment[]
                       variant="ghost"
                       size="icon"
                       disabled={isPending || deletingId === comment.id}
+                      aria-label={`Eliminar comentario de ${comment.profiles?.full_name || "usuario"}`}
                       onClick={() => handleDelete(comment.id)}
-                      className="text-danger-strong hover:text-danger-strong hover:bg-danger-soft h-9 w-9 rounded-lg"
+                      className="text-danger-strong hover:text-danger-strong hover:bg-danger-soft size-11 rounded-lg"
                       title="Eliminar Comentario"
                     >
                       <Trash2 className="h-4.5 w-4.5" />

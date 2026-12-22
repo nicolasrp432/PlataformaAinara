@@ -1,10 +1,11 @@
 "use client";
 import { closeMentorship } from "@/app/(admin)/admin/mentorship/actions";
 import Link from "next/link";
-import { useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -54,11 +55,14 @@ function SessionEditor({
 }) {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
+  const [closure, setClosure] = useState("")
+  const [reason, setReason] = useState("")
   return (
     <form
-      className="space-y-3 rounded-2xl border border-border bg-card p-5"
+      className="min-w-0 space-y-3 rounded-2xl border border-border/40 bg-card p-4 sm:p-5"
       onSubmit={(event) => {
         event.preventDefault();
+        if (closure || pending) return;
         const form = new FormData(event.currentTarget);
         startTransition(async () => {
           try {
@@ -80,7 +84,7 @@ function SessionEditor({
       }}
     >
       <div className="flex flex-wrap justify-between gap-2">
-        <h3 className="font-semibold">{session.full_name ?? "Participante"}</h3>
+        <h3 className="break-words font-semibold">{session.full_name ?? "Participante"}</h3>
         <span className="text-xs text-muted-foreground">
           {statusLabels[session.status] ?? session.status}
         </span>
@@ -131,7 +135,7 @@ function SessionEditor({
             La cancelación libera el horario. Si hubo un cobro, gestiona el
             reembolso desde Stripe.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {[
               "cancelled",
               ...(session.status === "confirmed" &&
@@ -145,30 +149,7 @@ function SessionEditor({
                 size="sm"
                 variant="outline"
                 disabled={pending}
-                onClick={() => {
-                  const reason = prompt(
-                    status === "cancelled"
-                      ? "Motivo de cancelación (se notificará al alumno):"
-                      : "Motivo de la ausencia:",
-                  );
-                  if (!reason) return;
-                  startTransition(async () => {
-                    try {
-                      const r = await closeMentorship(
-                        session.id,
-                        status,
-                        reason,
-                      );
-                      if (r.error) toast.error(r.error);
-                      else {
-                        toast.success("Estado actualizado");
-                        router.refresh();
-                      }
-                    } catch {
-                      toast.error("No se pudo actualizar");
-                    }
-                  });
-                }}
+                onClick={() => { setClosure(status); setReason("") }}
               >
                 {status === "cancelled"
                   ? "Cancelar sesión"
@@ -176,9 +157,38 @@ function SessionEditor({
               </Button>
             ))}
           </div>
+          {!!closure && (
+            <div className="space-y-3 rounded-xl bg-warning-soft p-3">
+              <Label htmlFor={`closure-${session.id}`}>
+                {closure === "cancelled" ? "Motivo de cancelación para el alumno" : "Motivo de la ausencia"}
+              </Label>
+              <Textarea id={`closure-${session.id}`} maxLength={1000} value={reason}
+                onChange={event => setReason(event.target.value)} />
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="destructive" className="h-auto min-h-11 whitespace-normal"
+                  disabled={pending || reason.trim().length < 3}
+                  onClick={() => startTransition(async () => {
+                    try {
+                      const result = await closeMentorship(session.id, closure, reason)
+                      if (result.error) return void toast.error(result.error)
+                      setClosure("")
+                      toast.success("Estado actualizado")
+                      router.refresh()
+                    } catch {
+                      toast.error("No se pudo actualizar la cita.")
+                    }
+                  })}>
+                  {closure === "cancelled" ? "Confirmar cancelación" : "Confirmar ausencia"}
+                </Button>
+                <Button type="button" variant="outline" disabled={pending} onClick={() => setClosure("")}>
+                  Volver
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
-      <Button type="submit" disabled={pending} size="sm">
+      <Button type="submit" disabled={pending || !!closure} className="min-h-11">
         {pending ? "Guardando…" : "Guardar sesión"}
       </Button>
     </form>
@@ -192,7 +202,7 @@ function RequestEditor({
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   return (
-    <article className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <article className="min-w-0 space-y-3 rounded-2xl border border-border/40 bg-card p-4 sm:p-5">
       <div className="flex flex-wrap justify-between gap-2">
         <h3 className="font-semibold">{request.full_name ?? "Participante"}</h3>
         <span className="text-xs text-muted-foreground">
@@ -202,7 +212,7 @@ function RequestEditor({
       <p className="whitespace-pre-wrap break-words text-sm">{request.notes}</p>
       <Link
         href={`/u/${request.user_id}`}
-        className="inline-block text-sm text-primary underline"
+        className="inline-block text-sm text-primary-strong underline"
       >
         Ver perfil y contactar
       </Link>
@@ -240,48 +250,71 @@ function RequestEditor({
   );
 }
 export function MentorshipWorkspace({
-  data,
-  admin = false,
+  data, admin = false, settings, defaultTab = "calendar",
 }: {
-  data: MentorshipWorkspaceData;
-  admin?: boolean;
+  data: MentorshipWorkspaceData
+  admin?: boolean
+  settings?: ReactNode
+  defaultTab?: "calendar" | "requests" | "availability"
 }) {
+  const now = new Date()
+  const pending = data.requests.filter(item => item.status === "pending")
+  const groups = {
+    today: [] as MentorshipWorkspaceData["sessions"],
+    upcoming: [] as MentorshipWorkspaceData["sessions"],
+    archive: [] as MentorshipWorkspaceData["sessions"],
+  }
+  for (const session of data.sessions) {
+    const at = new Date(session.scheduled_at)
+    const day = new Intl.DateTimeFormat("es-ES", { timeZone: session.timezone })
+    if (day.format(now) === day.format(at)) groups.today.push(session)
+    else if (at > now && ["pending", "confirmed"].includes(session.status)) groups.upcoming.push(session)
+    else groups.archive.push(session)
+  }
+  const renderSessions = (sessions: MentorshipWorkspaceData["sessions"]) => (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      {sessions.map(session => <SessionEditor key={session.id} session={session} admin={admin} />)}
+    </div>
+  )
   return (
-    <section className="space-y-5">
-      <div>
-        <p className="ainara-eyebrow">Equipo de mentoría</p>
-        <h2 className="text-2xl">Agenda y solicitudes</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Gestiona tus sesiones, comparte el enlace de encuentro y da
-          seguimiento a cada solicitud.
-        </p>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-3">
-          <h3 className="font-semibold">Sesiones</h3>
-          {data.sessions.length ? (
-            data.sessions.map((session) => (
-              <SessionEditor key={session.id} session={session} admin={admin} />
-            ))
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Todavía no tienes sesiones asignadas.
-            </p>
+    <section className="min-w-0 space-y-4">
+      {!admin && <h2 className="font-display text-2xl">Tu agenda de mentoría</h2>}
+      <Tabs defaultValue={defaultTab} className="space-y-5">
+        <TabsList aria-label="Gestión de mentorías" className="flex h-auto flex-wrap justify-start gap-1">
+          <TabsTrigger className="min-h-11" value="calendar">Hoy · {groups.today.length}</TabsTrigger>
+          <TabsTrigger className="min-h-11" value="requests">Solicitudes · {pending.length}</TabsTrigger>
+          {settings && <TabsTrigger className="min-h-11" value="availability">Disponibilidad</TabsTrigger>}
+        </TabsList>
+        <TabsContent value="calendar" forceMount className="space-y-5 data-[state=inactive]:hidden">
+          <h3 className="text-xl font-semibold">Hoy</h3>
+          {groups.today.length ? renderSessions(groups.today.reverse())
+            : <p className="text-sm text-muted-foreground">No hay encuentros para hoy.</p>}
+          <h3 className="text-xl font-semibold">Próximas citas</h3>
+          {groups.upcoming.length ? renderSessions(groups.upcoming.reverse())
+            : <p className="text-sm text-muted-foreground">No hay citas futuras asignadas.</p>}
+          {groups.archive.length > 0 && (
+            <details className="space-y-3">
+              <summary className="cursor-pointer py-3 font-semibold">Historial de sesiones</summary>
+              {renderSessions(groups.archive)}
+            </details>
           )}
-        </div>
-        <div className="space-y-3">
-          <h3 className="font-semibold">Solicitudes</h3>
+        </TabsContent>
+        <TabsContent value="requests" className="space-y-4">
+          <h3 className="text-xl font-semibold">Solicitudes</h3>
           {data.requests.length ? (
-            data.requests.map((request) => (
-              <RequestEditor key={request.id} request={request} />
-            ))
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Todavía no hay solicitudes asignadas.
-            </p>
-          )}
-        </div>
-      </div>
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              {[...pending, ...data.requests.filter(item => item.status !== "pending")].map(request =>
+                <RequestEditor key={request.id} request={request} />
+              )}
+            </div>
+          ) : <p className="text-sm text-muted-foreground">Todavía no hay solicitudes asignadas.</p>}
+        </TabsContent>
+        {settings && (
+          <TabsContent value="availability" forceMount className="space-y-5 data-[state=inactive]:hidden">
+            {settings}
+          </TabsContent>
+        )}
+      </Tabs>
     </section>
-  );
+  )
 }

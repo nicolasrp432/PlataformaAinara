@@ -123,6 +123,7 @@ const PUBLIC_EXACT = new Set([
   "/re-conectate",
   "/evaluacion",
   "/herramientas",
+  "/ayuda",
 ])
 
 const PUBLIC_PREFIXES = [
@@ -145,6 +146,12 @@ const PUBLIC_PREFIXES = [
  */
 const AUTHENTICATED_PREFIXES = [
   "/dashboard",
+  "/practicar",
+  "/itinerario",
+  "/acompanamiento",
+  "/entrenador",
+  "/mi-mapa",
+  "/momento",
   "/profile",
   "/billing",
   "/logout",
@@ -229,7 +236,7 @@ export function safeRedirectTarget(
   raw: string | null | undefined,
   fallback = "/dashboard"
 ): string {
-  if (!raw) return fallback
+  if (!raw || /[\\\u0000-\u001f]/.test(raw)) return fallback
   if (!raw.startsWith("/") || raw.startsWith("//")) return fallback
   return raw
 }

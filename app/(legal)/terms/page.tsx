@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalDoc title="Términos y Condiciones" updatedAt="2 de octubre de 2026">
+    <LegalDoc title="Términos y Condiciones" updatedAt="20 de diciembre de 2026">
       <p>
         Estas condiciones regulan el uso de {CONTROLLER.brand} (
         {CONTROLLER.site}), titularidad de {CONTROLLER.name}. Al crear una cuenta
@@ -57,11 +57,20 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>4. Suscripción, precios y pagos</h2>
+      <h2>4. Acceso, precios y pagos</h2>
       <ul>
         <li>
-          Parte del contenido es gratuito; el acceso completo requiere una
-          suscripción de pago.
+          Puedes probar la primera clase de cada formación gratis.
+          El acceso completo se puede comprar de dos formas independientes.
+        </li>
+        <li>
+          <strong>Pago único.</strong> Conservas el acceso al contenido de forma
+          permanente, sin cuotas. Las sesiones de mentoría se pagan aparte.
+        </li>
+        <li>
+          <strong>Acompañamiento mensual.</strong> Incluye el acceso completo,
+          mentoría individual y talleres en directo mientras la suscripción esté
+          activa. Al cancelar, conservas cualquier acceso permanente que hayas comprado.
         </li>
         <li>
           Los pagos se procesan a través de <strong>Stripe</strong>. No
@@ -77,7 +86,7 @@ export default function TermsPage() {
         </li>
         <li>
           Puedes <strong>cancelar cuando quieras</strong> desde{" "}
-          <Link href="/billing">Suscripción</Link>. La cancelación surte efecto
+          <Link href="/billing">Acceso y pagos</Link>. La cancelación surte efecto
           al final del periodo ya pagado, sin penalización y sin devolución
           proporcional del periodo en curso.
         </li>
@@ -106,7 +115,7 @@ export default function TermsPage() {
       <h2>6. Propiedad intelectual</h2>
       <p>
         Los vídeos, textos, ejercicios, materiales descargables, marca y diseño
-        son propiedad de {CONTROLLER.name} o se usan con licencia. Al suscribirte
+        son propiedad de {CONTROLLER.name} o se usan con licencia. Al acceder al contenido
         obtienes una <strong>licencia personal, limitada, revocable y no
         transferible</strong> para consumirlos dentro de la plataforma.
       </p>
@@ -170,7 +179,10 @@ export default function TermsPage() {
 
       <h2>8. Mentoría</h2>
       <p>
-        Las sesiones se reservan y pagan por separado. Las cancelaciones con menos
+        Las sesiones se reservan según la disponibilidad de la agenda. Con
+        Acompañamiento activo, la mentoría está incluida. Si solo tienes el
+        acceso permanente, verás el precio de la sesión antes de pagar.
+        Las cancelaciones con menos
         de 24 horas de antelación pueden no ser reembolsables. La mentoría es
         acompañamiento formativo, no terapia.
       </p>

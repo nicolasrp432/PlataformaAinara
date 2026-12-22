@@ -10,8 +10,8 @@ export default async function BillingLayout({ children }: { children: React.Reac
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/40 bg-background/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-2xl items-center px-4">
-          <Link href="/" className="flex items-center gap-3">
+        <div className="mx-auto flex h-16 max-w-4xl items-center px-4">
+          <Link href="/dashboard" className="flex items-center gap-3">
             <BrandMark size="sm" />
             <Wordmark size="sm" />
           </Link>

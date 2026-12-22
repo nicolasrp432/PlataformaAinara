@@ -17,7 +17,34 @@ export const ADMIN_TOUR_STORAGE_PREFIX = `mitra:admin-tour:${ADMIN_TOUR_VERSION}
 export const ADMIN_TOUR_OPEN_EVENT = "mitra:open-admin-tour"
 
 export const DEFAULT_WELCOME_MESSAGE =
-  "¿Quieres hacer un recorrido visual de 1 minuto para ver dónde está cada herramienta de Mitra?"
+  "Elige lo que te serviría hoy. Tu recorrido se adapta a lo que quieras practicar."
+
+export const WELCOME_OPTIONS = [
+  {
+    key: "conocer",
+    title: "Conocerme mejor",
+    art: 11,
+    prompt: "Piensa en una situación en la que reaccionaste de forma inesperada. En Mi mapa podrás observar qué cambió.",
+  },
+  {
+    key: "equilibrio",
+    title: "Revisar mi Rueda de la Vida",
+    art: null,
+    prompt: "Recorre ocho áreas de tu vida. Elige una que quieras cuidar y un paso pequeño para esta semana.",
+  },
+  {
+    key: "practicar",
+    title: "Practicar una habilidad",
+    art: 9,
+    prompt: "¿Te gustaría pedir tiempo antes de decir que sí? Puedes ensayar esa frase o elegir otra habilidad.",
+  },
+  {
+    key: "registrar",
+    title: "Registrar cómo me siento",
+    art: 8,
+    prompt: "Empieza por lo que notas en tu cuerpo. Si te cuesta ponerle nombre a la emoción, puedes indicarlo.",
+  },
+] as const
 
 export const DEFAULT_ADMIN_WELCOME_MESSAGE =
   "¿Quieres hacer un recorrido rápido para ubicar todas las herramientas de gestión del panel?"
@@ -242,22 +269,22 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
   {
     id: "dashboard-progress",
     icon: "dashboard",
-    eyebrow: "1 · Mi espacio",
-    title: "Tu progreso de un vistazo",
+    eyebrow: "1 · Hoy",
+    title: "Empieza por cómo te sientes",
     description:
-      "Aquí ves tu racha diaria, tus puntos de experiencia (XP), tu nivel y tus formaciones activas.",
-    tip: "Cada clase terminada y cada reflexión en tu diario suman XP.",
-    targets: ['[data-tour="dashboard-stats"]', '[data-tour="nav-dashboard"]'],
+      "Elige una emoción, anota lo que necesitas o entra directamente a una pausa de un minuto.",
+    tip: "Puedes pasar si aún no encuentras la palabra. El registro de momentos no suma puntos.",
+    targets: ['[data-tour="dashboard-header"]', '[data-tour="nav-dashboard"]'],
     href: "/dashboard",
-    ctaLabel: "Quedarme en Mi espacio",
+    ctaLabel: "Volver a Hoy",
   },
   {
     id: "library",
     icon: "library",
-    eyebrow: "2 · Biblioteca",
-    title: "Formaciones a tu ritmo",
+    eyebrow: "2 · Academia",
+    title: "Ensaya algo que puedas usar hoy",
     description:
-      "Accede a todos los programas con vídeos, ejercicios prácticos, quizzes y certificados.",
+      "Prueba una conversación, practica una pausa o sigue una formación. En Mi jardín puedes revisar cómo te fue.",
     tip: "Incluso con cuenta gratuita puedes ver completa la 1ª clase de cada formación.",
     targets: [
       '[data-tour="nav-library"]',
@@ -265,16 +292,16 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
       '[data-tour="dashboard-continue"]',
     ],
     href: "/library",
-    ctaLabel: "Explorar Biblioteca",
+    ctaLabel: "Explorar Academia",
   },
   {
     id: "journal",
     icon: "journal",
     eyebrow: "3 · Mi diario",
-    title: "Reflexión diaria privada",
+    title: "Un día puede tener muchos momentos",
     description:
-      "Elige cómo te sientes hoy, lee la frase semilla del día y guarda tu reflexión en el calendario.",
-    tip: "Es 100 % privado: nadie más puede leer lo que escribes aquí.",
+      "Guarda un momento rápido o añade contexto y sensaciones. Tu reflexión del día sigue en el calendario.",
+    tip: "Tus notas no se publican en Círculos. Puedes editarlas o eliminarlas.",
     targets: [
       '[data-tour="nav-reflexion"]',
       '[data-tour="mobile-nav-reflexion"]',
@@ -286,30 +313,42 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
   {
     id: "life-wheel",
     icon: "wheel",
-    eyebrow: "4 · Rueda de la vida",
-    title: "Claridad en tus 8 áreas",
+    eyebrow: "4 · Mi mapa",
+    title: "Explora tus tendencias",
     description:
-      "Evalúa las 8 áreas clave de tu vida en un gráfico interactivo y define tu prioridad actual.",
-    tip: "Repítela cada mes para ver cómo evoluciona tu equilibrio personal.",
+      "Observa cómo reaccionas, qué notas en el cuerpo y qué cambia según la situación.",
+    tip: "Abre Explorar y elige Mi evolución para comparar tus respuestas y ensayos semana a semana.",
     targets: [
-      '[data-tour="nav-wheel"]',
-      '[data-tour="dashboard-wheel"]',
-      '[data-tour="mobile-nav-more"]',
+      '[data-tour="nav-map"]',
+      '[data-tour="mobile-nav-map"]',
+      '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]',
     ],
+    href: "/mi-mapa",
+    ctaLabel: "Explorar mi mapa",
+  },
+  {
+    id: "wheel-focus",
+    icon: "wheel",
+    eyebrow: "5 · Rueda de la Vida",
+    title: "Elige una prioridad para esta semana",
+    description:
+      "Puntúa ocho áreas según cómo te sientes hoy. Decide cuál quieres cuidar y escribe un paso concreto.",
+    tip: "Puedes convertir esa prioridad en un objetivo y volver para comparar tus ruedas.",
+    targets: ['[data-tour="nav-wheel"]', '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]'],
     href: "/rueda-de-la-vida",
-    ctaLabel: "Explorar mi rueda",
+    ctaLabel: "Abrir mi rueda",
   },
   {
     id: "quest",
     icon: "quest",
-    eyebrow: "5 · Logros",
+    eyebrow: "6 · Logros",
     title: "Misiones e insignias",
     description:
       "Desbloquea insignias y cumple misiones conforme avanzas en tus clases y prácticas diarias.",
     tip: "Tu nivel y barra de experiencia se actualizan al instante en el menú.",
     targets: [
       '[data-tour="nav-quest"]',
-      '[data-tour="mobile-nav-more"]',
+      '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]',
       '[data-tour="dashboard-stats"]',
     ],
     href: "/quest",
@@ -319,31 +358,31 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
   {
     id: "community",
     icon: "community",
-    eyebrow: "6 · Comunidad y Mensajes",
-    title: "La Taberna y chat directo",
+    eyebrow: "7 · Círculos y Mensajes",
+    title: "Decide qué apoyo buscas",
     description:
-      "Comparte aprendizajes, preguntas o gratitud en La Taberna y escribe en privado desde Mensajes.",
-    tip: "Pulsa ⌘K (o la lupa) en cualquier momento para buscar exploradores por nombre.",
+      "Puedes pedir escucha, ideas o experiencias similares. Verás quién podrá leer tu texto antes de publicarlo.",
+    tip: "Abre Explorar para ir a Círculos. Usa la lupa para buscar personas por nombre.",
     targets: [
       '[data-tour="nav-taberna"]',
-      '[data-tour="mobile-nav-taberna"]',
+      '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]',
       '[data-tour="nav-messages"]',
     ],
     href: "/taberna",
-    ctaLabel: "Visitar Comunidad",
+    ctaLabel: "Visitar Círculos",
     requiresMembership: true,
   },
   {
     id: "mentorship",
     icon: "mentorship",
-    eyebrow: "7 · Mentoría 1 a 1",
+    eyebrow: "8 · Mentoría 1 a 1",
     title: "Sesiones personales con Ainara",
     description:
       "Elige fecha y horario disponible para reservar tu acompañamiento 1 a 1 y consulta tus citas.",
     tip: "El enlace de videollamada aparecerá en tu calendario al confirmarse la sesión.",
     targets: [
       '[data-tour="nav-mentorship"]',
-      '[data-tour="mobile-nav-more"]',
+      '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]',
       '[data-tour="dashboard-quick-actions"]',
     ],
     href: "/mentorship",
@@ -353,7 +392,7 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
   {
     id: "assistant",
     icon: "assistant",
-    eyebrow: "8 · Asistente IA y Perfil",
+    eyebrow: "9 · Asistente IA y Perfil",
     title: "Mitra IA y tu carta natal",
     description:
       "Resuelve dudas y resume clases con el Asistente IA, y personaliza tu perfil o calcula tu carta natal.",
@@ -362,7 +401,7 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
       '[data-tour="nav-assistant"]',
       '[data-tour="nav-profile"]',
       '[data-tour="dashboard-quick-actions"]',
-      '[data-tour="mobile-nav-more"]',
+      '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]',
     ],
     href: "/assistant",
     ctaLabel: "Probar el Asistente",

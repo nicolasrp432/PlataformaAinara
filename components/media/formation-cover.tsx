@@ -1,7 +1,8 @@
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 /**
- * Portada generada: SVG en línea, sin ninguna petición de red, determinista a
+ * Portada generada: SVG en línea e ilustración local, determinista a
  * partir de `seed` (normalmente el slug). Es lo que se ve cuando una formación,
  * módulo o lección no tiene `thumbnail_url`, o cuando la imagen configurada
  * falla al cargar. Usa la paleta dorada del sistema para que parezca una
@@ -87,6 +88,9 @@ export function FormationCover({ seed, title, className }: FormationCoverProps) 
         <rect width="640" height="360" fill="#000000" fillOpacity="0.20" />
       </svg>
 
+      {!title && <Image src="/mitra-libro.webp" width={900} height={580} alt=""
+        sizes="(max-width: 640px) 65vw, 260px"
+        className="absolute inset-0 m-auto h-[76%] w-[74%] object-contain drop-shadow-lg" />}
       {title && (
         <div className="absolute inset-0 flex items-center justify-center p-5 text-center">
           <span className="font-display text-balance text-lg font-light leading-tight text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] sm:text-2xl">

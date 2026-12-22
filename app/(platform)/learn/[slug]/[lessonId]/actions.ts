@@ -25,7 +25,8 @@ export async function markLessonCompleted(lessonId: string, slug: string) {
   // Se difieren con after() para no añadir latencia a la respuesta del usuario.
   after(() => {
     revalidatePath(`/learn/${slug}/${lessonId}`)
-    revalidatePath(`/dashboard`)
+    revalidatePath("/dashboard")
+    revalidatePath("/library")
     revalidatePath(`/formations/${slug}`)
     revalidatePath("/profile")
     revalidatePath("/quest")

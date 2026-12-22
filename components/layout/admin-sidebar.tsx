@@ -199,7 +199,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
           </div>
         )}
         <Link
-          href="/logout"
+          href="/logout" prefetch={false}
           aria-label="Cerrar sesión"
           className={cn(
             "ml-auto rounded-lg p-2 text-muted-foreground hover:bg-muted",
@@ -211,7 +211,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       </div>
       {compact && (
         <Link
-          href="/logout"
+          href="/logout" prefetch={false}
           aria-label="Cerrar sesión"
           className="admin-nav-link justify-center"
         >

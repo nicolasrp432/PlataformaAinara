@@ -25,6 +25,42 @@ test("valida estrictamente el mensaje recibido del iframe", () => {
   assert.equal(natalChartMessageSchema.safeParse({ type: "otro", data: validData }).success, false)
 })
 
+test("normaliza longitudes de AstroAPI sin cambiar minutos ni el ángulo absoluto", () => {
+  const message = {
+    type: "natal-chart-calculated",
+    data: {
+      ...validData,
+      planets: [{ ...validData.planets[0], sign: "Capricornio", degree: 280, minutes: 17, absoluteDegree: 280.29 }],
+      houses: [{ houseNumber: 1, sign: "Acuario", degree: 321, absoluteDegree: 321.82 }],
+      ascendant: { ...validData.ascendant, sign: "Acuario", degree: 321, minutes: 49, absoluteDegree: 321.82 },
+      midheaven: { ...validData.midheaven, sign: "Sagitario", degree: 248, minutes: 24, absoluteDegree: 248.41 },
+    },
+  }
+  const parsed = natalChartMessageSchema.parse(message)
+  assert.deepEqual(parsed.data.planets[0], { ...message.data.planets[0], degree: 10 })
+  assert.equal(parsed.data.ascendant.degree, 21)
+  assert.equal(parsed.data.houses[0].degree, 21)
+  assert.equal(parsed.data.midheaven.degree, 8)
+  assert.deepEqual(natalChartMessageSchema.parse(parsed), parsed)
+  for (const degree of [280.5, 120, 360, -1]) {
+    const changed = { ...message.data.planets[0], degree }
+    assert(!natalChartMessageSchema.safeParse({ ...message, data: { ...message.data, planets: [changed] } }).success)
+  }
+})
+
+test("conserva los grados decimales de las casas de Carta Natal y limita el rango", () => {
+  const withCusp = (degree: number) => natalChartMessageSchema.safeParse({
+    type: "natal-chart-calculated",
+    data: { ...validData, houses: [{ ...validData.houses[0], degree, absoluteDegree: 90 + degree }] },
+  })
+  const parsed = withCusp(4.37)
+  assert(parsed.success)
+  assert.equal(parsed.data.data.houses[0].degree, 4.37)
+  assert(withCusp(30).success)
+  assert(!withCusp(30.01).success)
+  assert(!withCusp(-0.1).success)
+})
+
 test("la exportación consulta únicamente la API autenticada propia", async () => {
   let requestedUrl = ""
   let requestedInit: RequestInit | undefined

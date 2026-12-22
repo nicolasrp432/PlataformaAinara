@@ -1,32 +1,24 @@
 "use client";
 
+import { curriculumCount } from "@/lib/learning";
+
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { CurriculumEditor } from "@/components/admin/curriculum-editor";
+import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
+import { useUnsavedChanges } from "@/components/admin/use-unsaved-changes";
+const CurriculumEditor = dynamic(
+  () => import("@/components/admin/curriculum-editor").then((module) => module.CurriculumEditor),
+  { loading: () => <div className="shimmer h-48 rounded-2xl" aria-label="Cargando temario" /> },
+);
 import Link from "next/link";
 import { toast } from "sonner";
-import {
-  ArrowLeft,
-  Save,
-  Eye,
-  Video,
-  FileText,
-  Clock,
-  Users,
-  Loader2,
-} from "lucide-react";
+import { ArrowLeft, Save, Eye, Loader2 } from "lucide-react";
 import { MediaImage } from "@/components/media/media-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -72,14 +64,11 @@ interface Lesson {
   id: string;
   module_id: string;
   title: string;
-  description: string | null;
-  video_url: string | null;
   duration_seconds: number;
   content_type: string;
   sort_order: number;
   is_published: boolean;
   is_free: boolean;
-  xp_reward: number;
 }
 
 type FormationEditorInitialData = Partial<FormationFormState> & {
@@ -137,10 +126,19 @@ export default function FormationEditorClientPage({
         },
   );
   const modules = initialData?.modules ?? [];
-  const [loading] = useState(false);
+  const params = useSearchParams();
+  const [saved, setSaved] = useState(formation);
+  const dirty = JSON.stringify(saved) !== JSON.stringify(formation);
+  const [orderChanged, setOrderChanged] = useState(false);
+  useUnsavedChanges(dirty && !orderChanged);
+  const hasPublishedLessons = modules.some(
+    (module) => module.is_published && module.lessons?.some((lesson) => lesson.is_published),
+  );
   const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [activeTab, setActiveTab] = useState("details");
+  const [activeTab, setActiveTab] = useState(
+    !isNew && params.get("tab") === "content" ? "content" : "details",
+  );
 
   function buildPayload() {
     return {
@@ -152,7 +150,7 @@ export default function FormationEditorClientPage({
       thumbnail_url: formation?.thumbnail_url || null,
       difficulty: (formation?.difficulty || "beginner") as DifficultyLevel,
       duration_minutes: formation?.duration_minutes || 0,
-      is_published: formation?.is_published || false,
+      is_published: !isNew && formation.is_published,
       is_premium: formation?.is_premium || false,
       is_featured: formation?.is_featured || false,
       xp_reward: formation?.xp_reward || 0,
@@ -161,7 +159,23 @@ export default function FormationEditorClientPage({
   }
 
   function handleSave() {
-    if (!formation) return;
+    if (isPending || isUploadingCover) return;
+    if (
+      !isNew &&
+      formation.slug !== saved.slug &&
+      !confirm(
+        "Cambiar la URL dejará los enlaces anteriores sin destino. ¿Guardar la nueva dirección?",
+      )
+    )
+      return;
+    if (
+      !isNew &&
+      formation.is_published &&
+      !saved.is_published &&
+      !hasPublishedLessons &&
+      !confirm("Este curso no tiene clases visibles. ¿Publicarlo vacío?")
+    )
+      return;
 
     startTransition(async () => {
       try {
@@ -171,19 +185,17 @@ export default function FormationEditorClientPage({
           const res = await createFormationAction(payload);
           if (!res.success) throw new Error(res.error);
           toast.success("Formación creada correctamente");
-          router.push(`/admin/content/formations/${res.data.id}`);
+          setSaved(formation);
+          router.replace(`/admin/content/formations/${res.data.id}?tab=content`);
         } else {
           const res = await updateFormationAction(formation?.id || "", payload);
           if (!res.success) throw new Error(res.error);
+          setSaved(formation);
           toast.success("Formación guardada correctamente");
         }
       } catch (error) {
         console.error("Error saving formation:", error);
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Error al guardar la formación",
-        );
+        toast.error(error instanceof Error ? error.message : "Error al guardar la formación");
       }
     });
   }
@@ -207,189 +219,98 @@ export default function FormationEditorClientPage({
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!formation) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px]">
-        <p className="text-muted-foreground">Formacion no encontrada</p>
-        <Button
-          variant="outline"
-          className="mt-4"
-          onClick={() => router.back()}
-        >
-          Volver
-        </Button>
-      </div>
-    );
-  }
-
-  const totalLessons =
-    modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || 0;
+  const totalLessons = modules?.reduce((acc, m) => acc + (m.lessons?.length || 0), 0) || 0;
   const totalDuration =
     modules?.reduce(
-      (acc, m) =>
-        acc +
-        (m.lessons?.reduce((acc2, l) => acc2 + (l.duration_seconds || 0), 0) ||
-          0),
+      (acc, m) => acc + (m.lessons?.reduce((acc2, l) => acc2 + (l.duration_seconds || 0), 0) || 0),
       0,
     ) || 0;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-border/30 pb-4">
-        <div className="flex items-center gap-3">
+    <div className="space-y-5 pb-24 [overflow-wrap:anywhere]">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <div className="flex min-w-0 items-center gap-2">
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => router.back()}
-            className="shrink-0"
+            className="size-11 shrink-0"
+            aria-label="Volver a formaciones"
+            onClick={() => {
+              if (
+                (!dirty && !orderChanged) ||
+                confirm("Hay cambios sin guardar. ¿Descartarlos y salir?")
+              )
+                router.back();
+            }}
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ArrowLeft size={18} />
           </Button>
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-foreground truncate">
-              {isNew ? "Nueva Formación" : "Editar Formación"}
+            <h1 className="font-display text-3xl">
+              {isNew ? "Nueva formación" : "Editar formación"}
             </h1>
-            <p className="text-muted-foreground text-xs truncate">
-              {isNew
-                ? "Crea una nueva formación para tus estudiantes"
-                : formation?.title || ""}
-            </p>
+            {!isNew && <p className="text-sm text-muted-foreground">{formation.title}</p>}
           </div>
         </div>
-        <div className="flex items-center gap-2 w-full md:w-auto justify-end">
-          {!isNew && (
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              className="flex-1 md:flex-initial justify-center"
+        {!isNew && (
+          <Button asChild variant="outline" className="min-h-11">
+            <Link
+              href={`/admin/content/formations/${formation.id}/preview`}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              <Link
-                href={`/admin/content/formations/${formation.id}/preview`}
-                target="_blank"
-              >
-                <Eye className="h-4 w-4 mr-2" />
-                Vista Previa
-              </Link>
-            </Button>
-          )}
-          <Button
-            onClick={handleSave}
-            disabled={isPending}
-            className="flex-1 md:flex-initial justify-center bg-primary hover:bg-primary/90 text-primary-foreground"
-          >
-            {isPending ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4 mr-2" />
-            )}
-            {isPending ? "Guardando..." : "Guardar"}
+              <Eye size={16} aria-hidden />
+              Vista previa
+            </Link>
           </Button>
-        </div>
-      </div>
-
-      {/* Stats Bar */}
-      {!isNew && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-primary/10 shrink-0">
-                  <Video className="h-4 w-4 text-primary" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                    Lecciones
-                  </p>
-                  <p className="text-xl font-semibold leading-none mt-1">
-                    {totalLessons}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-warning-soft shrink-0">
-                  <Clock className="h-4 w-4 text-warning-strong" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                    Duración
-                  </p>
-                  <p className="text-xl font-semibold leading-none mt-1 truncate">{`${Math.round(totalDuration / 60)} min`}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-blue-500/10 shrink-0">
-                  <FileText className="h-4 w-4 text-blue-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                    Módulos
-                  </p>
-                  <p className="text-xl font-semibold leading-none mt-1">
-                    {modules?.length || 0}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-green-500/10 shrink-0">
-                  <Users className="h-4 w-4 text-green-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                    Estudiantes
-                  </p>
-                  <p className="text-xl font-semibold leading-none mt-1">0</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        )}
+      </header>
+      {isNew ? (
+        <ol className="flex flex-wrap gap-3 rounded-xl bg-primary/10 p-4 text-sm">
+          <li className="font-semibold" aria-current="step">
+            1 · Guarda el borrador
+          </li>
+          <li>2 · Añade módulos y clases</li>
+        </ol>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {saved.is_published ? "Publicado" : "Borrador"} · {curriculumCount(modules.length, totalLessons)}
+          {totalDuration > 0 && ` · ${Math.ceil(totalDuration / 60)} min`}
+        </p>
       )}
-
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
-          <TabsTrigger value="details">Detalles</TabsTrigger>
-          <TabsTrigger value="content" disabled={isNew}>
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          if (orderChanged && !confirm("Hay cambios de orden sin guardar. ¿Descartarlos?")) return;
+          setOrderChanged(false);
+          setActiveTab(value);
+        }}
+      >
+        <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+          <TabsTrigger className="min-h-11" value="details">
+            Detalles
+          </TabsTrigger>
+          <TabsTrigger className="min-h-11" value="content" disabled={isNew}>
             Contenido
           </TabsTrigger>
-          <TabsTrigger value="settings">Configuracion</TabsTrigger>
+          <TabsTrigger className="min-h-11" value="settings">
+            Ajustes
+          </TabsTrigger>
         </TabsList>
 
         {/* Details Tab */}
         <TabsContent value="details" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Informacion Basica</CardTitle>
+              <CardTitle>Información básica</CardTitle>
               <CardDescription>
-                Configura el titulo, descripcion y nivel de la formacion
+                Configura el título, descripción y nivel de la formación
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="title">Titulo</Label>
+                  <Label htmlFor="title">Título</Label>
                   <Input
                     id="title"
                     value={formation?.title || ""}
@@ -414,7 +335,7 @@ export default function FormationEditorClientPage({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">Descripcion corta</Label>
+                <Label htmlFor="description">Descripción corta</Label>
                 <Textarea
                   id="description"
                   value={formation?.description || ""}
@@ -424,13 +345,13 @@ export default function FormationEditorClientPage({
                       description: e.target.value,
                     }))
                   }
-                  placeholder="Breve descripcion de la formacion..."
+                  placeholder="Breve descripción de la formación..."
                   rows={3}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="long_description">Descripcion completa</Label>
+                <Label htmlFor="long_description">Descripción completa</Label>
                 <Textarea
                   id="long_description"
                   value={formation?.long_description || ""}
@@ -440,12 +361,12 @@ export default function FormationEditorClientPage({
                       long_description: e.target.value,
                     }))
                   }
-                  placeholder="Descripcion detallada de lo que aprenderan..."
+                  placeholder="Descripción detallada de lo que aprenderán..."
                   rows={5}
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <div className="space-y-2">
                   <Label htmlFor="difficulty">Nivel</Label>
                   <Select
@@ -457,7 +378,7 @@ export default function FormationEditorClientPage({
                       }))
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="difficulty">
                       <SelectValue placeholder="Selecciona el nivel" />
                     </SelectTrigger>
                     <SelectContent>
@@ -470,7 +391,7 @@ export default function FormationEditorClientPage({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="duration">Duracion (minutos)</Label>
+                  <Label htmlFor="duration">Duración (minutos)</Label>
                   <Input
                     id="duration"
                     type="number"
@@ -512,8 +433,9 @@ export default function FormationEditorClientPage({
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex gap-2">
+                <div className="flex flex-col gap-2 lg:flex-row">
                   <Input
+                    aria-label="Subir portada"
                     type="file"
                     accept={ACCEPTED_IMAGE_TYPES}
                     disabled={isUploadingCover}
@@ -528,39 +450,18 @@ export default function FormationEditorClientPage({
                       setIsUploadingCover(true);
                       const toastId = toast.loading("Subiendo imagen…");
                       try {
-                        const url = await uploadImage(
-                          file,
-                          "thumbnails/formations",
-                        );
+                        const url = await uploadImage(file, "thumbnails/formations");
                         setFormation((prev) => ({
                           ...prev,
                           thumbnail_url: url,
                         }));
                         toast.dismiss(toastId);
 
-                        if (!isNew && formation?.id) {
-                          const saveRes = await updateFormationAction(
-                            formation.id,
-                            { thumbnail_url: url },
-                          );
-                          if (saveRes.success) {
-                            toast.success("Imagen guardada correctamente");
-                          } else {
-                            toast.error(
-                              "Imagen subida pero no guardada — pulsa Guardar",
-                            );
-                          }
-                        } else {
-                          toast.success(
-                            "Imagen lista — recuerda guardar la formación",
-                          );
-                        }
+                        toast.success("Imagen lista. Guarda la formación para aplicar el cambio.");
                       } catch (error) {
                         toast.dismiss(toastId);
                         toast.error(
-                          error instanceof Error
-                            ? error.message
-                            : "No se pudo subir la imagen.",
+                          error instanceof Error ? error.message : "No se pudo subir la imagen.",
                         );
                       } finally {
                         setIsUploadingCover(false);
@@ -568,6 +469,7 @@ export default function FormationEditorClientPage({
                     }}
                   />
                   <Input
+                    aria-label="Enlace a la portada"
                     value={formation?.thumbnail_url || ""}
                     onChange={(e) =>
                       setFormation((prev) => ({
@@ -605,6 +507,7 @@ export default function FormationEditorClientPage({
             <CurriculumEditor
               formationId={formation.id}
               initialModules={initialData?.modules ?? []}
+              onDirtyChange={setOrderChanged}
             />
           )}
         </TabsContent>
@@ -613,20 +516,22 @@ export default function FormationEditorClientPage({
         <TabsContent value="settings" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Configuracion de Acceso</CardTitle>
+              <CardTitle>Configuración de acceso</CardTitle>
               <CardDescription>
-                Configura quien puede acceder a esta formacion
+                La primera clase publicada siempre es gratuita. El resto requiere pago único o
+                acompañamiento mensual, salvo las muestras adicionales.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label>Formacion Premium</Label>
+                  <Label htmlFor="premium">Etiqueta premium</Label>
                   <p className="text-sm text-muted-foreground">
-                    Solo usuarios con suscripcion pueden acceder
+                    Es una etiqueta editorial. Los permisos se aplican por clase.
                   </p>
                 </div>
                 <Switch
+                  id="premium"
                   checked={formation?.is_premium || false}
                   onCheckedChange={(checked) =>
                     setFormation((prev) => ({ ...prev, is_premium: checked }))
@@ -636,12 +541,13 @@ export default function FormationEditorClientPage({
 
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label>Destacada</Label>
+                  <Label htmlFor="featured">Destacada</Label>
                   <p className="text-sm text-muted-foreground">
-                    Mostrar en la seccion destacada de la plataforma
+                    Mostrar en la sección destacada de la plataforma
                   </p>
                 </div>
                 <Switch
+                  id="featured"
                   checked={formation?.is_featured || false}
                   onCheckedChange={(checked) =>
                     setFormation((prev) => ({ ...prev, is_featured: checked }))
@@ -651,12 +557,18 @@ export default function FormationEditorClientPage({
 
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label>Publicada</Label>
+                  <Label htmlFor="published">Publicada</Label>
                   <p className="text-sm text-muted-foreground">
-                    Hacer visible para los estudiantes
+                    {isNew
+                      ? "Guarda primero el borrador."
+                      : !hasPublishedLessons
+                        ? "Sin clases visibles. Revisa el temario antes de publicar."
+                        : "Hacer visible para los estudiantes."}
                   </p>
                 </div>
                 <Switch
+                  id="published"
+                  disabled={isNew}
                   checked={formation?.is_published || false}
                   onCheckedChange={(checked) =>
                     setFormation((prev) => ({ ...prev, is_published: checked }))
@@ -670,7 +582,7 @@ export default function FormationEditorClientPage({
             <CardHeader>
               <CardTitle>Precio</CardTitle>
               <CardDescription>
-                Configura el precio si se vende individualmente
+                Referencia interna. El precio de los planes se gestiona por separado.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -691,13 +603,32 @@ export default function FormationEditorClientPage({
                   placeholder="0.00"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Deja en 0 si solo esta disponible con suscripcion
+                  Este importe no se cobra al estudiante.
                 </p>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+      {!orderChanged && (activeTab !== "content" || dirty) && (
+        <footer className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-end gap-3 border-t bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">
+          <span role="status" className="text-xs text-muted-foreground">
+            {dirty ? "Sin guardar" : isNew ? "Paso 1 de 2" : "Guardado"}
+          </span>
+          <Button
+            onClick={handleSave}
+            disabled={isPending || isUploadingCover || (!isNew && !dirty)}
+            className="min-h-11"
+          >
+            {isPending ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Save size={16} aria-hidden />
+            )}
+            {isPending ? "Guardando…" : isNew ? "Guardar borrador" : "Guardar"}
+          </Button>
+        </footer>
+      )}
     </div>
   );
 }

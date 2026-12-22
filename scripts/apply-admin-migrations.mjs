@@ -4,7 +4,7 @@ import { Client } from "pg";
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
   console.error(
-    "Configura DATABASE_URL para aplicar las migraciones 0030–0033.",
+    "Configura DATABASE_URL para aplicar las migraciones 0029–0033.",
   );
   process.exit(1);
 }
@@ -18,6 +18,7 @@ const db = new Client({
   statement_timeout: 60000,
 });
 const files = [
+  "0029_reflection_categories.sql",
   "0030_admin_content.sql",
   "0031_emulsion_learning_examples.sql",
   "0032_admin_operations.sql",

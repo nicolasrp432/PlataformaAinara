@@ -1,16 +1,17 @@
 import { Metadata } from "next"
 import { requireContentAccess } from "@/lib/guards"
 import Link from "next/link"
-import { getUserMentorshipSessions } from "@/lib/services/mentorship"
+import { getBookingPreview, getUserMentorshipSessions } from "@/lib/services/mentorship"
 import { PageHeader } from "@/components/layout/page-header"
 import { MentorshipWorkspace, type MentorshipWorkspaceData } from "@/components/mentorship/mentorship-workspace"
 import { getAccessTier } from "@/lib/data-access"
 import { hasIncludedMentoring } from "@/lib/access"
 import { createClient } from "@/lib/supabase/server"
 import { Card } from "@/components/ui/card"
-import { Clock, Sparkles, ShieldCheck, Heart } from "lucide-react"
+import { Sparkles } from "lucide-react"
 import { MentorHero } from "@/components/mentorship/mentor-hero"
 import { ChatPanel } from "@/components/ai/chat-panel"
+import { SINGLE_SESSION_PRICE } from "@/lib/pricing"
 import { MENTOR_PROFILE } from "@/lib/mentor"
 
 export const metadata: Metadata = {
@@ -19,29 +20,16 @@ export const metadata: Metadata = {
     "Sesiones 1 a 1 con Ainara para avanzar en lo que te importa, con un plan que cabe en tu vida.",
 }
 
-const DEFAULT_SESSION_PRICE = 150
-const DEFAULT_SESSION_MINUTES = 60
-
-export default async function MentorshipPage() {
-  // Haber comprado basta para reservar. Lo que decide la suscripción no es el
-  // acceso a esta página, sino si la sesión se paga aparte.
+export default async function MentorshipPage({ searchParams }: {
+  searchParams: Promise<{ checkout?: string }>
+}) {
   const user = await requireContentAccess("/mentorship")
   const tier = await getAccessTier(user.id)
   const includedInMembership = hasIncludedMentoring(tier)
-
-  // De la base de datos solo se toma lo operativo: el id con el que se crea la
-  // reserva, el precio y la duración. El perfil público (nombre, retrato,
-  // experiencia, biografía) vive en `lib/mentor.ts` — ver el comentario de ese
-  // fichero para el porqué.
-  // Todas las consultas son independientes → se resuelven en paralelo en un solo batch.
   const supabase = await createClient()
-  const [{ data: dbMentors }, sessions, workspace, requests] = await Promise.all([
-    supabase
-      .from("mentors")
-      .select("id, session_price, session_duration_minutes")
-      .eq("is_active", true)
-      .limit(1),
-    getUserMentorshipSessions(user.id),
+  const [preview, sessions, workspace, requests, params] = await Promise.all([
+    getBookingPreview().catch(() => null),
+    getUserMentorshipSessions(user.id, true).catch(() => null),
     tier === "staff"
       ? supabase.rpc("mentorship_workspace")
       : Promise.resolve({ data: null, error: null }),
@@ -51,37 +39,106 @@ export default async function MentorshipPage() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(5),
+    searchParams,
   ])
 
-  const dbMentor = dbMentors?.[0] ?? null
-
+  const dbMentor = preview?.mentor
   const mentor = {
     id: dbMentor?.id ?? "default-mentor",
     name: MENTOR_PROFILE.name,
     full_name: MENTOR_PROFILE.name,
-    session_price: dbMentor?.session_price ?? DEFAULT_SESSION_PRICE,
-    session_duration_minutes:
-      dbMentor?.session_duration_minutes ?? DEFAULT_SESSION_MINUTES,
+    session_price: dbMentor?.session_price ?? SINGLE_SESSION_PRICE,
+    session_duration_minutes: dbMentor?.session_duration_minutes ?? 60,
+    timezone: dbMentor?.timezone ?? "Europe/Madrid",
   }
 
   const now = Date.now()
-  const upcoming = sessions.filter(
+  const upcoming = (sessions ?? []).filter(
     (session) =>
-      new Date(session.scheduled_at).getTime() > now &&
+      new Date(session.scheduled_at).getTime() + session.duration_minutes * 60_000 > now &&
       (session.status === "confirmed" ||
         (session.status === "pending" &&
           session.hold_expires_at &&
           new Date(session.hold_expires_at).getTime() > now))
-  )
+  ).reverse()
 
   return (
-    <div className="relative mx-auto max-w-5xl space-y-12 pb-16 animation-fade-in">
-      <PageHeader eyebrow="Acompañamiento personal" title={<>Mentoría <em>1 a 1.</em></>} description={MENTOR_PROFILE.tagline} />
-      {tier === "staff" && (workspace.error ? <p role="alert" className="text-sm text-danger-strong">No se pudo cargar la agenda del equipo. Vuelve a intentarlo.</p> : workspace.data && <MentorshipWorkspace data={workspace.data as MentorshipWorkspaceData} />)}
-      {upcoming.length > 0 && <section className="space-y-3"><h2 className="text-2xl">Tus próximos encuentros</h2><div className="grid gap-3 sm:grid-cols-2">{upcoming.map(session => <article key={session.id} className="space-y-3 rounded-2xl border border-primary/20 bg-card p-5"><p className="font-semibold">{new Date(session.scheduled_at).toLocaleString("es-ES",{ timeZone: session.timezone,dateStyle: "medium",timeStyle: "short" })}</p><p className="text-sm text-muted-foreground">{session.timezone} · {session.duration_minutes} min · {session.status === "confirmed" ? "Confirmada" : "Pendiente de pago"}</p>{session.status === "confirmed" && session.meeting_link?.startsWith("https://") ? <a className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" href={session.meeting_link} target="_blank" rel="noopener noreferrer">Abrir videollamada</a> : <p className="text-xs text-muted-foreground">{session.status === "confirmed" ? "El equipo añadirá aquí el enlace del encuentro." : "La reserva se confirma al completar el pago."}</p>}</article>)}</div><Link href="/profile?tab=mentorship" className="text-sm text-primary underline">Ver el historial de sesiones</Link></section>}
-      {!!requests.data?.length && <section className="space-y-3"><h2 className="text-xl">Tus solicitudes</h2>{requests.data.map(request => <div key={request.id} className="rounded-xl border border-border bg-card p-4"><p className="break-words text-sm">{request.notes}</p><p className="mt-2 text-xs text-muted-foreground">{({ pending: "Pendiente de revisión",contacted: "En coordinación",closed: "Cerrada" } as Record<string,string>)[request.status]}</p></div>)}</section>}
-
-      <MentorHero mentor={mentor} includedInMembership={includedInMembership} />
+    <div className="relative mx-auto max-w-5xl space-y-8 pb-16 animation-fade-in">
+      <PageHeader eyebrow="Acompañamiento personal" title={<>Mentoría <em>1 a 1.</em></>} />
+      {tier === "staff" && (
+        <section className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
+          {workspace.error
+            ? <p role="alert">No se pudo cargar la agenda del equipo. Vuelve a intentarlo.</p>
+            : workspace.data && <MentorshipWorkspace data={workspace.data as MentorshipWorkspaceData} />}
+        </section>
+      )}
+      {params.checkout === "canceled" && (
+        <p role="status" className="rounded-xl bg-warning-soft p-4 text-sm text-warning-strong">
+          Has salido del pago. Si el horario sigue retenido, quedará libre al vencer el plazo.
+        </p>
+      )}
+      {params.checkout === "pending" && (
+        <p role="status" className="rounded-xl bg-secondary p-4 text-sm">
+          Consulta el estado de tu cita a continuación. Si el pago sigue pendiente, espera la confirmación antes de volver a reservar.
+        </p>
+      )}
+      {(!preview || !sessions || requests.error) && (
+        <p role="alert" className="rounded-xl bg-warning-soft p-4 text-sm text-warning-strong">
+          No hemos podido comprobar toda tu agenda. Para evitar una reserva duplicada,{" "}
+          <a className="font-semibold underline" href="/mentorship">vuelve a cargarla</a>.
+        </p>
+      )}
+      {upcoming.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-2xl">Tus próximos encuentros</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {upcoming.map(session => (
+              <article key={session.id} className="space-y-3 rounded-2xl border border-primary/30 bg-card p-5">
+                <p className="font-semibold">
+                  {new Date(session.scheduled_at).toLocaleString("es-ES", {
+                    timeZone: session.timezone, dateStyle: "long", timeStyle: "short",
+                  })}
+                </p>
+                <p className="text-sm text-muted-foreground">{session.timezone} · {session.duration_minutes} min</p>
+                {session.status === "confirmed" ? (
+                  <>
+                    <p className="font-semibold text-success-strong">Cita confirmada</p>
+                    {session.meeting_link?.startsWith("https://")
+                      ? <a className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" href={session.meeting_link} target="_blank" rel="noopener noreferrer">Abrir videollamada</a>
+                      : <p className="text-sm text-muted-foreground">El equipo añadirá aquí el enlace del encuentro.</p>}
+                  </>
+                ) : (
+                  <p className="text-sm text-warning-strong">
+                    Pendiente de pago. Horario retenido hasta las{" "}
+                    {new Date(session.hold_expires_at!).toLocaleTimeString("es-ES", {
+                      timeZone: session.timezone, hour: "2-digit", minute: "2-digit",
+                    })}. Se confirma al recibir el pago.
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+          <Link href="/profile?tab=mentorship" className="text-sm text-primary-strong underline">Ver el historial de sesiones</Link>
+        </section>
+      )}
+      {preview && sessions && !requests.error && (
+        <MentorHero mentor={mentor} includedInMembership={includedInMembership}
+          nextSlot={preview.slots[0]?.startsAt}
+          requestPending={requests.data?.some(row => row.status === "pending")} />
+      )}
+      {!!requests.data?.length && (
+        <section className="space-y-3">
+          <h2 className="text-xl">Tus solicitudes</h2>
+          {requests.data.map(request => (
+            <article key={request.id} className="rounded-xl border border-border bg-card p-4">
+              <p className="mb-2 text-sm font-medium">
+                {({ pending: "Recibida · pendiente de revisión", contacted: "En coordinación", closed: "Cerrada" } as Record<string,string>)[request.status]}
+              </p>
+              <p className="break-words text-sm text-muted-foreground">{request.notes}</p>
+            </article>
+          ))}
+        </section>
+      )}
 
       {/* Cómo trabaja: el «qué pasa si reservo», que es la duda real. */}
       <section className="space-y-4">
@@ -94,7 +151,7 @@ export default async function MentorshipPage() {
             >
               <span
                 aria-hidden
-                className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 font-semibold text-primary"
+                className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 font-semibold text-primary-strong"
               >
                 {i + 1}
               </span>
@@ -107,28 +164,6 @@ export default async function MentorshipPage() {
         </ol>
       </section>
 
-      {/* Señales de confianza */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          { icon: ShieldCheck, title: "Pago seguro", desc: "Procesado por Stripe" },
-          { icon: Heart, title: "Confidencial", desc: "Espacio íntimo y privado" },
-          { icon: Clock, title: "Flexible", desc: "Elige entre los horarios disponibles" },
-        ].map((item) => (
-          <div
-            key={item.title}
-            className="flex items-center gap-3 rounded-xl border border-border/50 bg-card/30 p-4"
-          >
-            <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
-              <item.icon className="h-5 w-5" aria-hidden />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">{item.title}</p>
-              <p className="truncate text-xs text-muted-foreground">{item.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
       {/* Asistente IA */}
       <Card className="group relative flex h-[min(620px,80dvh)] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-primary/25 bg-card/60 p-4 shadow-2xl shadow-black/5 backdrop-blur-xl sm:min-h-[520px] sm:p-8">
         <div
@@ -136,7 +171,7 @@ export default async function MentorshipPage() {
           className="pointer-events-none absolute right-0 top-0 h-64 w-[min(16rem,100%)] rounded-full bg-primary/5 blur-[100px]"
         />
         <div className="flex shrink-0 items-center gap-3 border-b border-border/50 pb-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary-strong ring-1 ring-primary/20">
             <Sparkles className="h-5 w-5" aria-hidden />
           </div>
           <div className="min-w-0">

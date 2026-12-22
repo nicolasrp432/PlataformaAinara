@@ -4,8 +4,8 @@ import { hasFullAccess } from "@/lib/access"
 import { LibraryContent } from "./library-content"
 
 export const metadata = {
-  title: "Biblioteca",
-  description: "Explora nuestras formaciones y comienza tu viaje de transformación",
+  title: "Academia",
+  description: "Elige una habilidad para practicar hoy o continúa con tus cursos de Mitra.",
 }
 
 export default async function LibraryPage() {
@@ -13,19 +13,7 @@ export default async function LibraryPage() {
 
   if (!user) redirect("/login")
 
-  // El catálogo se navega entero también sin suscripción: el candado va por
-  // lección, no en la puerta. Un usuario que no puede ni ver qué hay dentro
-  // no tiene ningún motivo para suscribirse.
-  const [formations, tier] = await Promise.all([
-    getLibraryFormations(user.id),
-    getAccessTier(user.id),
-  ])
+  const [formations, tier] = await Promise.all([getLibraryFormations(user.id), getAccessTier(user.id)])
 
-  return (
-    <LibraryContent
-      formations={formations}
-      isLoggedIn
-      hasFullAccess={hasFullAccess(tier)}
-    />
-  )
+  return <LibraryContent formations={formations} hasFullAccess={hasFullAccess(tier)} />
 }

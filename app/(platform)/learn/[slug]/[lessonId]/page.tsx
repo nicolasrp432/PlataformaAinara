@@ -1,6 +1,5 @@
 import { notFound, redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { getAuthUser, getLessonPageData } from "@/lib/data-access"
+import { getAuthUser, getPublishedCourses, getLessonPageData } from "@/lib/data-access"
 import { LessonViewer } from "./lesson-viewer"
 import { LockedLesson } from "@/components/access/locked-lesson"
 
@@ -9,18 +8,10 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps) {
-  const { lessonId } = await params
-  const supabase = await createClient()
-  
-  const { data: lesson } = await supabase
-    .from("lesson_catalog")
-    .select("title")
-    .eq("id", lessonId)
-    .single()
-  
-  return {
-    title: lesson ? `${lesson.title}` : "Lección",
-  }
+  const { slug, lessonId } = await params
+  const course = (await getPublishedCourses()).find(item => item.slug === slug)
+  const lesson = course?.modules.flatMap(module => module.lessons).find(item => item.id === lessonId)
+  return { title: lesson?.title ?? "Clase" }
 }
 
 export default async function LessonViewerPage({ params }: PageProps) {

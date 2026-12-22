@@ -8,6 +8,8 @@
 --   2. La tabla messages no estaba en la publicación supabase_realtime,
 --      así que los mensajes no llegaban en vivo al hilo abierto.
 
+BEGIN;
+
 -- ── Columnas de profiles ──────────────────────────────────────────────────────
 ALTER TABLE profiles
   ADD COLUMN IF NOT EXISTS profile_visibility TEXT NOT NULL DEFAULT 'community'
@@ -60,6 +62,19 @@ CREATE INDEX IF NOT EXISTS idx_profile_comments_profile
   ON profile_comments(profile_id, created_at DESC);
 
 -- ── Función auxiliar (parámetros renombrados para evitar la ambigüedad) ──────
+-- PostgreSQL rechaza el cambio de nombre de parámetros de scripts/010
+-- con 42P13. Sustituir solo la firma antigua y sus políticas conocidas.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_proc
+    WHERE oid = to_regprocedure('public.is_conversation_participant(uuid,uuid)')
+      AND proargnames = ARRAY['conv_id','user_id']) THEN
+    DROP POLICY IF EXISTS "view own participations" ON public.conversation_participants;
+    DROP POLICY IF EXISTS "participants view conversation" ON public.conversations;
+    DROP FUNCTION public.is_conversation_participant(uuid,uuid);
+  END IF;
+END $$;
+
 CREATE OR REPLACE FUNCTION public.is_conversation_participant(p_conv_id UUID, p_user_id UUID)
 RETURNS BOOLEAN
 LANGUAGE sql
@@ -167,3 +182,5 @@ BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
   END IF;
 END $$;
+
+COMMIT;

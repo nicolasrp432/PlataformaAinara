@@ -15,6 +15,8 @@ import {
   Target,
   Trash2,
 } from "lucide-react"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { changeMode, ENTRY_LIMIT, fromEntry, readDraft, serializeDraft, type JournalDraft } from "./journal-draft"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { DailyReflectionEntry } from "@/lib/data-access"
@@ -29,6 +31,8 @@ export interface DailyPriorityContext {
 }
 
 interface EntryEditorProps {
+  userId: string
+  canShare: boolean
   date: string
   entry: DailyReflectionEntry | null
   isToday: boolean
@@ -38,72 +42,9 @@ interface EntryEditorProps {
   onSaved?: () => void
 }
 
-const PRIORITY_PREFIX = "Prioridad de hoy:"
-const GRATITUDE_PREFIX = "Agradezco:"
-const NOTE_PREFIX = "Nota:"
-
-function parseStructuredContent(raw: string): {
-  structured: boolean
-  priority: string
-  gratitude: string
-  note: string
-} {
-  if (!raw.trim()) {
-    return { structured: true, priority: "", gratitude: "", note: "" }
-  }
-  const hasMarkers =
-    raw.includes(PRIORITY_PREFIX) ||
-    raw.includes(GRATITUDE_PREFIX) ||
-    raw.includes(NOTE_PREFIX)
-  if (!hasMarkers) {
-    return { structured: false, priority: "", gratitude: "", note: raw }
-  }
-
-  let priority = ""
-  let gratitude = ""
-  let note = ""
-  let current: "priority" | "gratitude" | "note" | null = null
-
-  for (const line of raw.split("\n")) {
-    if (line.startsWith(PRIORITY_PREFIX)) {
-      current = "priority"
-      priority = line.slice(PRIORITY_PREFIX.length).trim()
-    } else if (line.startsWith(GRATITUDE_PREFIX)) {
-      current = "gratitude"
-      gratitude = line.slice(GRATITUDE_PREFIX.length).trim()
-    } else if (line.startsWith(NOTE_PREFIX)) {
-      current = "note"
-      note = line.slice(NOTE_PREFIX.length).trim()
-    } else if (current === "priority") {
-      priority = priority ? `${priority}\n${line}` : line
-    } else if (current === "gratitude") {
-      gratitude = gratitude ? `${gratitude}\n${line}` : line
-    } else if (current === "note") {
-      note = note ? `${note}\n${line}` : line
-    }
-  }
-
-  return {
-    structured: true,
-    priority: priority.trim(),
-    gratitude: gratitude.trim(),
-    note: note.trim(),
-  }
-}
-
-function serializeStructuredContent(
-  priority: string,
-  gratitude: string,
-  note: string
-): string {
-  const parts: string[] = []
-  if (priority.trim()) parts.push(`${PRIORITY_PREFIX} ${priority.trim()}`)
-  if (gratitude.trim()) parts.push(`${GRATITUDE_PREFIX} ${gratitude.trim()}`)
-  if (note.trim()) parts.push(`${NOTE_PREFIX} ${note.trim()}`)
-  return parts.join("\n\n").slice(0, 2000)
-}
-
 export function EntryEditor({
+  userId,
+  canShare,
   date,
   entry,
   isToday,
@@ -113,112 +54,142 @@ export function EntryEditor({
 }: EntryEditorProps) {
   const router = useRouter()
   const { addXP } = useUserStore()
-  const parsedInitial = React.useMemo(
-    () => parseStructuredContent(entry?.content ?? ""),
-    [entry?.content]
-  )
-
-  const [isEditing, setIsEditing] = React.useState(!entry && isToday)
-  const [mode, setMode] = React.useState<"guided" | "free">(
-    parsedInitial.structured ? "guided" : "free"
-  )
-  const [mood, setMood] = React.useState<string | null>(entry?.mood ?? null)
-  const [priority, setPriority] = React.useState(parsedInitial.priority)
-  const [gratitude, setGratitude] = React.useState(parsedInitial.gratitude)
-  const [note, setNote] = React.useState(parsedInitial.note)
-  const [freeText, setFreeText] = React.useState(entry?.content ?? "")
+  const key = `mitra:journal:${userId}:${date}`
+  const [draft, setDraft] = React.useState<JournalDraft | null>(null)
+  const [editing, setEditing] = React.useState(false)
+  const [storageFailed, setStorageFailed] = React.useState(false)
   const [isPending, startTransition] = React.useTransition()
+  const [sharePreview, setSharePreview] = React.useState<string | null>(null)
+  const [deleting, setDeleting] = React.useState(false)
+  const initial = fromEntry(entry)
+  const current = draft ?? initial
+  const { mood, mode, priority, gratitude, note, freeText } = current
+  const finalContent = serializeDraft(current)
+  const isEditing = editing || !!draft || (!entry && isToday)
+  const changedElsewhere = draft && draft.revision !== initial.revision
+  const tooLong = finalContent.length > ENTRY_LIMIT
 
   React.useEffect(() => {
-    const parsed = parseStructuredContent(entry?.content ?? "")
-    setMood(entry?.mood ?? null)
-    setPriority(parsed.priority)
-    setGratitude(parsed.gratitude)
-    setNote(parsed.note)
-    setFreeText(entry?.content ?? "")
-    setMode(parsed.structured ? "guided" : "free")
-    setIsEditing(!entry && isToday)
-  }, [date, entry, isToday])
+    try {
+      setDraft(readDraft(key))
+    } catch {
+      setStorageFailed(true)
+    }
+  }, [key])
+
+  React.useEffect(() => {
+    if (!draft) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [draft])
+
+  function remember(next: JournalDraft | null, onlyIfUnchanged = false) {
+    setDraft(next)
+    try {
+      if (next) sessionStorage.setItem(key, JSON.stringify(next))
+      else if (!onlyIfUnchanged || sessionStorage.getItem(key) === JSON.stringify(draft)) sessionStorage.removeItem(key)
+      setStorageFailed(false)
+    } catch {
+      setStorageFailed(true)
+    }
+  }
+
+  function update(patch: Partial<JournalDraft>) {
+    const next = { ...current, ...patch }
+    if (serializeDraft(next) === serializeDraft(initial) && next.mood === initial.mood &&
+        next.mode === initial.mode && next.revision === initial.revision) {
+      remember(null)
+    } else {
+      remember(next)
+    }
+  }
 
   const dateLabel = new Date(`${date}T12:00:00`).toLocaleDateString("es-ES", {
     weekday: "long",
     day: "numeric",
     month: "long",
   })
-
   const selectedMoodObj = MOODS.find((m) => m.id === mood)
 
-  const composeContent = () =>
-    mode === "guided"
-      ? serializeStructuredContent(priority, gratitude, note)
-      : freeText.trim().slice(0, 2000)
-
   function handleSave() {
-    if (!mood) {
-      toast.error("Elige una carita para registrar cómo te sientes hoy.")
-      return
-    }
-    const finalContent = composeContent()
+    if (!mood || tooLong || isPending || changedElsewhere) return
     const formData = new FormData()
     formData.set("mood", mood)
     formData.set("content", finalContent)
     formData.set("entry_date", date)
+    formData.set("owner", userId)
+    if (current.revision) formData.set("revision", current.revision)
 
     startTransition(async () => {
-      const result = await upsertDailyReflection(formData)
-      if (result?.error) {
-        toast.error(result.error)
-        return
+      try {
+        const result = await upsertDailyReflection(formData)
+        if (result?.error) {
+          toast.error(result.error)
+          if (result.conflict) router.refresh()
+          return
+        }
+        remember(null, true)
+        setEditing(false)
+        if (result?.xpAwarded) {
+          addXP(result.xpAwarded, Boolean(result.leveledUp))
+          toast.success(`Guardado · +${result.xpAwarded} XP`)
+        } else {
+          toast.success("Entrada guardada.")
+        }
+        router.refresh()
+        onSaved?.()
+      } catch {
+        toast.error("No se pudo confirmar el guardado. Conservamos el texto para que puedas reintentarlo.")
       }
-      setIsEditing(false)
-      if (result?.xpAwarded) {
-        addXP(result.xpAwarded, Boolean(result.leveledUp))
-        toast.success(`Guardado · +${result.xpAwarded} XP`, {
-          description: "Tu racha y progreso se han actualizado.",
-        })
-      } else {
-        toast.success("Entrada actualizada.")
-      }
-      router.refresh()
-      onSaved?.()
     })
   }
 
   function handleShareToCommunity() {
-    const textToShare = entry?.content?.trim()
-    if (!textToShare) {
-      toast.info("Añade una respuesta para compartirla en Comunidad.")
-      return
+    if (!canShare || !sharePreview?.trim() || sharePreview.length > ENTRY_LIMIT) return
+    try {
+      sessionStorage.setItem(`mitra:journal:${userId}:share`, JSON.stringify({
+        content: sharePreview.trim(), source: "Mi diario",
+      }))
+      setSharePreview(null)
+      router.push("/taberna")
+    } catch {
+      toast.error("No se pudo abrir la copia. Tu entrada sigue siendo privada.")
     }
-    sessionStorage.setItem(
-      "taberna_draft",
-      JSON.stringify({
-        content: textToShare,
-        source: "Mi diario",
-      })
-    )
-    router.push("/taberna")
   }
 
   function handleDelete() {
+    if (!entry || isPending) return
     startTransition(async () => {
-      const result = await deleteDailyReflection(date)
-      if (result?.error) {
-        toast.error(result.error)
-        return
+      try {
+        const result = await deleteDailyReflection(date, userId, entry.updated_at)
+        if (result?.error) {
+          toast.error(result.error)
+          router.refresh()
+          return
+        }
+        remember(null)
+        setDeleting(false)
+        setEditing(false)
+        toast.success("Entrada eliminada.")
+        router.refresh()
+        onSaved?.()
+      } catch {
+        toast.error("No se pudo confirmar el borrado. Vuelve a intentarlo.")
       }
-      setMood(null)
-      setPriority("")
-      setGratitude("")
-      setNote("")
-      setFreeText("")
-      setIsEditing(isToday)
-      toast.success("Entrada eliminada.")
-      router.refresh()
-      onSaved?.()
     })
   }
-
+  if (!entry && !isToday && draft) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm">Este borrador es de un día anterior. Puedes copiarlo a la entrada de hoy.</p>
+        <textarea readOnly aria-label="Borrador de otro día" className="w-full rounded-xl border p-3" value={finalContent} />
+      </div>
+    )
+  }
   if (!entry && !isToday) {
     return (
       <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
@@ -234,10 +205,10 @@ export function EntryEditor({
   const SavedMoodIcon = entry ? MOOD_ICONS[entry.mood] : null
 
   if (!isEditing && entry) {
-    const savedParts = parseStructuredContent(entry.content)
+    const savedParts = initial
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-secondary/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-secondary/70 p-4">
           <div className="flex min-w-0 items-center gap-3">
             {SavedMoodIcon && (
               <div
@@ -262,27 +233,40 @@ export function EntryEditor({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setIsEditing(true)}
-              className="h-8 gap-1.5 rounded-xl border-border/50 px-3 text-xs font-semibold"
+              onClick={() => setEditing(true)}
+              className="min-h-11 gap-1.5 rounded-xl border-border/50 px-3 text-xs font-semibold"
             >
               <PenLine className="h-3.5 w-3.5" />
               Editar
             </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={handleDelete}
-              disabled={isPending}
-              aria-label="Eliminar entrada"
-              className="h-8 w-8 rounded-xl text-muted-foreground hover:text-destructive"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            <Dialog open={deleting} onOpenChange={setDeleting}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={isPending}
+                  aria-label="Eliminar entrada"
+                  className="h-11 w-11 rounded-xl text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>¿Eliminar la entrada?</DialogTitle>
+                  <DialogDescription>Se borrará tu entrada del {dateLabel}. Esta acción es permanente.</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button variant="outline" disabled={isPending} onClick={() => setDeleting(false)}>Cancelar</Button>
+                  <Button variant="destructive" disabled={isPending} onClick={handleDelete}>Eliminar</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 
         {entry.content ? (
-          savedParts.structured ? (
+          savedParts.mode === "guided" ? (
             <div className="space-y-2.5">
               {savedParts.priority && (
                 <div className="rounded-2xl border border-border/35 bg-card p-4">
@@ -290,7 +274,7 @@ export function EntryEditor({
                     <Target className="h-3.5 w-3.5" />
                     Prioridad de hoy
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-relaxed text-foreground">
                     {savedParts.priority}
                   </p>
                 </div>
@@ -301,7 +285,7 @@ export function EntryEditor({
                     <Heart className="h-3.5 w-3.5" />
                     Agradezco
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-relaxed text-foreground">
                     {savedParts.gratitude}
                   </p>
                 </div>
@@ -312,14 +296,14 @@ export function EntryEditor({
                     <Feather className="h-3.5 w-3.5" />
                     Nota personal
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                  <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-relaxed text-foreground">
                     {savedParts.note}
                   </p>
                 </div>
               )}
             </div>
           ) : (
-            <blockquote className="whitespace-pre-wrap rounded-2xl border border-border/35 bg-card p-4 text-sm leading-relaxed text-foreground">
+            <blockquote className="whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl border border-border/35 bg-card p-4 text-sm leading-relaxed text-foreground">
               {entry.content}
             </blockquote>
           )
@@ -329,17 +313,41 @@ export function EntryEditor({
           </p>
         )}
 
-        {entry.content && (
+        {entry.content && canShare && (
           <div className="flex justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleShareToCommunity}
-              className="h-8 gap-1.5 rounded-xl border-border/50 text-xs font-medium"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              Compartir en Comunidad
-            </Button>
+            <Dialog open={sharePreview !== null} onOpenChange={open => setSharePreview(open ? entry.content : null)}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <Share2 className="h-4 w-4" /> Compartir en Comunidad
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Revisa lo que quieres compartir</DialogTitle>
+                  <DialogDescription>
+                    Solo llevaremos esta copia a Comunidad. Tu diario seguirá privado.
+                    Los miembros la verán cuando pulses Publicar allí.
+                  </DialogDescription>
+                </DialogHeader>
+                <textarea
+                  rows={6}
+                  className="w-full rounded-xl border border-border p-3 text-base"
+                  aria-label="Texto para Comunidad"
+                  value={sharePreview ?? ""}
+                  onChange={event => setSharePreview(event.target.value)}
+                />
+                <p className="text-sm text-muted-foreground">
+                  {sharePreview?.length ?? 0}/{ENTRY_LIMIT} caracteres
+                  {(sharePreview?.length ?? 0) > ENTRY_LIMIT && " · Acorta la copia para continuar."}
+                </p>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setSharePreview(null)}>Cancelar</Button>
+                  <Button disabled={!sharePreview?.trim() || sharePreview.length > ENTRY_LIMIT} onClick={handleShareToCommunity}>
+                    Llevar a Comunidad
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         )}
       </div>
@@ -350,7 +358,7 @@ export function EntryEditor({
     <div className="space-y-5">
       {/* 1. Estado de ánimo con caritas */}
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-foreground">
             {isToday ? "¿Cómo te sientes hoy?" : "¿Cómo te sentías?"}
           </p>
@@ -359,20 +367,22 @@ export function EntryEditor({
             Solo tú lo ves
           </span>
         </div>
-        <MoodPicker value={mood} onChange={setMood} disabled={isPending} />
+        <MoodPicker value={mood} onChange={mood => update({ mood })} disabled={isPending} />
       </div>
 
       {/* Selector discreto: preguntas rápidas vs nota libre */}
-      <div className="flex items-center justify-between gap-2 border-t border-border/30 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/30 pt-4">
         <span className="text-xs font-semibold text-foreground">
           Preguntas rápidas del día
         </span>
-        <div className="inline-flex rounded-xl bg-secondary p-0.5 text-3xs font-semibold">
+        <div className="inline-flex rounded-xl bg-secondary p-0.5 text-xs font-semibold">
           <button
             type="button"
-            onClick={() => setMode("guided")}
+            onClick={() => update(changeMode(current, "guided"))}
+            aria-pressed={mode === "guided"}
+            disabled={isPending}
             className={cn(
-              "rounded-lg px-2.5 py-1 transition-colors",
+              "min-h-11 rounded-lg px-3 py-1 transition-colors",
               mode === "guided"
                 ? "bg-card text-foreground shadow-2xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -382,15 +392,11 @@ export function EntryEditor({
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (mode === "guided") {
-                const combined = serializeStructuredContent(priority, gratitude, note)
-                if (combined) setFreeText(combined)
-              }
-              setMode("free")
-            }}
+            onClick={() => update(changeMode(current, "free"))}
+            aria-pressed={mode === "free"}
+            disabled={isPending}
             className={cn(
-              "rounded-lg px-2.5 py-1 transition-colors",
+              "min-h-11 rounded-lg px-3 py-1 transition-colors",
               mode === "free"
                 ? "bg-card text-foreground shadow-2xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -416,8 +422,12 @@ export function EntryEditor({
               {wheelFocus && (
                 <button
                   type="button"
-                  onClick={() => setPriority(wheelFocus.intention)}
-                  className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-semibold text-primary-strong transition-colors hover:bg-primary/30"
+                  onClick={() => {
+                    if (priority.trim() && !window.confirm("¿Sustituir tu prioridad por el paso de esta semana?")) return
+                    update({ priority: wheelFocus.intention.replace(/[\r\n]+/g, " ") })
+                  }}
+                  disabled={isPending}
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-semibold text-primary-strong transition-colors hover:bg-primary/30"
                   title="Usar tu paso semanal de la Rueda de la Vida"
                 >
                   <Compass className="h-3 w-3" aria-hidden="true" />
@@ -429,14 +439,14 @@ export function EntryEditor({
               id="daily-priority"
               type="text"
               value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-              maxLength={300}
+              onChange={(e) => update({ priority: e.target.value })}
+              maxLength={ENTRY_LIMIT}
               disabled={isPending}
               placeholder={
                 wheelFocus?.intention ||
                 "Ej. Terminar 1 clase, caminar 20 min, descansar a tiempo…"
               }
-              className="w-full rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+              className="w-full rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
             />
           </div>
 
@@ -453,11 +463,11 @@ export function EntryEditor({
               id="daily-gratitude"
               type="text"
               value={gratitude}
-              onChange={(e) => setGratitude(e.target.value)}
-              maxLength={300}
+              onChange={(e) => update({ gratitude: e.target.value })}
+              maxLength={ENTRY_LIMIT}
               disabled={isPending}
               placeholder="Un detalle, una conversación, un momento de calma…"
-              className="w-full rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+              className="w-full rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
             />
           </div>
 
@@ -473,12 +483,12 @@ export function EntryEditor({
             <textarea
               id="daily-note"
               value={note}
-              onChange={(e) => setNote(e.target.value)}
+              onChange={(e) => update({ note: e.target.value })}
               rows={3}
-              maxLength={1200}
+              maxLength={ENTRY_LIMIT}
               disabled={isPending}
               placeholder="Opcional: escribe libremente lo que necesites soltar o recordar…"
-              className="w-full resize-none rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+              className="w-full resize-none rounded-xl border border-border/40 bg-card px-3.5 py-2.5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
             />
           </div>
         </div>
@@ -486,43 +496,61 @@ export function EntryEditor({
         <div className="space-y-1.5">
           <textarea
             value={freeText}
-            onChange={(e) => setFreeText(e.target.value)}
+            onChange={(e) => update({ freeText: e.target.value })}
             maxLength={2000}
             rows={6}
             disabled={isPending}
             aria-label="Nota libre del diario"
             placeholder="Escribe libremente cómo te sientes o qué quieres recordar hoy…"
-            className="min-h-[160px] w-full resize-none rounded-2xl border border-border/45 bg-card px-4 py-3 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
+            className="min-h-[160px] w-full resize-none rounded-2xl border border-border/45 bg-card px-4 py-3 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/65 focus:border-primary-strong focus:outline-none"
           />
-          <p className="text-right text-3xs text-muted-foreground">
-            {freeText.length}/2000
-          </p>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <p role="status">
+          {isPending ? "Guardando…" : storageFailed
+            ? "El almacenamiento está bloqueado. Guarda antes de salir."
+            : draft ? "Borrador privado en esta pestaña hasta cerrar sesión." : "Solo tú puedes ver esta entrada."}
+        </p>
+        <span className="tabular-nums">{finalContent.length}/{ENTRY_LIMIT}</span>
+      </div>
+      {tooLong && <p role="alert" className="text-sm text-danger-strong">Acorta la entrada en {finalContent.length - ENTRY_LIMIT} caracteres para guardarla completa.</p>}
+      {changedElsewhere && (
+        <div role="alert" className="space-y-2 rounded-xl bg-warning-soft p-3 text-sm text-warning-strong">
+          <p>La entrada cambió en otra sesión. Revisa la versión guardada antes de sustituirla o descarta tu borrador.</p>
+          <p className="whitespace-pre-wrap break-words">{entry?.content || "Sin nota guardada."}</p>
+          <Button variant="outline" onClick={() => update({revision: initial.revision})}>Mantener mis cambios</Button>
         </div>
       )}
 
       {/* Acciones */}
       <div
         className={cn(
-          "flex items-center justify-end gap-2.5 pt-1",
+          "flex flex-wrap items-center justify-end gap-2.5 pt-1",
           inSheet &&
             "sticky bottom-0 -mx-4 border-t border-border/40 bg-card px-4 py-3 backdrop-blur-xl"
         )}
       >
-        {entry && (
+        {(entry || draft) && (
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setIsEditing(false)}
+            onClick={() => {
+              if (draft && !window.confirm("¿Descartar los cambios de esta entrada?")) return
+              remember(null)
+              setEditing(false)
+            }}
             disabled={isPending}
-            className="h-9 rounded-xl text-xs"
+            className="min-h-11 rounded-xl text-xs"
           >
-            Cancelar
+            {draft ? "Descartar" : "Cancelar"}
           </Button>
         )}
         <Button
           onClick={handleSave}
-          disabled={isPending || !mood}
-          className="h-10 gap-1.5 rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-accent"
+          disabled={isPending || !mood || tooLong || Boolean(changedElsewhere)}
+          className="min-h-11 gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-accent"
         >
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           {isPending

@@ -44,9 +44,20 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Diario de reflexión:</strong> tu estado de ánimo diario y lo que
-          escribes. Es <strong>estrictamente privado</strong>: la base de datos
-          impide técnicamente que otra persona lo lea, incluido el resto de
-          la comunidad.
+          escribes. Los momentos pueden incluir la situación, la intensidad,
+          sensaciones físicas y una nota. Se guardan separados de tu resumen diario.
+          Solo tu cuenta puede leerlos desde la plataforma.
+        </li>
+        <li>
+          <strong>Entrenamiento emocional.</strong> Guardamos la intención elegida,
+          el ritmo y la situación de tu itinerario, los ensayos, su seguimiento y las observaciones
+          de Mi mapa. Si creas un objetivo, guardamos el área, el paso que escribes,
+          la habilidad elegida, la frecuencia, las fechas y su estado. Puedes cerrarlo o eliminarlo
+          desde Mi guía. Al elegir un reto, se guardan su fecha en UTC, habilidad, variante, modalidad
+          y la respuesta que marques. Puedes revisarlo y eliminarlo en el Entrenador. La reflexión
+          mensual solo se guarda en tu diario cuando lo decides. Las sugerencias usan tus elecciones, actividad y el foco de tu rueda.
+          Los textos libres y la carta natal quedan fuera del cálculo. Estos datos se incluyen en tu exportación. No se publican
+          en Círculos ni se envían automáticamente al asistente.
         </li>
         <li>
           <strong>Rueda de la vida:</strong> las puntuaciones que eliges en ocho
@@ -60,7 +71,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Contenido que publicas:</strong> reflexiones públicas en la
-          comunidad, comentarios y mensajes directos.
+          comunidad, comentarios y mensajes directos. Los círculos que sigues son privados y se incluyen en tu exportación. Las publicaciones de cada círculo son visibles para toda la comunidad con acceso.
         </li>
         <li>
           <strong>Pagos:</strong> gestionados íntegramente por Stripe. Nosotros
@@ -258,7 +269,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Portabilidad y acceso:</strong> desde{" "}
           <Link href="/profile/settings">Configuración</Link> puedes descargar un
-          archivo con todos tus datos.
+          archivo JSON con tu perfil, diario, rueda, carta natal, publicaciones, mensajes enviados, conversaciones con la IA, inscripciones, progreso, cuestionarios, certificados, mentorías y notificaciones. Para otros datos puedes escribirnos.
         </li>
         <li>
           <strong>Supresión:</strong> desde esa misma página puedes solicitar la

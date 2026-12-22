@@ -1,7 +1,7 @@
+import { PrivateDrafts } from "@/components/providers/private-drafts"
 import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import { PlatformSidebar } from "@/components/layout/platform-sidebar"
-import { MobileTopBar } from "@/components/layout/mobile-top-bar"
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav"
 import { getAuthUser, getUserProfile, getAccessTier } from "@/lib/data-access"
 import { hasFullAccess } from "@/lib/access"
@@ -83,6 +83,7 @@ export default async function PlatformLayout({
 
   return (
     <UserStoreProvider key={user.id}>
+      <PrivateDrafts userId={user.id} />
       {/* Hydrate client store with server-fetched user data */}
       <HydrateStore
         xp={profile?.xp ?? 0}
@@ -95,7 +96,7 @@ export default async function PlatformLayout({
       <NotificationsProvider userId={user.id}>
         <div className="ainara-platform min-h-screen bg-background">
           <PlatformSidebar user={userData} streak={streak} hasFullAccess={isMember} />
-          <MobileTopBar user={userData} streak={streak} />
+          <MobileBottomNav user={userData} streak={streak} hasFullAccess={isMember} />
           {/* --sidebar-w lo escribe el sidebar al colapsar; en móvil siempre 0 */}
           <main className="transition-[padding] duration-300 md:pl-[var(--sidebar-w,16rem)]">
             <div className="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-10 lg:px-10">
@@ -104,7 +105,6 @@ export default async function PlatformLayout({
               <Suspense fallback={<PageFallback />}>{children}</Suspense>
             </div>
           </main>
-          <MobileBottomNav user={userData} streak={streak} hasFullAccess={isMember} />
           {/* Bienvenida + tour guiado: solo automático para nuevos usuarios */}
           <Suspense fallback={null}>
             <PlatformOnboardingGate

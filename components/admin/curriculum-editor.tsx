@@ -1,5 +1,8 @@
 "use client";
 
+import { curriculumCount } from "@/lib/learning";
+
+import { useUnsavedChanges } from "./use-unsaved-changes";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -121,7 +124,7 @@ function SortableItem({
       }}
       className="relative rounded-xl border bg-card"
     >
-      <div className="flex items-start gap-2 p-3 sm:p-4">
+      <div className="flex items-start gap-1 p-1.5 sm:gap-2 sm:p-4">
         <button
           ref={setActivatorNodeRef}
           type="button"
@@ -141,13 +144,16 @@ function SortableItem({
 export function CurriculumEditor({
   formationId,
   initialModules,
+  onDirtyChange,
 }: {
   formationId: string;
   initialModules: CurriculumModule[];
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const router = useRouter();
   const [modules, setModules] = useState(initialModules);
   const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty);
   const [pending, startTransition] = useTransition();
   const [dialog, setDialog] = useState<{
     kind: "module" | "lesson";
@@ -163,6 +169,7 @@ export function CurriculumEditor({
   const change = (next: CurriculumModule[]) => {
     setModules(next);
     setDirty(true);
+    onDirtyChange?.(true);
   };
   const run = (action: () => Promise<void>) =>
     startTransition(async () => {
@@ -183,9 +190,7 @@ export function CurriculumEditor({
     );
   };
   function moveLesson(id: string, from: string, to: string) {
-    const lesson = modules
-      .find((m) => m.id === from)
-      ?.lessons?.find((l) => l.id === id);
+    const lesson = modules.find((m) => m.id === from)?.lessons?.find((l) => l.id === id);
     if (!lesson || from === to) return;
     change(
       modules.map((m) =>
@@ -201,13 +206,13 @@ export function CurriculumEditor({
     );
   }
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-20 [overflow-wrap:anywhere] [&_button]:min-h-11 [&_button]:min-w-11">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary/5 p-5">
         <div>
           <h2 className="font-display text-2xl">Diseña el recorrido</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Alterna vídeos, lecturas y preguntas. Arrastra por el asa o usa sus
-            teclas de espacio y flechas.
+            Alterna vídeos, lecturas y preguntas. Arrastra por el asa o usa sus teclas de espacio y
+            flechas.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -218,33 +223,38 @@ export function CurriculumEditor({
           >
             <Plus size={16} /> Añadir módulo
           </Button>
-          <Button
-            disabled={!dirty || pending}
-            onClick={() =>
-              run(async () => {
-                const result = await saveCurriculum(
-                  formationId,
-                  modules.map((m) => ({
-                    id: m.id,
-                    lessons: (m.lessons ?? []).map((l) => l.id),
-                  })),
-                );
-                if (result.error) return void toast.error(result.error);
-                setDirty(false);
-                toast.success("Orden del temario guardado");
-                router.refresh();
-              })
-            }
-          >
-            <Save size={16} />
-            {pending ? "Guardando…" : "Guardar orden"}
-          </Button>
+          {dirty && (
+            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-end border-t bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">
+              <Button
+                disabled={pending}
+                onClick={() =>
+                  run(async () => {
+                    const result = await saveCurriculum(
+                      formationId,
+                      modules.map((m) => ({
+                        id: m.id,
+                        lessons: (m.lessons ?? []).map((l) => l.id),
+                      })),
+                    );
+                    if (result.error) return void toast.error(result.error);
+                    setDirty(false);
+                    onDirtyChange?.(false);
+                    toast.success("Orden del temario guardado");
+                    router.refresh();
+                  })
+                }
+              >
+                <Save size={16} />
+                {pending ? "Guardando…" : "Guardar orden"}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
       <p role="status" className="text-sm text-muted-foreground">
         {dirty
           ? "Hay movimientos sin guardar. Guarda el orden antes de editar o añadir contenido."
-          : `${modules.length} módulos · ${modules.reduce((n, m) => n + (m.lessons?.length ?? 0), 0)} lecciones`}
+          : curriculumCount(modules.length, modules.reduce((n, m) => n + (m.lessons?.length ?? 0), 0))}
       </p>
       <DndContext
         id="curriculum-modules"
@@ -252,55 +262,59 @@ export function CurriculumEditor({
         collisionDetection={closestCenter}
         onDragEnd={reorderModules}
       >
-        <SortableContext
-          items={modules.map((m) => m.id)}
-          strategy={verticalListSortingStrategy}
-        >
+        <SortableContext items={modules.map((m) => m.id)} strategy={verticalListSortingStrategy}>
           <div className="space-y-4">
             {modules.map((module, index) => (
-              <SortableItem
-                key={module.id}
-                id={module.id}
-                label={module.title}
-                disabled={pending}
-              >
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <SortableItem key={module.id} id={module.id} label={module.title} disabled={pending}>
+                <div className="mb-4 space-y-3">
                   <div>
                     <p className="text-xs uppercase tracking-widest text-muted-foreground">
                       Módulo {index + 1}
                     </p>
                     <h3 className="text-lg font-semibold">{module.title}</h3>
                     {module.description && (
-                      <p className="text-sm text-muted-foreground">
-                        {module.description}
-                      </p>
+                      <p className="text-sm text-muted-foreground">{module.description}</p>
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
-                    <Badge
-                      variant={module.is_published ? "default" : "outline"}
-                    >
+                    <Badge variant={module.is_published ? "default" : "outline"}>
                       {module.is_published ? "Publicado" : "Borrador"}
                     </Badge>
+                    {modules.length > 1 && (
+                      <select
+                        aria-label={`Mover módulo ${module.title} a una posición`}
+                        className="min-h-11 max-w-full rounded-xl border bg-card px-2 text-sm"
+                        disabled={pending}
+                        value=""
+                        onChange={(event) =>
+                          change(arrayMove(modules, index, Number(event.target.value)))
+                        }
+                      >
+                        <option value="" disabled>
+                          Mover a…
+                        </option>
+                        {modules.map((item, position) => (
+                          <option value={position} key={item.id} disabled={index === position}>
+                            Posición {position + 1}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label="Subir módulo"
+                      aria-label={`Subir módulo ${module.title}`}
                       disabled={pending || index === 0}
-                      onClick={() =>
-                        change(arrayMove(modules, index, index - 1))
-                      }
+                      onClick={() => change(arrayMove(modules, index, index - 1))}
                     >
                       <ArrowUp size={16} />
                     </Button>
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label="Bajar módulo"
+                      aria-label={`Bajar módulo ${module.title}`}
                       disabled={pending || index === modules.length - 1}
-                      onClick={() =>
-                        change(arrayMove(modules, index, index + 1))
-                      }
+                      onClick={() => change(arrayMove(modules, index, index + 1))}
                     >
                       <ArrowDown size={16} />
                     </Button>
@@ -309,9 +323,7 @@ export function CurriculumEditor({
                       variant="ghost"
                       aria-label={`Editar ${module.title}`}
                       disabled={pending || dirty}
-                      onClick={() =>
-                        setDialog({ kind: "module", id: module.id })
-                      }
+                      onClick={() => setDialog({ kind: "module", id: module.id })}
                     >
                       <Pencil size={16} />
                     </Button>
@@ -328,10 +340,7 @@ export function CurriculumEditor({
                         )
                           return;
                         run(async () => {
-                          const r = await deleteModuleAction(
-                            module.id,
-                            formationId,
-                          );
+                          const r = await deleteModuleAction(module.id, formationId);
                           if (!r.success) return void toast.error(r.error);
                           setModules(modules.filter((m) => m.id !== module.id));
                           toast.success("Módulo eliminado");
@@ -371,9 +380,7 @@ export function CurriculumEditor({
                   >
                     <div className="space-y-2">
                       {module.lessons?.map((lesson, lessonIndex) => {
-                        const Icon =
-                          icons[lesson.content_type as keyof typeof icons] ??
-                          FileText;
+                        const Icon = icons[lesson.content_type as keyof typeof icons] ?? FileText;
                         return (
                           <SortableItem
                             key={lesson.id}
@@ -382,29 +389,22 @@ export function CurriculumEditor({
                             disabled={pending}
                           >
                             <div className="flex flex-wrap items-center gap-3">
-                              <Icon size={18} className="text-primary" />
-                              <div className="min-w-40 flex-1">
+                              <Icon size={18} className="text-primary-strong" />
+                              <div className="min-w-0 flex-1">
                                 <p className="text-sm font-medium">
                                   {lessonIndex + 1}. {lesson.title}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                  {
-                                    types[
-                                      lesson.content_type as keyof typeof types
-                                    ]
-                                  }{" "}
-                                  ·{" "}
-                                  {lesson.is_published
-                                    ? "Publicado"
-                                    : "Borrador"}
+                                  {types[lesson.content_type as keyof typeof types]} ·{" "}
+                                  {lesson.is_published ? "Publicado" : "Borrador"}
                                 </p>
                               </div>
-                              <div className="flex max-w-full flex-wrap items-center gap-1">
+                              <div className="flex w-full max-w-full flex-wrap items-center gap-y-1 [&_a]:size-11">
                                 <Button
                                   size="icon"
                                   variant="ghost"
                                   disabled={pending || lessonIndex === 0}
-                                  aria-label="Subir lección"
+                                  aria-label={`Subir lección ${lesson.title}`}
                                   onClick={() =>
                                     change(
                                       modules.map((m) =>
@@ -428,11 +428,9 @@ export function CurriculumEditor({
                                   size="icon"
                                   variant="ghost"
                                   disabled={
-                                    pending ||
-                                    lessonIndex ===
-                                      (module.lessons?.length ?? 0) - 1
+                                    pending || lessonIndex === (module.lessons?.length ?? 0) - 1
                                   }
-                                  aria-label="Bajar lección"
+                                  aria-label={`Bajar lección ${lesson.title}`}
                                   onClick={() =>
                                     change(
                                       modules.map((m) =>
@@ -465,11 +463,7 @@ export function CurriculumEditor({
                                   size="icon"
                                   variant="ghost"
                                   disabled={dirty}
-                                  onClick={() =>
-                                    router.push(
-                                      `/admin/content/lessons/${lesson.id}`,
-                                    )
-                                  }
+                                  onClick={() => router.push(`/admin/content/lessons/${lesson.id}`)}
                                   aria-label={`Editar ${lesson.title}`}
                                 >
                                   <Pencil size={16} />
@@ -487,11 +481,8 @@ export function CurriculumEditor({
                                     )
                                       return;
                                     run(async () => {
-                                      const r = await removeCurriculumLesson(
-                                        lesson.id,
-                                      );
-                                      if (r.error)
-                                        return void toast.error(r.error);
+                                      const r = await removeCurriculumLesson(lesson.id);
+                                      if (r.error) return void toast.error(r.error);
                                       setModules(
                                         modules.map((m) =>
                                           m.id === module.id
@@ -514,19 +505,16 @@ export function CurriculumEditor({
                               {modules.length > 1 && (
                                 <select
                                   aria-label={`Mover ${lesson.title} a otro módulo`}
-                                  className={`${selectClass} sm:max-w-52`}
-                                  value={module.id}
+                                  className={`${selectClass} min-h-11 min-w-0 max-w-full sm:max-w-52`}
+                                  value=""
                                   disabled={pending}
-                                  onChange={(e) =>
-                                    moveLesson(
-                                      lesson.id,
-                                      module.id,
-                                      e.target.value,
-                                    )
-                                  }
+                                  onChange={(e) => moveLesson(lesson.id, module.id, e.target.value)}
                                 >
+                                  <option value="" disabled>
+                                    Mover a otro módulo…
+                                  </option>
                                   {modules.map((m) => (
-                                    <option key={m.id} value={m.id}>
+                                    <option key={m.id} disabled={m.id === module.id} value={m.id}>
                                       {m.title}
                                     </option>
                                   ))}
@@ -544,9 +532,7 @@ export function CurriculumEditor({
                   size="sm"
                   className="mt-3"
                   disabled={pending || dirty}
-                  onClick={() =>
-                    setDialog({ kind: "lesson", moduleId: module.id })
-                  }
+                  onClick={() => setDialog({ kind: "lesson", moduleId: module.id })}
                 >
                   <Plus size={15} /> Añadir contenido
                 </Button>
@@ -592,23 +578,20 @@ export function CurriculumEditor({
                 const description = String(form.get("description") || "");
                 run(async () => {
                   if (dialog.kind === "lesson") {
-                    const targetModule = modules.find(
-                      (m) => m.id === dialog.moduleId,
-                    );
+                    const targetModule = modules.find((m) => m.id === dialog.moduleId);
                     const r = await addCurriculumLesson({
                       module_id: dialog.moduleId,
                       title,
                       content_type: form.get("type"),
                       sort_order:
-                        Math.max(
-                          -1,
-                          ...(targetModule?.lessons ?? []).map(
-                            (l) => l.sort_order,
-                          ),
-                        ) + 1,
+                        Math.max(-1, ...(targetModule?.lessons ?? []).map((l) => l.sort_order)) + 1,
                     });
                     if (r.error) return void toast.error(r.error);
-                    router.push(`/admin/content/lessons/${r.data.id}`);
+                    router.push(
+                      form.get("type") === "quiz"
+                        ? `/admin/content/quizzes?lessonId=${r.data.id}`
+                        : `/admin/content/lessons/${r.data.id}`,
+                    );
                   } else if (dialog.id) {
                     const r = await editCurriculumModule(dialog.id, {
                       title,
@@ -633,8 +616,7 @@ export function CurriculumEditor({
                       formation_id: formationId,
                       title,
                       description,
-                      sort_order:
-                        Math.max(-1, ...modules.map((m) => m.sort_order)) + 1,
+                      sort_order: Math.max(-1, ...modules.map((m) => m.sort_order)) + 1,
                       is_published: form.get("published") === "on",
                     });
                     if (!r.success) return void toast.error(r.error);
@@ -675,19 +657,14 @@ export function CurriculumEditor({
                       id="curriculum-description"
                       name="description"
                       maxLength={500}
-                      defaultValue={
-                        modules.find((m) => m.id === dialog.id)?.description ??
-                        ""
-                      }
+                      defaultValue={modules.find((m) => m.id === dialog.id)?.description ?? ""}
                     />
                   </div>
                   <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       name="published"
-                      defaultChecked={
-                        modules.find((m) => m.id === dialog.id)?.is_published
-                      }
+                      defaultChecked={modules.find((m) => m.id === dialog.id)?.is_published}
                     />{" "}
                     Publicar módulo
                   </label>

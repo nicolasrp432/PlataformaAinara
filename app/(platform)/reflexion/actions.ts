@@ -23,19 +23,27 @@ export async function upsertDailyReflection(formData: FormData) {
     return { error: "Debes iniciar sesión para guardar tu reflexión." }
   }
 
+  if (formData.get("owner") !== user.id) return { error: "La sesión ha cambiado. Vuelve a abrir el diario." }
+  const revision = formData.get("revision")
+  if (revision !== null && (typeof revision !== "string" || !Number.isFinite(Date.parse(revision)))) {
+    return { error: "Revisa la versión de tu entrada." }
+  }
+
   const mood = formData.get("mood") as string
   if (!VALID_MOODS.includes(mood as (typeof VALID_MOODS)[number])) {
     return { error: "Selecciona cómo te sientes hoy." }
   }
 
-  const content = ((formData.get("content") as string) || "").trim()
+  const raw = formData.get("content")
+  if (typeof raw !== "string") return { error: "Texto no válido." }
+  const content = raw.trim()
   if (content.length > 2000) {
     return { error: "La reflexión no puede superar los 2000 caracteres." }
   }
 
   const today = todayISO()
-  const rawDate = (formData.get("entry_date") as string) || today
-  if (!DATE_RE.test(rawDate)) {
+  const rawDate = formData.get("entry_date")
+  if (typeof rawDate !== "string" || !DATE_RE.test(rawDate) || !Number.isFinite(Date.parse(rawDate)) || new Date(rawDate).toISOString().slice(0, 10) !== rawDate) {
     return { error: "Fecha no válida." }
   }
   if (rawDate > today) {
@@ -44,39 +52,26 @@ export async function upsertDailyReflection(formData: FormData) {
   const entryDate = rawDate
   const isToday = entryDate === today
 
-  const { data: existing } = await supabase
-    .from("daily_reflections")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("entry_date", entryDate)
-    .maybeSingle()
+  // Una edición solo puede afectar a la versión que se abrió para editar.
+  if (!isToday && !revision) return { error: "Solo puedes escribir la reflexión de hoy." }
 
-  // Los días pasados solo se pueden editar, no rellenar a posteriori: si no,
-  // la racha dejaría de reflejar constancia real.
-  if (!isToday && !existing) {
-    return { error: "Solo puedes escribir la reflexión de hoy." }
+  const values = { mood, content, updated_at: new Date().toISOString() }
+  const query = revision
+    ? supabase.from("daily_reflections").update(values)
+        .eq("user_id", user.id).eq("entry_date", entryDate).eq("updated_at", revision)
+    : supabase.from("daily_reflections").insert({ ...values, user_id: user.id, entry_date: entryDate })
+  const { data, error } = await query.select("id").maybeSingle()
+
+  if (error?.code === "23505" || (!error && !data)) {
+    return { error: "La entrada cambió en otra pestaña. Tu borrador sigue aquí.", conflict: true }
   }
+  if (error || !data) return { error: "No se pudo guardar tu reflexión. Vuelve a intentarlo." }
 
-  const { error } = await supabase.from("daily_reflections").upsert(
-    {
-      user_id: user.id,
-      entry_date: entryDate,
-      mood,
-      content,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id,entry_date" }
-  )
-
-  if (error) {
-    return { error: "No se pudo guardar tu reflexión: " + error.message }
-  }
-
-  // XP solo la primera vez del día actual.
+  // El registro de XP evita duplicados. Al editar hoy se puede reparar un fallo de asignación.
   let xpAwarded = 0
   let leveledUp = false
-  if (isToday && !existing) {
-    const result = await awardXP(user.id, 25, "daily_reflection", entryDate)
+  if (isToday) {
+    const result = await awardXP(supabase, "daily_reflection", data.id)
     if (result) {
       xpAwarded = result.xpEarned
       leveledUp = result.leveledUp
@@ -86,10 +81,11 @@ export async function upsertDailyReflection(formData: FormData) {
   revalidatePath("/reflexion")
   revalidatePath("/dashboard")
   revalidatePath("/quest")
+  revalidatePath("/profile")
   return { success: true, xpAwarded, leveledUp }
 }
 
-export async function deleteDailyReflection(entryDate: string) {
+export async function deleteDailyReflection(entryDate: string, owner: string, revision: string) {
   const supabase = await createClient()
   const {
     data: { user },
@@ -100,19 +96,21 @@ export async function deleteDailyReflection(entryDate: string) {
     return { error: "Debes iniciar sesión." }
   }
 
-  if (!DATE_RE.test(entryDate)) {
+  if (user.id !== owner || !revision || !DATE_RE.test(entryDate)) {
     return { error: "Fecha no válida." }
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("daily_reflections")
     .delete()
     .eq("user_id", user.id)
     .eq("entry_date", entryDate)
+    .eq("updated_at", revision)
+    .select("id")
+    .maybeSingle()
 
-  if (error) {
-    return { error: "No se pudo eliminar la entrada: " + error.message }
-  }
+  if (error) return { error: "No se pudo eliminar la entrada. Vuelve a intentarlo." }
+  if (!data) return { error: "La entrada ha cambiado. Revísala antes de eliminarla." }
 
   revalidatePath("/reflexion")
   revalidatePath("/dashboard")

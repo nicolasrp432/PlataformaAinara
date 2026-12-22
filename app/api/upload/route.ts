@@ -20,25 +20,28 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
 
-  const body = await request.json()
-  const { fileName, lessonId, uploadPurpose } = body
+  const body = await request.json().catch(() => null)
+  const { fileName, size, lessonId, uploadPurpose } = body ?? {}
 
-  if (!fileName) {
+  if (!Number.isSafeInteger(size) || size <= 0 || size > 5 * 1024 ** 3) {
+    return NextResponse.json({ error: "Tamaño de vídeo inválido." }, { status: 400 })
+  }
+  if (typeof fileName !== "string" || !fileName.trim()) {
     return NextResponse.json({ error: "fileName is required" }, { status: 400 })
   }
 
   try {
     const upload = await createTusUploadUrl(fileName, {
-      maxDurationSeconds: 7200,
+      size,
+      maxDurationSeconds: uploadPurpose === "community_testimonial" ? 90 : 7200,
       requireSignedURLs: false,
       meta: {
-        lessonId: lessonId || "",
+        lessonId: typeof lessonId === "string" ? lessonId : "",
         uploadPurpose: uploadPurpose === "community_testimonial" ? uploadPurpose : "lesson",
       },
     })
     return NextResponse.json({ uploadUrl: upload.uploadUrl, videoId: upload.uid })
-  } catch (error) {
-    console.error("Upload creation error:", error)
+  } catch {
     return NextResponse.json({ error: "Failed to create upload URL" }, { status: 500 })
   }
 }
@@ -50,6 +53,9 @@ export async function GET(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
+  if (profile?.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 })
 
   const { searchParams } = new URL(request.url)
   const videoId = searchParams.get("videoId")
@@ -69,8 +75,7 @@ export async function GET(request: NextRequest) {
       playback: video.playback,
       input: video.input,
     })
-  } catch (error) {
-    console.error("Get video status error:", error)
+  } catch {
     return NextResponse.json({ error: "Failed to get video status" }, { status: 500 })
   }
 }

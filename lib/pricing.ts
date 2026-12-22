@@ -150,3 +150,15 @@ export function stripePriceIdFor(plan: Plan): string {
 export function isPlanId(value: unknown): value is PlanId {
   return value === "lifetime" || value === "membership"
 }
+
+/** Destinos a los que se puede volver al terminar o cancelar un pago. */
+export function billingOrigin(value: unknown): string {
+  if (typeof value !== "string" || value.length > 300) return "/dashboard"
+  const section = /^\/(?:dashboard|library|quest|taberna|mentorship|assistant|reflexion|rueda-de-la-vida|profile(?:\/settings)?|messages(?:\/[\w-]+)?|u\/[\w-]+|formations\/[\w-]+|learn\/[\w-]+\/[\w-]+)$/
+  return section.test(value) ? value : "/dashboard"
+}
+
+/** Un plan ya vigente o pendiente se gestiona en el portal de Stripe. */
+export function managesSubscription(status: string) {
+  return ["active", "trialing", "past_due", "unpaid", "paused", "incomplete"].includes(status)
+}

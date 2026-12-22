@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
+import { natalChartEndpoint } from "@/lib/natal-chart-endpoint"
 import { profileSchema } from "@/lib/validations/profile"
 import { natalChartDataSchema, toNatalChartRow } from "@/lib/validations/natal-chart"
 
@@ -36,11 +37,12 @@ export async function updateProfile(formData: FormData) {
     .eq("id", user.id)
 
   if (error) {
-    return { error: error.message }
+    return { error: "No se pudieron guardar los cambios. Vuelve a intentarlo." }
   }
 
   // Revalidar las rutas para que se refresque el Avatar y Nombre de inmediato.
   revalidatePath("/profile")
+  revalidatePath("/mi-mapa")
   revalidatePath("/dashboard")
   revalidatePath(`/u/${user.id}`)
   revalidatePath("/", "layout")
@@ -52,7 +54,7 @@ export async function updateProfile(formData: FormData) {
  * Guarda (o reemplaza, vía UPSERT) la carta natal calculada en el proyecto
  * carta-natal y sincroniza los signos derivados (Sol, Luna, Ascendente) en profiles.
  */
-export async function saveNatalChart(data: unknown) {
+export async function saveNatalChart(data: unknown, owner: string, previousVersion: string | null) {
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
 
@@ -60,36 +62,48 @@ export async function saveNatalChart(data: unknown) {
     return { error: "No estás autenticado." }
   }
 
+  if (user.id !== owner) {
+    return { error: "La sesión cambió. Vuelve a entrar con tu cuenta antes de guardar." }
+  }
   const parsed = natalChartDataSchema.safeParse(data)
-  if (!parsed.success) {
+  if (!parsed.success || !parsed.data.planets.length) {
     return { error: "Datos de carta natal inválidos." }
   }
 
-  const { row, derived } = toNatalChartRow(user.id, parsed.data)
-
-  const { data: saved, error } = await supabase
-    .from("natal_charts")
-    .upsert(row, { onConflict: "user_id" })
-    .select("id")
-    .single()
-
-  if (error) {
-    return { error: error.message }
+  const { data: savedId, error } = await supabase.rpc("save_chart_revision", {
+    p_chart: toNatalChartRow(parsed.data),
+    p_previous: previousVersion,
+  })
+  if (error?.code === "PT409") {
+    return { error: "La carta cambió desde que abriste la página. Cierra y actualiza antes de continuar." }
+  }
+  if (error || !savedId) {
+    return { error: "No se pudieron guardar los cambios. Vuelve a intentarlo." }
   }
 
-  // Sincronizar resumen en profiles para acceso rápido
-  await supabase
-    .from("profiles")
-    .update({
-      sun_sign: derived.sun_sign,
-      moon_sign: derived.moon_sign,
-      rising_sign: derived.rising_sign,
-      natal_chart_id: saved?.id ?? null,
-    })
-    .eq("id", user.id)
-
   revalidatePath("/profile")
+  revalidatePath("/mi-mapa")
   revalidatePath(`/u/${user.id}`)
 
   return { success: true }
+}
+
+/** Verifica el servicio sin reenviar la sesión ni ningún dato de nacimiento. */
+export async function checkChartProvider() {
+  const endpoint = natalChartEndpoint()
+  if (!endpoint) return false
+  const db = await createClient()
+  const { data: { user } } = await db.auth.getUser()
+  if (!user) return false
+  try {
+    const response = await fetch(endpoint, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(6000),
+      redirect: "error",
+      cache: "no-store",
+    })
+    return response.ok || response.status === 405
+  } catch {
+    return false
+  }
 }

@@ -1,6 +1,5 @@
 import { notFound, redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
-import { getAuthUser, getFormationBySlug } from "@/lib/data-access"
+import { getAuthUser, getPublishedCourses, getFormationBySlug } from "@/lib/data-access"
 import { FormationDetail } from "./formation-detail"
 
 interface PageProps {
@@ -9,22 +8,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params
-  const supabase = await createClient()
-  
-  const { data: formation } = await supabase
-    .from("formations")
-    .select("title, description")
-    .eq("slug", slug)
-    .single()
-  
-  if (!formation) {
-    return { title: "Formacion no encontrada" }
-  }
-  
-  return {
-    title: `${formation.title}`,
-    description: formation.description,
-  }
+  const course = (await getPublishedCourses()).find(item => item.slug === slug)
+  return { title: course?.title ?? "Curso", description: course?.description }
 }
 
 export default async function FormationDetailPage({ params }: PageProps) {
@@ -44,5 +29,5 @@ export default async function FormationDetailPage({ params }: PageProps) {
     notFound()
   }
 
-  return <FormationDetail formation={formation} isLoggedIn />
+  return <FormationDetail formation={formation} />
 }

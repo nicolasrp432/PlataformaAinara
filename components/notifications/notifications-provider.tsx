@@ -41,7 +41,9 @@ export function NotificationsProvider({
     null
   )
 
+  const seq = React.useRef(0)
   const refresh = React.useCallback(async () => {
+    const request = ++seq.current
     const supabase = createClient()
     const base = () =>
       supabase
@@ -52,11 +54,16 @@ export function NotificationsProvider({
 
     const [total, messages] = await Promise.all([
       base(),
-      base().or("kind.eq.new_message,link.ilike.%/messages/%"),
+      supabase.rpc("mitra_unread_messages"),
     ])
 
-    setUnreadTotal(total.count ?? 0)
-    setUnreadMessages(messages.count ?? 0)
+    if (seq.current !== request) return
+    if (!total.error) setUnreadTotal(total.count ?? 0)
+    if (!messages.error) setUnreadMessages(Number(messages.data ?? 0))
+    else if (messages.error.code === "PGRST202" || messages.error.code === "42883") {
+      const fallback = await base().or("kind.eq.new_message,link.ilike.%/messages/%")
+      if (!fallback.error && seq.current === request) setUnreadMessages(fallback.count ?? 0)
+    }
   }, [userId])
 
   React.useEffect(() => {
@@ -77,7 +84,7 @@ export function NotificationsProvider({
         filter: `user_id=eq.${userId}`,
       },
       (payload) => {
-        refresh()
+        scheduleRefresh()
         const row = payload.new as {
           id?: string
           title?: string
@@ -94,7 +101,7 @@ export function NotificationsProvider({
           }
           playMessageChime()
           toast(row.title || "Nuevo mensaje recibido", {
-            description: row.body ? `«${row.body}»` : undefined,
+            description: "Abre la conversación para leer el mensaje.",
             action: row.link
               ? {
                   label: "Ver chat",
@@ -106,9 +113,26 @@ export function NotificationsProvider({
       }
     )
 
-    channel.subscribe()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    function scheduleRefresh() {
+      if (document.visibilityState !== "visible") return
+      clearTimeout(timer)
+      timer = setTimeout(refresh, 200)
+    }
+    channel
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "conversation_participants", filter: `user_id=eq.${userId}` }, scheduleRefresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, scheduleRefresh)
+      .on("system", {}, event => {
+        if (event.extension === "postgres_changes" && event.status === "ok") scheduleRefresh()
+      })
+      .subscribe()
+    window.addEventListener("online", scheduleRefresh)
+    document.addEventListener("visibilitychange", scheduleRefresh)
 
     return () => {
+      window.removeEventListener("online", scheduleRefresh)
+      document.removeEventListener("visibilitychange", scheduleRefresh)
+      clearTimeout(timer)
       supabase.removeChannel(channel)
     }
   }, [userId, refresh, router])
@@ -119,7 +143,7 @@ export function NotificationsProvider({
 
   const clearUnread = React.useCallback(() => {
     setUnreadTotal(0)
-    setUnreadMessages(0)
+    // Leer avisos en la campana no abre las conversaciones.
   }, [])
 
   const value = React.useMemo<NotificationsContextValue>(

@@ -24,7 +24,7 @@ interface ProfileFormProps {
 
 export function ProfileForm({ initialData }: ProfileFormProps) {
   const [isPending, startTransition] = useTransition()
-  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
   const [avatarUrl, setAvatarUrl] = useState(initialData.avatar_url || "")
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -67,33 +67,31 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
       try {
         const result = await updateProfile(formData)
         if (result.error) {
-          setMessage({ type: 'error', text: result.error })
+          setMessage({ type: "error", text: result.error })
         } else {
           if (result.newAvatarUrl) {
             setAvatarUrl(result.newAvatarUrl)
           }
-          setMessage({ type: 'success', text: "Perfil actualizado correctamente." })
+          setMessage({ type: "success", text: "Perfil actualizado correctamente." })
         }
       } catch {
-        setMessage({ type: 'error', text: "Ocurrió un error inesperado al guardar." })
+        setMessage({ type: "error", text: "Ocurrió un error inesperado al guardar." })
       }
     })
   }
 
   return (
-    <Card className="border-border/50 shadow-sm bg-card/50 backdrop-blur-sm">
-      <CardHeader>
-        <CardTitle>Configuración de la Cuenta</CardTitle>
-        <CardDescription>
-          Actualiza cómo te ven otros exploradores dentro de la plataforma.
-        </CardDescription>
+    <Card className="border-[#dee5da] bg-card shadow-sm">
+      <CardHeader className="p-4 sm:p-6">
+        <CardTitle className="font-display text-2xl font-normal text-[#193f38]">Datos personales</CardTitle>
+        <CardDescription>Actualiza tu nombre, foto y presentación.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4">
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <Label htmlFor="full_name" className="text-sm font-medium">
-                Nombre de Aventurero
+                Nombre visible
               </Label>
               <Input
                 id="full_name"
@@ -101,16 +99,18 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                 maxLength={100}
                 defaultValue={initialData.full_name}
                 placeholder="Ej. Alex Rivera"
-                className="bg-background/50 border-border/50 focus:border-primary/50"
+                className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
                 required
               />
-               <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Este nombre será visible en la Comunidad y tus logros.
               </p>
             </div>
 
-            <div className="grid gap-2">
-              <Label htmlFor="avatar_url" className="text-sm font-medium">Avatar</Label>
+            <div className="grid min-w-0 gap-2">
+              <Label htmlFor="avatar_url" className="text-sm font-medium">
+                Avatar
+              </Label>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -118,7 +118,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                 className="hidden"
                 onChange={handleAvatarChange}
               />
-              <div className="flex gap-2">
+              <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
                 <Input
                   id="avatar_url"
                   name="avatar_url"
@@ -126,13 +126,13 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   disabled={isUploadingAvatar}
                   onChange={(e) => setAvatarUrl(e.target.value)}
                   placeholder="https://ejemplo.com/mifoto.jpg"
-                  className="bg-background/50 border-border/50 focus:border-primary/50 flex-1"
+                  className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857] flex-1"
                 />
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="shrink-0"
+                  className="min-h-11 shrink-0 rounded-full"
                   disabled={isUploadingAvatar}
                   onClick={() => fileInputRef.current?.click()}
                 >
@@ -145,45 +145,63 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Sube una imagen o pega una URL. JPG, PNG o WebP; la reducimos
-                automáticamente antes de guardarla.
+                Sube una imagen o pega una URL. Admitimos JPG, PNG y WebP. La reducimos automáticamente antes
+                de guardarla.
               </p>
             </div>
 
-            <div className="grid gap-2"><Label htmlFor="bio">Sobre ti</Label><Textarea id="bio" name="bio" rows={3} maxLength={500} defaultValue={initialData.bio ?? ""} placeholder="Comparte algo sobre tu camino y lo que te interesa." /><p className="text-xs text-muted-foreground">Esta presentación aparece en tu perfil de comunidad según tu visibilidad.</p></div>
+            <div className="grid min-w-0 gap-2">
+              <Label htmlFor="bio">Sobre ti</Label>
+              <Textarea
+                id="bio"
+                name="bio"
+                rows={3}
+                maxLength={500}
+                defaultValue={initialData.bio ?? ""}
+                placeholder="Comparte algo sobre tu camino y lo que te interesa."
+              />
+              <p className="text-xs text-muted-foreground">
+                Esta presentación aparece en tu perfil de comunidad según tu visibilidad.
+              </p>
+            </div>
 
             {/* Carta Natal Fields */}
-            <div className="pt-4 border-t border-border/50">
-              <h3 className="text-md font-medium text-primary mb-2">Información de Carta Natal</h3><p className="mb-4 text-xs text-muted-foreground">La fecha, hora, lugar y carta natal permanecen en tu espacio privado.</p>
+            <details className="pt-4 border-t border-border/50">
+              <summary className="min-h-11 cursor-pointer font-medium text-primary-strong">
+                Nacimiento · Opcional
+              </summary>
+              <p className="mb-4 text-xs text-muted-foreground">
+                La fecha, hora, lugar y carta natal permanecen en tu espacio privado.
+              </p>
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="grid gap-2">
+                <div className="grid min-w-0 gap-2">
                   <Label htmlFor="birth_date" className="text-sm font-medium">
-                    Fecha de Nacimiento
+                    Fecha de nacimiento
                   </Label>
                   <Input
                     id="birth_date"
                     name="birth_date"
                     type="date"
                     defaultValue={initialData.birth_date || ""}
-                    className="bg-background/50 border-border/50 focus:border-primary/50"
+                    className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
                   />
                 </div>
-                <div className="grid gap-2">
+                <div className="grid min-w-0 gap-2">
                   <Label htmlFor="birth_time" className="text-sm font-medium">
-                    Hora Exacta
+                    Hora de nacimiento
                   </Label>
                   <Input
                     id="birth_time"
                     name="birth_time"
                     type="time"
                     defaultValue={initialData.birth_time || ""}
-                    className="bg-background/50 border-border/50 focus:border-primary/50"
+                    className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
                   />
                 </div>
               </div>
               <div className="grid gap-2 mt-4">
                 <Label htmlFor="birth_city" className="text-sm font-medium">
-                  Ciudad y País de Nacimiento
+                  Ciudad y país de nacimiento
                 </Label>
                 <Input
                   id="birth_city"
@@ -191,19 +209,22 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
                   type="text"
                   placeholder="Ej. Madrid, España"
                   defaultValue={initialData.birth_city || ""}
-                  className="bg-background/50 border-border/50 focus:border-primary/50"
+                  className="min-h-11 min-w-0 border-[#b8c5bd] focus:border-[#416857]"
                 />
               </div>
-            </div>
+            </details>
           </div>
 
           {message && (
-            <div className={`p-3 rounded-lg text-sm flex items-center gap-2 ${
-              message.type === 'error'
-                ? 'bg-red-500/10 text-red-500 border border-red-500/20'
-                : 'bg-success-soft text-success border border-success'
-            }`}>
-              {message.type === 'success' && <CheckCircle2 className="w-4 h-4" />}
+            <div
+              role={message.type === "error" ? "alert" : "status"}
+              className={`p-3 rounded-lg text-sm flex items-center gap-2 ${
+                message.type === "error"
+                  ? "bg-red-500/10 text-danger-strong border border-red-500/20"
+                  : "bg-success-soft text-success-strong border border-success"
+              }`}
+            >
+              {message.type === "success" && <CheckCircle2 className="w-4 h-4" />}
               <p>{message.text}</p>
             </div>
           )}
@@ -212,10 +233,10 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
             <Button
               type="submit"
               disabled={isPending || isUploadingAvatar}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground min-w-[140px] shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity]"
+              className="min-h-11 w-full rounded-full bg-primary hover:bg-primary/90 sm:w-auto text-primary-foreground min-w-[140px] shadow-sm transition-[transform,background-color,border-color,color,box-shadow,opacity]"
             >
               {isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-              {isPending ? "Guardando..." : "Guardar Cambios"}
+              {isPending ? "Guardando..." : "Guardar cambios"}
             </Button>
           </div>
         </form>

@@ -15,7 +15,7 @@ export async function startConversation(currentUserId: string, otherUserId: stri
   return { conversationId: data as string }
 }
 
-export async function sendMessage(conversationId: string, senderId: string, body: string) {
+export async function sendMessage(conversationId: string, senderId: string, body: string, messageId: string) {
   const client = await getDbClient()
   const trimmed = body.trim()
 
@@ -32,6 +32,7 @@ export async function sendMessage(conversationId: string, senderId: string, body
   const { data: msg, error: msgError } = await client
     .from("messages")
     .insert({
+      id: messageId,
       conversation_id: conversationId,
       sender_id: senderId,
       body: trimmed,
@@ -39,10 +40,15 @@ export async function sendMessage(conversationId: string, senderId: string, body
     .select("id, conversation_id, sender_id, body, created_at")
     .single()
 
-  if (msgError || !msg) {
-    console.error("[messaging] sendMessage insert error:", msgError?.message)
-    throw new Error(msgError?.message || "Error al enviar el mensaje")
+  if (msgError?.code === "23505") {
+    // Un reintento tras perder la confirmación no debe duplicar el mensaje ni el aviso.
+    const { data: existing } = await client.from("messages")
+      .select("id, conversation_id, sender_id, body, created_at")
+      .eq("id", messageId).eq("conversation_id", conversationId).eq("sender_id", senderId)
+      .maybeSingle()
+    if (existing?.body === trimmed) return { ...existing, profiles: null }
   }
+  if (msgError || !msg) throw new Error("No se pudo enviar el mensaje.")
 
   // 4. Obtener perfil enriquecido del remitente
   const { data: senderProfile } = await client
@@ -65,7 +71,7 @@ export async function sendMessage(conversationId: string, senderId: string, body
     for (const p of recipientList) {
       await createNotification(p.user_id, "new_message", {
         title: `${senderName} te ha enviado un mensaje`,
-        body: trimmed.slice(0, 100),
+        body: "Abre la conversación para leerlo.",
         link: `/messages/${conversationId}`,
         createdBy: senderId,
         metadata: {
@@ -73,9 +79,8 @@ export async function sendMessage(conversationId: string, senderId: string, body
           senderId,
           senderName,
           senderAvatar: senderProfile?.avatar_url,
-          bodySnippet: trimmed.slice(0, 100),
         },
-      })
+      }).catch(() => null)
     }
   }
 
@@ -206,13 +211,15 @@ export async function getConversationMessages(
   return opts.after ? (data ?? []) : (data ?? []).reverse()
 }
 
-export async function markConversationRead(conversationId: string, userId: string) {
+export async function markConversationRead(conversationId: string, userId: string, through: string) {
   const client = await getDbClient()
   const now = new Date().toISOString()
+  if (Date.parse(through) > Date.now()) return
   const results = await Promise.all([
     client
       .from("conversation_participants")
-      .update({ last_read_at: now })
+      .update({ last_read_at: through })
+      .or(`last_read_at.is.null,last_read_at.lt.${through}`)
       .eq("conversation_id", conversationId)
       .eq("user_id", userId),
     client

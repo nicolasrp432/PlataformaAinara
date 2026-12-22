@@ -1,4 +1,7 @@
 import type { NextConfig } from "next"
+import { checkDeployment } from "./lib/env/preview"
+
+checkDeployment(process.env)
 
 // Origen de Supabase para el preconnect. Si la variable no está definida en el
 // entorno de build, se cae a un valor inocuo y el header simplemente no ayuda.

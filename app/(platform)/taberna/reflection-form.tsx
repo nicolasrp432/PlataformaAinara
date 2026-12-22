@@ -7,7 +7,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { CircleHelp, Heart, Lightbulb, Loader2, Quote, Send, Target } from "lucide-react"
+import { CircleHelp, Heart, Lightbulb, Quote, Target, UsersRound } from "lucide-react"
+import { skills, type Skill } from "@/lib/practice"
+import { experienceText, type CircleExperience } from "@/lib/circle-experience"
+import { circlePrompts, SUPPORT_KINDS, type SupportKind } from "@/lib/community"
+import { ReviewButton, SupportLabel } from "./circle-controls"
 import { createReflection } from "./actions"
 import { useUserStore } from "@/lib/store/user-store"
 import { cn } from "@/lib/utils"
@@ -27,6 +31,8 @@ type ReflectionItem = {
   likes_count: number
   parent_id: string | null
   category: ReflectionCategory
+  support_kind: SupportKind | null
+  skill?: Skill
   profiles: ReflectionAuthor | ReflectionAuthor[] | null
   lessons: { title: string } | null
 }
@@ -34,10 +40,15 @@ type ReflectionItem = {
 type OptimisticReflectionUpdate = ReflectionItem | { __revert: true }
 
 interface ReflectionFormProps {
+  experience?: CircleExperience
   user: {
+    id?: string
     full_name: string
     avatarUrl: string | null
   }
+  circlesReady: boolean
+  onEditingChange: (editing: boolean) => void
+  skill?: Skill
   onOptimisticReflection?: (reflection: OptimisticReflectionUpdate) => void
 }
 
@@ -51,7 +62,7 @@ const CATEGORY_OPTIONS: {
   {
     id: "reflection",
     label: "Reflexión",
-    placeholder: "¿Qué descubriste o comprendiste hoy?",
+    placeholder: "Hoy sentí… Lo noté cuando… Ahora necesito…",
     icon: Lightbulb,
     activeClass: "border-amber-400/60 bg-amber-500/12 text-amber-800 dark:text-amber-300",
   },
@@ -65,7 +76,7 @@ const CATEGORY_OPTIONS: {
   {
     id: "practice",
     label: "Práctica",
-    placeholder: "¿Qué hábito o ejercicio pusiste en práctica?",
+    placeholder: "Ensayé esta frase… Lo difícil fue… La próxima vez probaré…",
     icon: Target,
     activeClass: "border-emerald-400/60 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
   },
@@ -85,57 +96,77 @@ const CATEGORY_OPTIONS: {
   },
 ]
 
-const MAX_CHARS = 1500
+const MAX_CHARS = 4000
 
-export function ReflectionForm({ user, onOptimisticReflection }: ReflectionFormProps) {
+export function ReflectionForm({ user, onOptimisticReflection, circlesReady, skill, onEditingChange, experience }: ReflectionFormProps) {
   const router = useRouter()
   const { addXP } = useUserStore()
   const [isPending, startTransition] = useTransition()
-  const [content, setContent] = useState("")
+  const [share, setShare] = useState("")
+  const [next, setNext] = useState("")
+  const content = experience ? experienceText(share, next) : share
+  const [draft, setDraft] = useState("")
+  const [support, setSupport] = useState<SupportKind | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [category, setCategory] = useState<ReflectionCategory>("reflection")
+  const [category, setCategory] = useState<ReflectionCategory>(experience ? "practice" : "reflection")
 
   useEffect(() => {
     try {
-      const rawDraft = sessionStorage.getItem("taberna_draft")
+      if (!user.id || experience) return
+      const key = `mitra:journal:${user.id}:share`
+      const rawDraft = sessionStorage.getItem(key)
       if (rawDraft) {
         const parsed = JSON.parse(rawDraft)
-        if (parsed?.content) {
-          setContent(parsed.content)
-          sessionStorage.removeItem("taberna_draft")
-          toast.info("Borrador listo para compartir.")
-        }
+        if (typeof parsed?.content === "string" && parsed.content.trim()) setDraft(parsed.content)
       }
     } catch {
       // safe fallback
     }
-  }, [])
+  }, [user.id, experience])
+
+  useEffect(() => {
+    onEditingChange(Boolean(content.trim()))
+  }, [content, onEditingChange])
+
+  function finishDraft(open: boolean) {
+    // Conserva la copia ya autorizada mientras se elige un círculo.
+    try {
+      if (user.id) sessionStorage.removeItem(`mitra:journal:${user.id}:share`)
+    } catch { /* El editor sigue disponible sin almacenamiento. */ }
+    if (open) setShare(draft)
+    setDraft("")
+  }
 
   const activeOption =
     CATEGORY_OPTIONS.find((item) => item.id === category) ?? CATEGORY_OPTIONS[0]
 
-  const handleSubmit = (e: { preventDefault(): void }) => {
-    e.preventDefault()
+  const handleSubmit = () => {
     const trimmed = content.trim()
-    if (!trimmed) return
+    if (!trimmed || isPending || trimmed.length > MAX_CHARS) return
 
     setError(null)
 
-    onOptimisticReflection?.({
+    const optimistic: ReflectionItem = {
       id: `temp-${Date.now()}`,
       content: trimmed,
       created_at: new Date().toISOString(),
       likes_count: 0,
       parent_id: null,
+      support_kind: support,
+      skill,
       category,
-      profiles: { full_name: user.full_name, avatar_url: user.avatarUrl, role: "student" },
+      profiles: { id: user.id, full_name: user.full_name, avatar_url: user.avatarUrl, role: "student" },
       lessons: null,
-    })
-    setContent("")
+    }
+    onOptimisticReflection?.(optimistic)
 
     const formData = new FormData()
+    formData.append("owner", user.id ?? "")
     formData.append("content", trimmed)
     formData.append("category", category)
+    formData.set("audience", "community")
+    if (support) formData.set("support_kind", support)
+    if (skill) formData.set("skill", skill)
 
     startTransition(async () => {
       try {
@@ -144,7 +175,11 @@ export function ReflectionForm({ user, onOptimisticReflection }: ReflectionFormP
           setError(result.error)
           onOptimisticReflection?.({ __revert: true })
           toast.error(result.error)
-        } else {
+        } else if (result.inserted) {
+          onOptimisticReflection?.({ ...optimistic, ...result.inserted })
+          setShare("")
+          setNext("")
+          setSupport(null)
           const xp = result.xpAwarded ?? 0
           if (xp > 0) {
             addXP(xp, Boolean(result.leveledUp))
@@ -164,91 +199,92 @@ export function ReflectionForm({ user, onOptimisticReflection }: ReflectionFormP
   const charsLeft = MAX_CHARS - content.length
 
   return (
-    <Card className="border border-border/80 bg-card/85 backdrop-blur-md shadow-xs rounded-2xl overflow-hidden">
-      <CardContent className="p-4 space-y-3">
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="flex items-start gap-3">
-            <Avatar className="h-9 w-9 shrink-0 ring-1 ring-primary/20 hidden sm:block mt-0.5">
-              <AvatarImage src={user.avatarUrl || ""} />
-              <AvatarFallback className="bg-primary/15 text-primary-strong font-bold text-xs">
-                {user.full_name.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-
-            <div className="flex-1 min-w-0 space-y-2.5">
-              <div
-                className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5"
-                role="group"
-                aria-label="Tipo de publicación"
-              >
-                {CATEGORY_OPTIONS.map((item) => {
-                  const isSelected = category === item.id
-                  const Icon = item.icon
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setCategory(item.id)}
-                      aria-pressed={isSelected}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all active:scale-95 shrink-0",
-                        isSelected
-                          ? cn(item.activeClass, "font-semibold shadow-2xs")
-                          : "border-border/70 bg-background/60 text-muted-foreground hover:border-primary/30 hover:text-foreground"
-                      )}
-                    >
-                      <Icon className="h-3 w-3" aria-hidden="true" />
-                      {item.label}
-                    </button>
-                  )
-                })}
-              </div>
-
-              <Textarea
-                aria-label="Tu publicación en la comunidad"
-                maxLength={MAX_CHARS}
-                placeholder={activeOption.placeholder}
-                className="min-h-[78px] resize-none bg-background/80 rounded-xl border-border/75 px-3.5 py-2.5 text-sm leading-relaxed placeholder:text-muted-foreground/60 focus-visible:ring-primary/20"
-                value={content}
-                onChange={(e) => setContent(e.target.value.slice(0, MAX_CHARS))}
-                disabled={isPending}
-              />
-
-              {error && <p className="text-xs text-destructive">{error}</p>}
-
-              <div className="flex items-center justify-between gap-2">
-                {content.length > 0 ? (
-                  <span className={cn("text-[11px] tabular-nums", charsLeft < 100 ? "text-warning font-medium" : "text-muted-foreground")}>
-                    {charsLeft}
-                  </span>
-                ) : (
-                  <span className="text-[11px] text-muted-foreground">
-                    +20 XP con tu primera publicación del día
-                  </span>
-                )}
-
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isPending || !content.trim()}
-                  className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 h-8 text-xs shadow-xs"
-                >
-                  {isPending ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                      Publicando
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-3.5 h-3.5 mr-1.5" />
-                      Publicar
-                    </>
-                  )}
-                </Button>
-              </div>
-            </div>
+    <Card className="rounded-2xl border-[#dee5da] bg-card shadow-sm sm:rounded-3xl">
+      <CardContent className="space-y-4 p-4 sm:p-6">
+        <div className="flex items-center gap-3">
+          <Avatar className="size-11">
+            <AvatarImage src={user.avatarUrl ?? ""} alt="" className="object-cover" />
+            <AvatarFallback className="bg-[#eee9f9] text-[#193f38]">{user.full_name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <h2 className="font-display text-xl leading-tight text-[#193f38] sm:text-2xl">{experience ? "¿Qué te gustaría contar?" : skill ? `Compartir en ${skills[skill].theme}` : "¿Qué te gustaría compartir?"}</h2>
+            <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
+              <UsersRound className="size-4 shrink-0" aria-hidden />
+              <span className="[overflow-wrap:anywhere]">Para toda la comunidad con acceso · Desde tu cuenta, {user.full_name}</span>
+            </p>
           </div>
-        </form>
+        </div>
+
+        {!experience && draft && <div className="rounded-2xl bg-[#eee9f9] p-3 text-sm text-[#193f38]">
+          <p>Trajiste una copia de tus notas. Puedes editarla aquí antes de decidir si la compartes.</p>
+          <div className="mt-1 flex flex-wrap gap-2">
+            <Button type="button" className="min-h-11 rounded-full" disabled={!!content || isPending}
+              onClick={() => finishDraft(true)}>Abrir borrador</Button>
+            <Button type="button" className="min-h-11" variant="ghost" onClick={() => finishDraft(false)}>Descartar copia</Button>
+          </div>
+          {content && <p>Vacía el editor para abrir la copia.</p>}
+        </div>}
+
+        {!experience && <div className="flex flex-wrap gap-1.5" role="group" aria-label="Tipo de publicación">
+          {CATEGORY_OPTIONS.map(item => {
+            const Icon = item.icon
+            return (
+              <button key={item.id} type="button" disabled={isPending}
+                onClick={() => setCategory(item.id)} aria-pressed={category === item.id}
+                className={cn(
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                  category === item.id ? item.activeClass : "border-[#b8c5bd] text-muted-foreground hover:text-foreground"
+                )}>
+                <Icon className="size-4" aria-hidden />{item.label}
+              </button>
+            )
+          })}
+        </div>}
+
+        {experience && <p className="rounded-2xl bg-[#eee9f9] p-3 text-sm leading-relaxed text-[#193f38]">
+          Compartir es opcional. Escribe algo nuevo en primera persona y omite nombres y datos de otras personas.
+          Elige una o ambas preguntas y revisa el resultado antes de publicarlo.
+        </p>}
+        <label className="block space-y-2">
+          {experience && <span className="text-sm font-semibold">¿Qué notaste al probarlo?</span>}
+          <Textarea aria-label="Tu publicación en la comunidad" maxLength={MAX_CHARS}
+            placeholder={experience?.starter ?? (skill && category === "reflection" ? circlePrompts[skill].starter : activeOption.placeholder)} className="min-h-28 rounded-2xl bg-background/80 px-4 py-3 text-base leading-relaxed"
+            value={share} onChange={event => setShare(event.target.value)} disabled={isPending} />
+        </label>
+        {experience && <label className="block space-y-2">
+          <span className="text-sm font-semibold">¿Qué harías la próxima vez?</span>
+          <Textarea aria-label="Mi siguiente paso" maxLength={MAX_CHARS}
+            placeholder="La próxima vez me gustaría…" className="min-h-20 rounded-2xl bg-background/80 px-4 py-3 text-base leading-relaxed"
+            value={next} onChange={event => setNext(event.target.value)} disabled={isPending} />
+        </label>}
+
+        {circlesReady && <fieldset className="min-w-0" disabled={isPending}>
+          <legend className="mb-2 text-sm font-medium">¿Qué apoyo quieres? <span className="font-normal text-muted-foreground">(opcional)</span></legend>
+          <div className="flex flex-wrap gap-2">
+            {SUPPORT_KINDS.map(kind => (
+              <button key={kind} type="button" aria-pressed={kind === support}
+                onClick={() => setSupport(kind === support ? null : kind)}
+                className={cn("inline-flex min-h-11 items-center gap-2 rounded-2xl border px-3 text-sm transition-colors",
+                  kind === support ? "border-[#193f38] bg-[#193f38] text-white" : "border-[#b8c5bd] hover:bg-muted")}>
+                <SupportLabel kind={kind} />
+              </button>
+            ))}
+          </div>
+        </fieldset>}
+
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3">
+          {content && <>
+            <span className={cn("mr-auto text-xs tabular-nums", charsLeft < 0 ? "text-destructive" : "text-muted-foreground")}>
+              {charsLeft < 0 ? `Quita ${-charsLeft} caracteres` : `${charsLeft} disponibles`}
+            </span>
+            <Button type="button" className="min-h-11 rounded-full" variant="ghost" disabled={isPending}
+              onClick={() => { if (window.confirm("¿Descartar este borrador?")) { setShare(""); setNext(""); setError(null); setSupport(null) } }}>
+              Descartar
+            </Button>
+          </>}
+          <ReviewButton skill={skill} content={content} pending={isPending} author={user.full_name} support={support} onConfirm={handleSubmit} />
+        </div>
       </CardContent>
     </Card>
   )
