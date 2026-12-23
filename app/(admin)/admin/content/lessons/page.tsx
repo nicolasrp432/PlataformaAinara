@@ -65,7 +65,7 @@ export default async function AdminLessonsPage({ searchParams }: { searchParams:
                 className="grid grid-cols-[auto_1fr_auto] items-start gap-3 rounded-xl p-4 hover:bg-muted/60 focus-visible:ring-2 sm:p-5">
                 <Icon className="mt-1 size-5" aria-hidden />
                 <div className="min-w-0 [overflow-wrap:anywhere]">
-                  <h2 className="font-semibold">{lesson.title || "Sin título"}</h2>
+                  <h2 className="">{lesson.title || "Sin título"}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{[course?.title, mod?.title].filter(Boolean).join(" · ")}</p>
                 </div>
                 <ArrowRight className="mt-1 size-5" aria-hidden />

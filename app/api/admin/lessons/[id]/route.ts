@@ -1,3 +1,4 @@
+import { lessonVideoSchema } from "@/lib/validations/content"
 import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -73,10 +74,7 @@ export async function PATCH(
     .object({
       title: z.string().trim().min(3).max(200).optional(),
       description: z.string().max(20000).nullable().optional(),
-      video_url: z
-        .string()
-        .url()
-        .refine((v) => ["https:", "http:"].includes(new URL(v).protocol))
+      video_url: lessonVideoSchema
         .nullable()
         .optional(),
       duration_seconds: z.number().int().min(0).max(86400).optional(),

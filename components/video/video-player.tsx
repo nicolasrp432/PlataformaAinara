@@ -11,6 +11,7 @@ import {
   Settings,
   SkipBack,
   SkipForward,
+  Captions,
   CheckCircle2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -23,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { ownVideo } from "@/lib/videos"
 
 // ─── YouTube IFrame API types ────────────────────────────────────────────────
 
@@ -408,6 +410,8 @@ function NativePlayer({
   className,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const own = ownVideo(src)
+  const [captions, setCaptions] = useState(true)
   const containerRef = useRef<HTMLDivElement>(null)
   const progressInterval = useRef<NodeJS.Timeout | null>(null)
 
@@ -500,6 +504,8 @@ function NativePlayer({
     const onCanPlay = () => setIsBuffering(false)
 
     video.addEventListener("loadedmetadata", onLoaded)
+    // El <video> llega en el HTML: los metadatos pueden cargar antes que React.
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) onLoaded()
     video.addEventListener("timeupdate", onTimeUpdate)
     video.addEventListener("play", onPlay)
     video.addEventListener("pause", onPause)
@@ -630,6 +636,20 @@ function NativePlayer({
     return () => window.removeEventListener("keydown", onKey)
   }, [togglePlay, skip, handleVolumeChange, toggleMute, toggleFullscreen])
 
+  // Con los controles a la vista, los subtítulos suben para no quedar debajo.
+  const controlsVisible = showControls || !isPlaying
+  const liftCaptions = useCallback(() => {
+    const cues = videoRef.current?.textTracks?.[0]?.cues
+    if (!cues) return
+    const lifted = (videoRef.current?.clientHeight ?? 0) < 300 ? 40 : 64
+    for (const cue of Array.from(cues) as VTTCue[]) {
+      cue.snapToLines = !controlsVisible
+      cue.line = controlsVisible ? lifted : "auto"
+    }
+  }, [controlsVisible])
+  // isPlaying: si la pista cargó antes que React, el primer play los coloca.
+  useEffect(liftCaptions, [liftCaptions, isPlaying])
+
   const showControlsTemporarily = useCallback(() => {
     setShowControls(true)
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current)
@@ -637,6 +657,11 @@ function NativePlayer({
       if (videoRef.current && !videoRef.current.paused) setShowControls(false)
     }, 3000)
   }, [])
+
+  // Al empezar a reproducir también se esconden: en táctil no hay ratón que lo dispare.
+  useEffect(() => {
+    if (isPlaying) showControlsTemporarily()
+  }, [isPlaying, showControlsTemporarily])
 
   return (
     <div
@@ -652,12 +677,14 @@ function NativePlayer({
     >
       <video
         ref={videoRef}
-        src={src}
-        poster={poster}
+        src={own?.src ?? src}
+        poster={poster ?? own?.poster}
         className="h-full w-full object-cover"
         onClick={togglePlay}
         playsInline
-      />
+      >
+        {own && <track kind="captions" src={own.captions} srcLang="es" label="Español" default onLoad={liftCaptions} />}
+      </video>
 
       {isBuffering && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/20">
@@ -667,11 +694,13 @@ function NativePlayer({
 
       {!isPlaying && !isBuffering && (
         <button
-          className="absolute inset-0 flex items-center justify-center bg-black/30"
+          type="button"
+          aria-label="Reproducir"
+          className="absolute inset-0 flex items-center justify-center bg-black/20 pb-14 sm:pb-0"
           onClick={togglePlay}
         >
-          <div className="w-20 h-20 rounded-full bg-white/90 flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
-            <Play className="h-10 w-10 text-black ml-1" />
+          <div className="grid size-14 place-items-center sm:size-20 rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105">
+            <Play className="ml-0.5 h-6 w-6 sm:ml-1 sm:h-8 sm:w-8" fill="currentColor" />
           </div>
         </button>
       )}
@@ -685,7 +714,7 @@ function NativePlayer({
 
       <div
         className={cn(
-          "absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-10 sm:pt-16 pb-3 sm:pb-4 px-3 sm:px-4 transition-opacity duration-300",
+          "pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-10 sm:pt-16 pb-3 sm:pb-4 px-3 sm:px-4 transition-opacity duration-300",
           showControls || !isPlaying ? "opacity-100" : "opacity-0"
         )}
       >
@@ -697,7 +726,7 @@ function NativePlayer({
           {title && <p className="text-white text-xs truncate opacity-75 ml-2 max-w-[55%]">{title}</p>}
         </div>
 
-        <div className="-my-2 mb-1 sm:mb-2">
+        <div className="pointer-events-auto -my-2 mb-1 sm:mb-2">
           <VideoScrubber
             currentTime={currentTime}
             duration={duration}
@@ -710,22 +739,22 @@ function NativePlayer({
           />
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="pointer-events-auto flex items-center justify-between">
           {/* Left controls */}
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10" onClick={togglePlay}>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10" onClick={togglePlay} aria-label={isPlaying ? "Pausar" : "Reproducir"}>
               {isPlaying ? <Pause className="h-4 w-4 sm:h-5 sm:w-5" /> : <Play className="h-4 w-4 sm:h-5 sm:w-5" />}
             </Button>
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10" onClick={() => skip(-10)}>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10" onClick={() => skip(-10)} aria-label="Retroceder 10 segundos">
               <SkipBack className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10" onClick={() => skip(10)}>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/20 h-8 w-8 sm:h-10 sm:w-10" onClick={() => skip(10)} aria-label="Avanzar 10 segundos">
               <SkipForward className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
 
             {/* Volume — hidden on mobile (use hardware volume) */}
             <div className="hidden sm:flex items-center gap-2 group/volume">
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20" onClick={toggleMute}>
+              <Button variant="ghost" size="icon" className="text-white hover:bg-white/20" onClick={toggleMute} aria-label={isMuted || volume === 0 ? "Activar sonido" : "Silenciar"}>
                 {isMuted || volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
               </Button>
               <div className="w-0 overflow-hidden transition-[width] duration-200 ease-out group-hover/volume:w-24 group-focus-within/volume:w-24">
@@ -747,6 +776,25 @@ function NativePlayer({
 
           {/* Right controls */}
           <div className="flex items-center gap-1 sm:gap-2">
+            {own && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn(
+                  "h-8 w-8 text-white hover:bg-white/20 sm:h-10 sm:w-10",
+                  !captions && "opacity-50"
+                )}
+                aria-label="Subtítulos"
+                aria-pressed={captions}
+                onClick={() => {
+                  const track = videoRef.current?.textTracks?.[0]
+                  if (track) track.mode = captions ? "hidden" : "showing"
+                  setCaptions(!captions)
+                }}
+              >
+                <Captions className="h-4 w-4 sm:h-5 sm:w-5" />
+              </Button>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 text-xs sm:text-sm px-2 sm:px-3 h-8 sm:h-9">
