@@ -22,6 +22,8 @@ import { MoodBars } from "@/components/profile/emotional-patterns"
 import { CompareBars } from "@/components/ui/compare-bars"
 import { WheelChart } from "@/components/life-wheel/wheel-chart"
 import { PracticeArt } from "@/components/practice/skill-links"
+import { getZone } from "@/lib/zone"
+import { formatDay } from "@/lib/local-day"
 import { MonthReflection } from "@/components/monthly/month-reflection"
 
 export const metadata = { title: "Mi revisión mensual", robots: { index: false, follow: false } }
@@ -31,15 +33,15 @@ const link =
   "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
 const card =
   "ainara-panel min-w-0 scroll-mt-24 space-y-4"
-const date = (v: string) =>
-  new Date(v).toLocaleDateString("es-ES", { timeZone: "UTC", day: "numeric", month: "short" })
+const date = (v: string, timeZone: string) =>
+  new Date(v).toLocaleDateString("es-ES", { timeZone, day: "numeric", month: "short" })
 export default async function Review({
   searchParams,
 }: {
   searchParams: Promise<{ mes?: string }>
 }) {
-  const params = await searchParams
-  const range = monthRange(params.mes, Date.now())
+  const [params, zone] = await Promise.all([searchParams, getZone()])
+  const range = monthRange(params.mes, Date.now(), zone)
   const { index, period } = range
   const user = await requireUser(monthPath(index))
   const data = await readMonth(user.id, range)
@@ -59,7 +61,7 @@ export default async function Review({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <CalendarDays size={16} aria-hidden /> {period} · UTC
+              <CalendarDays size={16} aria-hidden /> {period}
             </p>
             <h1 className="mt-2 text-balance font-display text-3xl font-medium tracking-tight sm:text-5xl">
               Mi revisión mensual
@@ -116,6 +118,7 @@ function summarize({ data, range }: Props, start = range.start, end = range.unti
   return monthSummary(data.rows, data.challenges, start, end, {
     moods: vocabulary.moods,
     keys: skillKeys,
+    zone: range.zone,
   })
 }
 
@@ -177,8 +180,7 @@ function Balance(props: Props) {
         <p>
           {range.shared === 1
             ? "Día 1 de ambos meses"
-            : "Días 1 a " + range.shared + " de ambos meses"}{" "}
-          en UTC.{" "}
+            : "Días 1 a " + range.shared + " de ambos meses"}.{" "}
           {range.index === 0 && range.days === range.shared ? "El día de hoy sigue abierto. " : ""}
           Los recuentos reflejan lo que guardaste y pueden cambiar según cuánto anotaste.
         </p>
@@ -330,7 +332,7 @@ function Details(props: Props) {
                       className="flex flex-wrap items-baseline justify-between gap-1 py-2"
                     >
                       <span>
-                        <time dateTime={day}>{date(day)}</time> · {skills[skill].theme}
+                        <time dateTime={day}>{formatDay(day, { day: "numeric", month: "short" })}</time> · {skills[skill].theme}
                       </span>
                       <strong>{outcomes[status]}</strong>
                     </li>
@@ -354,13 +356,13 @@ function Details(props: Props) {
               <WheelChart scores={latest.scores} active={latest.focus} previous={before?.scores} />
             </div>
             <div className="space-y-3">
-              <p className="text-sm">Última rueda del mes · {date(latest.created_at)} UTC</p>
+              <p className="text-sm">Última rueda del mes · {date(latest.created_at, range.zone)}</p>
               <h3 className="font-display text-2xl">Elegiste cuidar {focus.label.toLowerCase()}</h3>
               <p>{focus.question}</p>
               <p className="text-sm">
                 {before
                   ? "Comparada con la rueda del " +
-                    date(before.created_at) +
+                    date(before.created_at, range.zone) +
                     ", la última hasta el día " +
                     range.shared +
                     " de " +

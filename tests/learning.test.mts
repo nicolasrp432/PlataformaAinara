@@ -86,7 +86,7 @@ test("reanuda la última clase abierta e incompleta en la posición real, inclus
   assert.equal(classDuration(3601), "1 h 1 min")
 })
 
-test("XP real por fecha UTC, premios variables y cambio de semana", () => {
+test("XP real por fecha local, premios variables y cambio de semana", () => {
   const rows = [
     { created_at: "2026-03-22T23:59:59Z", amount: 30 },
     { created_at: "2026-03-23T00:00:00Z", amount: 80 },
@@ -94,7 +94,9 @@ test("XP real por fecha UTC, premios variables y cambio de semana", () => {
     { created_at: "2026-03-30T00:20:00+02:00", amount: 20 },
     { created_at: "2026-03-30T00:00:00Z", amount: 50 },
   ]
-  assert.deepEqual(weeklyAwards(rows, new Date("2026-03-29T23:40:00Z")), [105, 0, 0, 0, 0, 0, 20])
+  assert.deepEqual(weeklyAwards(rows, "2026-03-29", "UTC"), [105, 0, 0, 0, 0, 0, 20])
+  // En Madrid ya es lunes: los premios de la noche del domingo en UTC abren la semana.
+  assert.deepEqual(weeklyAwards(rows, "2026-03-30", "Europe/Madrid"), [70, 0, 0, 0, 0, 0, 0])
 })
 
 test("0039 conserva las marcas históricas y permite consultar solo el XP de la cuenta", async () => {

@@ -25,13 +25,7 @@ const sections = {
   },
 } satisfies Record<MapSection, Record<string, string>>
 
-const formatDay = new Intl.DateTimeFormat("es", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-})
-
-function Answer({ label, answer }: { label: string; answer?: TraitRow["current"] }) {
+function Answer({ label, answer, zone }: { label: string; answer?: TraitRow["current"]; zone: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs">{label}</dt>
@@ -40,7 +34,7 @@ function Answer({ label, answer }: { label: string; answer?: TraitRow["current"]
           <>
             <strong className="block font-semibold">{answer.value}</strong>
             <time className="text-xs" dateTime={answer.date}>
-              {formatDay.format(new Date(answer.date))}
+              {new Date(answer.date).toLocaleDateString("es", { day: "numeric", month: "short", timeZone: zone })}
             </time>
           </>
         ) : (
@@ -51,14 +45,14 @@ function Answer({ label, answer }: { label: string; answer?: TraitRow["current"]
   )
 }
 
-function Comparison({ row }: { row: TraitRow }) {
+function Comparison({ row, zone }: { row: TraitRow; zone: string }) {
   return (
     <div className="space-y-2 rounded-2xl bg-[#fffdf9] p-4 text-sm">
       <h4 className="font-semibold">{row.label}</h4>
       <p>{row.question}</p>
       <dl className="grid grid-cols-2 gap-3 border-t border-forest/15 pt-3">
-        <Answer label="Semana anterior" answer={row.previous} />
-        <Answer label="Semana elegida" answer={row.current} />
+        <Answer label="Semana anterior" answer={row.previous} zone={zone} />
+        <Answer label="Semana elegida" answer={row.current} zone={zone} />
       </dl>
       {row.previous && row.current && (
         <p className="text-sm font-medium">
@@ -71,7 +65,7 @@ function Comparison({ row }: { row: TraitRow }) {
   )
 }
 
-export function TraitComparison({ current, previous }: { current: Sample[]; previous: Sample[] }) {
+export function TraitComparison({ current, previous, zone }: { current: Sample[]; previous: Sample[]; zone: string }) {
   return (
     <section id="observaciones" aria-labelledby="observaciones-title" className="ainara-panel space-y-5 text-forest">
       <div className="space-y-2 dark:text-foreground">
@@ -102,7 +96,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
                 />
               </div>
               {first ? (
-                <Comparison row={first} />
+                <Comparison row={first} zone={zone} />
               ) : (
                 <p className="text-sm">{invitation}</p>
               )}
@@ -115,7 +109,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
                   </summary>
                   <div className="space-y-3">
                     {more.map((row) => (
-                      <Comparison key={row.id} row={row} />
+                      <Comparison key={row.id} row={row} zone={zone} />
                     ))}
                   </div>
                 </details>

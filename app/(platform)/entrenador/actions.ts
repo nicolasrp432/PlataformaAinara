@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { revision } from "@/lib/emotional/records"
 import { challengeFields } from "@/lib/emotional/coach-data"
 import type { Challenge } from "@/lib/emotional/coach"
+import { getToday } from "@/lib/zone"
 import { z } from "zod"
 
 const change = z.discriminatedUnion("op", [
@@ -35,7 +36,7 @@ export async function changeChallenge(
   if (!user || user.id !== owner)
     return { error: "La sesión cambió. Vuelve a entrar con tu cuenta." }
   const action = parsed.data
-  if (action.op === "plan" && action.day !== new Date().toISOString().slice(0, 10)) return stale
+  if (action.op === "plan" && action.day !== (await getToday())) return stale
   const table = db.from("daily_challenges")
   const query =
     action.op === "plan"

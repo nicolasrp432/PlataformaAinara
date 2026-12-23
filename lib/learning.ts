@@ -1,3 +1,4 @@
+import { daysBetween, localDay, shiftDay, weekdayOf } from "./local-day.ts"
 type Ordered = { id: string; sort_order: number | null }
 type Lesson = Ordered & {
   title: string
@@ -79,13 +80,11 @@ export function courseProgress(
   }
 }
 
-export function weeklyAwards(rows: { created_at: string; amount: number }[], now: Date) {
-  const monday = new Date(now)
-  monday.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7))
-  monday.setUTCHours(0, 0, 0, 0)
+export function weeklyAwards(rows: { created_at: string; amount: number }[], today: string, zone: string) {
+  const monday = shiftDay(today, -weekdayOf(today))
   const totals = [0, 0, 0, 0, 0, 0, 0]
   for (const row of rows) {
-    const index = Math.floor((Date.parse(row.created_at) - monday.getTime()) / 86400000)
+    const index = daysBetween(monday, localDay(row.created_at, zone))
     if (index >= 0 && index < 7) totals[index] += row.amount
   }
   return totals

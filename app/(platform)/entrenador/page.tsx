@@ -198,7 +198,7 @@ export default async function CoachPage({
               />
             )}
             <p className="border-t border-forest/10 pt-3 text-sm text-[#3d6056]">
-              Un reto al día (UTC). Puedes volver después o dejarlo pasar sin perder puntos.
+              Un reto al día. Puedes volver después o dejarlo pasar sin perder puntos.
             </p>
           </section>
           <section className={box + " scroll-mt-24"} id="historial">

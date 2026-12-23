@@ -141,3 +141,18 @@ Problema común: todo se mostraba a la vez y con el mismo peso.
 - **Administración**: el resumen empieza por «Pendiente de ti». Cabeceras, pestañas, estados vacíos y gráficas
   compartidos en `components/admin/{page-header,empty,charts}.tsx`.
 - **Portadas sin imagen**: ilustración de fieltro sobre un fondo claro, estable por curso.
+
+## El día cambia a medianoche de cada persona (23-12-2026)
+
+- **Regla**: diario, reto, rutina, semana, mes y días de práctica usan la fecha local. Todo sale de `lib/local-day.ts`
+  (fechas `AAAA-MM-DD` e instantes, probado en 11 zonas durante un año con sus cambios de hora). No uses
+  `toISOString().slice(0, 10)` para saber qué día es: usa `getToday()` y `getZone()` de `lib/zone.ts`.
+- **De dónde sale la zona**: el navegador la guarda en la cookie `mitra-zone`. En la primera visita se usa la de la conexión
+  y, si falta, Europe/Madrid. No se guarda en el perfil.
+- **Cruzar la medianoche**: la página pasa sola al día nuevo en menos de un minuto. Si hay una entrada a medias, espera; se
+  puede guardar en su día hasta las 3:00.
+- **Base**: `migrations/20261223150000_local_days.sql`. Acepta solo fechas que son hoy en algún lugar del mundo y premia
+  cada fecha una vez, así que cambiar de zona no suma XP. Sin ella la web funciona, pero en España no se puede elegir
+  reto ni recibir los XP del diario entre las 0:00 y la 1:00 (2:00 en verano).
+- **Siguen igual a propósito**: el tema semanal de los Círculos (común a todos, en UTC), el aviso de la frase diaria, la
+  agenda de mentoría (hora de quien la ofrece), los informes de administración (Madrid) y `profiles.streak_days`.

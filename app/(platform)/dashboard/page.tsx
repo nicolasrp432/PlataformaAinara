@@ -8,6 +8,8 @@ import { activeGoal } from "@/lib/emotional/goal-data";
 import { planFrom } from "@/lib/itinerary";
 import { isPracticeDue, isSkill } from "@/lib/practice";
 import { getAuthUser, getUserProfile } from "@/lib/data-access";
+import { localDay } from "@/lib/local-day";
+import { getToday, getZone } from "@/lib/zone";
 import { CheckoutResultToast } from "@/components/access/checkout-result-toast";
 import { TodayPath, WeekOverview } from "./sections";
 
@@ -20,16 +22,17 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   const user = await getAuthUser();
   if (!user) redirect("/login");
-  const [profile, intentions, practices, goal] = await Promise.all([
+  const [profile, intentions, practices, goal, zone, today] = await Promise.all([
     getUserProfile(user.id),
     readEmotionalRecords("intention", 1),
     readEmotionalRecords("practice"),
     activeGoal(user.id),
+    getZone(),
+    getToday(),
   ]);
   const due = practices?.find((r) => isPracticeDue(r))?.payload.type;
   const review = isSkill(due);
   const practice = review ? due : planFrom(intentions?.[0]?.payload).skill;
-  const today = new Date().toISOString().slice(0, 10);
   const name =
     profile?.full_name?.trim().split(/\s+/)[0] ||
     (typeof user.user_metadata?.first_name === "string"
@@ -55,7 +58,7 @@ export default async function DashboardPage() {
               userId={user.id}
               practice={practice}
               review={review}
-              practicedToday={Boolean(practices?.some((r) => r.created_at.startsWith(today)))}
+              practicedToday={Boolean(practices?.some((r) => localDay(r.created_at, zone) === today))}
             />
           </Suspense>
         </div>

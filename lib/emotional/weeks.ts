@@ -1,42 +1,41 @@
-const day = 86_400_000
+import { dayStart, formatDay, localDay, shiftDay } from "../local-day.ts"
+
 export const lastWeek = 7
 export const weekPath = (index: number) =>
   index ? "/mi-mapa/evolucion?semana=" + index : "/mi-mapa/evolucion"
-const short = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", day: "numeric", month: "short" })
-const weekday = new Intl.DateTimeFormat("es-ES", { timeZone: "UTC", weekday: "short" })
+const short = (day: string) => formatDay(day, { day: "numeric", month: "short" })
 
-export function weekRange(input: unknown, now: number) {
+/** Siete días del calendario de la persona. Los límites son instantes; los días, fechas. */
+export function weekRange(input: unknown, now: number, zone: string) {
   const index = typeof input === "string" && /^[0-7]$/.test(input) ? Number(input) : 0
-  const stop = (Math.floor(now / day) + 1 - 7 * index) * day
-  const start = stop - 7 * day
-  const from = start - 7 * day
-  function range(t: number) {
-    return (
-      short.format(t) +
-      " – " +
-      short.format(t + 6 * day) +
-      " " +
-      new Date(t + 6 * day).getUTCFullYear()
-    )
+  const last = shiftDay(localDay(now, zone), -7 * index)
+  const first = shiftDay(last, -6)
+  const fromDay = shiftDay(first, -7)
+  const stop = dayStart(shiftDay(last, 1), zone)
+  const label = (day: string) => {
+    const end = shiftDay(day, 6)
+    return short(day) + " – " + short(end) + " " + end.slice(0, 4)
   }
   const days = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(start + i * day)
+    const iso = shiftDay(first, i)
     return {
-      iso: date.toISOString().slice(0, 10),
-      label: short.format(date),
-      weekday: weekday.format(date).replace(".", ""),
-      number: date.getUTCDate(),
+      iso,
+      label: short(iso),
+      weekday: formatDay(iso, { weekday: "short" }).replace(".", ""),
+      number: Number(iso.slice(8)),
     }
   })
   return {
     index,
-    from,
-    start,
+    zone,
+    fromDay,
+    from: dayStart(fromDay, zone),
+    start: dayStart(first, zone),
     stop,
     until: Math.min(now + 1, stop),
     days,
-    label: range(start),
-    previousLabel: range(from),
+    label: label(first),
+    previousLabel: label(fromDay),
   }
 }
 
@@ -81,7 +80,8 @@ export function activityDays(
   const all: Day[] = range.days.map((d) => ({ ...d, moments: [], observations: [], practices: [] }))
   for (const [kind, rows] of Object.entries(current)) {
     for (const { created_at, payload } of rows) {
-      const target = all.find((d) => created_at.startsWith(d.iso))
+      const iso = localDay(created_at, range.zone)
+      const target = all.find((d) => d.iso === iso)
       if (!target) continue
       const { mood, type, intention, section } = payload
       if (kind === "moment" && typeof mood === "string" && labels.mood.includes(mood))

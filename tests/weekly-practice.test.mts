@@ -9,7 +9,7 @@ const row = (fields: Record<string, unknown>, date = "2026-03-08T00:10:00Z"): Pr
   created_at: date,
   payload: { type: "tiempo", intention: "✓", ...fields },
 })
-const summarize = (rows: PracticeSample[]) => weeklyPractice(rows, skillKeys, reviewChoices)
+const summarize = (rows: PracticeSample[]) => weeklyPractice(rows, skillKeys, reviewChoices, "UTC")
 
 test("La práctica semanal distingue intentos, falta de ocasión y seguimientos voluntarios", () => {
   const rows = [
@@ -24,7 +24,7 @@ test("La práctica semanal distingue intentos, falta de ocasión y seguimientos 
   const { bySkill, ...summary } = summarize(rows)
   assert.deepEqual(summary, { days: 1, attempts: 7, tried: 2, noOccasion: 1, pending: 2 })
   for (const skill of skillKeys) {
-    const garden = recentSkillProgress(skill, rows, reviewChoices)
+    const garden = recentSkillProgress(skill, rows, reviewChoices, "UTC")
     const item = bySkill.find((item) => item.skill === skill)
     assert.equal(item?.attempts, garden.attempts)
     assert.equal(item?.tried, garden.tried)

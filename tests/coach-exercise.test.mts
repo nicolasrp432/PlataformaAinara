@@ -57,7 +57,8 @@ test("El ensayo cuenta para la meta y respeta el seguimiento opcional sin guarda
         goalDays(
           [attempt, attempt],
           { skill, area: "work", target: 2, startedAt: created_at },
-          now
+          now,
+          "UTC"
         ),
         1
       )

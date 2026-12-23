@@ -13,6 +13,8 @@ import { computeAchievements } from "@/lib/achievements"
 import { AchievementCard } from "@/components/achievements/achievement-badge"
 import { QuestGarden } from "@/components/practice/garden"
 import type { SkillProgress } from "@/lib/emotional/progress"
+import { useZone } from "@/components/layout/zone"
+import { formatDay, localDay, shiftDay, weekdayOf } from "@/lib/local-day"
 import { LIFE_AREAS } from "@/lib/life-wheel"
 import { useUserStore } from "@/lib/store/user-store"
 import type { QuestData } from "@/lib/data-access"
@@ -34,8 +36,8 @@ export function QuestClient({ questData, progress, weeklyXp, practice }: QuestCl
   const focusArea = questData.latestWheel
     ? (LIFE_AREAS.find((a) => a.key === questData.latestWheel?.focus) ?? null)
     : null
-  const review = questData.latestWheel ? new Date(questData.latestWheel.createdAt) : null
-  if (review) review.setUTCDate(review.getUTCDate() + 14)
+  const zone = useZone()
+  const review = questData.latestWheel ? shiftDay(localDay(questData.latestWheel.createdAt, zone), 14) : null
   const earned = (source: string) => {
     const points = questData.todayXp?.[source]
     return points ? `Hoy · +${points} XP` : "Hecho hoy"
@@ -141,7 +143,7 @@ export function QuestClient({ questData, progress, weeklyXp, practice }: QuestCl
             {!weeklyXp ? (
               <p role="status" className="text-muted-foreground">No se pudo cargar tu semana.</p>
             ) : (
-              <WeekColumns values={weeklyXp} unit="XP" today={(new Date().getUTCDay() + 6) % 7} />
+              <WeekColumns values={weeklyXp} unit="XP" today={weekdayOf(localDay(Date.now(), zone))} />
             )}
           </div>
         </section>
@@ -179,7 +181,7 @@ export function QuestClient({ questData, progress, weeklyXp, practice }: QuestCl
                   <strong className="block font-semibold leading-snug">Rueda de la vida{focusArea && ` · ${focusArea.label}`}</strong>
                   <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
                     {review
-                      ? `Conviene revisarla el ${review.toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" })}.`
+                      ? `Conviene revisarla el ${formatDay(review, { day: "numeric", month: "long" })}.`
                       : "Puntúa ocho áreas y elige una prioridad."}
                     {questData.todayXp?.life_wheel ? ` ${earned("life_wheel")}` : ""}
                   </span>
@@ -189,7 +191,6 @@ export function QuestClient({ questData, progress, weeklyXp, practice }: QuestCl
               </Link>
             </li>
           </ul>
-          <p className="mt-3 text-sm text-muted-foreground">El día empieza a las 00:00 UTC.</p>
         </TabsContent>
 
         <TabsContent value="badges" className="mt-0 space-y-5">

@@ -8,6 +8,7 @@ import { hasFullAccess } from "@/lib/access"
 import { SUPPORT_KINDS, REPORT_REASONS } from "@/lib/community"
 import { isSkill, type Skill } from "@/lib/practice"
 import { REFLECTION_CATEGORIES } from "@/lib/reflection-categories"
+import { getToday } from "@/lib/zone"
 import { awardXP } from "@/lib/services/xpService"
 import { circleExperience } from "@/lib/circle-experience"
 
@@ -106,7 +107,7 @@ export async function createReflection(formData: FormData) {
   let xpAwarded = 0
   let leveledUp = false
   if (!parentId) {
-    const xpRes = await awardXP(supabase, "community_reflection", inserted.id)
+    const xpRes = await awardXP(supabase, "community_reflection", inserted.id, await getToday())
     xpAwarded = xpRes?.xpEarned ?? 0
     leveledUp = xpRes?.leveledUp ?? false
   }

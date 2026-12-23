@@ -9,6 +9,7 @@ import { readSkillProgress } from "@/lib/emotional/progress"
 import { readEmotionalRecords } from "@/lib/emotional/server"
 import { field } from "@/lib/emotional/records"
 import { recentSkillProgress } from "@/lib/garden"
+import { getZone } from "@/lib/zone"
 import { Itinerary } from "./itinerary"
 
 export const metadata = { title: "Mi itinerario" }
@@ -17,7 +18,7 @@ export default async function ItineraryPage({
 }: {
   searchParams: Promise<{ habilidad?: string }>
 }) {
-  const [{ habilidad }, user] = await Promise.all([searchParams, requireUser("/itinerario")])
+  const [{ habilidad }, user, zone] = await Promise.all([searchParams, requireUser("/itinerario"), getZone()])
   const [intentions, practices, progress, tier, lessons] = await Promise.all([
     readEmotionalRecords("intention", 1),
     readEmotionalRecords("practice"),
@@ -35,7 +36,7 @@ export default async function ItineraryPage({
     )
     const last = recent[0]?.payload ?? {}
     const totals =
-      progress?.find((row) => row.skill === key) ?? recentSkillProgress(key, recent, reviewChoices)
+      progress?.find((row) => row.skill === key) ?? recentSkillProgress(key, recent, reviewChoices, zone)
     return {
       skill: key,
       attempts: totals.attempts,

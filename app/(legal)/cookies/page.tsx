@@ -39,6 +39,14 @@ export default function CookiesPage() {
             </td>
             <td>Sesión / hasta cierre de sesión</td>
           </tr>
+          <tr>
+            <td><code>mitra-zone</code></td>
+            <td>
+              Guarda la zona horaria de tu navegador (por ejemplo,
+              Europe/Madrid) para que tu día empiece a tu medianoche.
+            </td>
+            <td>1 año</td>
+          </tr>
         </tbody>
       </table>
 

@@ -8,7 +8,7 @@ const sample = (date: string, review?: string) => ({
   payload: { type: "tiempo", intention: "Darme un minuto", review, feeling: "Mal", clarity: "Todavía no" },
 })
 const one = sample("2026-03-08T00:13:00Z")
-const summary = (records: ReturnType<typeof sample>[]) => recentSkillProgress("tiempo", records, reviewChoices)
+const summary = (records: ReturnType<typeof sample>[]) => recentSkillProgress("tiempo", records, reviewChoices, "UTC")
 
 test("days are distinct UTC dates, irrespective of sequence, mood and reply content", () => {
   const now = sample("2026-03-07T21:40:00-03:00", "Me costó")
@@ -30,7 +30,7 @@ test("skips, opt-outs, invalid reviews and surrounding practice types do not cou
     sample(one.created_at, "Me encanta"), { ...one, payload: { ...one.payload, type: "apoyo" } },
     { ...one, payload: { ...one.payload, intention: "   " } },
     { ...one, payload: { ...one.payload, followup: false } },
-  ], reviewChoices)
+  ], reviewChoices, "UTC")
   assert.equal(result.attempts, 4)
   assert.equal(result.reviewed, 2)
   assert.equal(result.tried, 0)

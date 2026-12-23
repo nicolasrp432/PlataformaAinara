@@ -39,7 +39,7 @@ const practice = (days: number, payload: Record<string, unknown> = {}) =>
   entry(days, { type: "tiempo", intention: "✓", followup: false, ...payload })
 const empty = { map: [], moment: [], practice: [] }
 const recommend = (input: Partial<GuidanceInput>) =>
-  weeklyGuidance({ current: empty, previous: empty, wheel: null, goal: null, now, ...input }, tools)
+  weeklyGuidance({ current: empty, previous: empty, wheel: null, goal: null, now, zone: "UTC", ...input }, tools)
 const need = (name: string) => entry(0, { need: name, mood: "Calma" })
 const support = [need("Compañía"), need("Compañía"), need("Tiempo")]
 
@@ -56,9 +56,13 @@ test("La meta solo cuenta días UTC distintos de la habilidad elegida después d
     { ...practice(3), created_at: "2026-03-14T22:30:00-03:00" },
     { ...practice(1), created_at: "invalida" },
   ]
-  assert.equal(goalDays(data, goal, now), 3)
-  assert.equal(goalDays(data, { ...goal, startedAt: iso(1) }, now), 2)
-  assert.equal(goalDays(data, { ...goal, startedAt: iso(0) }, now), 1)
+  assert.equal(goalDays(data, goal, now, "UTC"), 3)
+  assert.equal(goalDays(data, { ...goal, startedAt: iso(1) }, now, "UTC"), 2)
+  assert.equal(goalDays(data, { ...goal, startedAt: iso(0) }, now, "UTC"), 1)
+  // 22:15 y 00:15 en UTC son el mismo domingo en Tokio y dos días en Londres.
+  const night = [practice(0), practice(2 / 24)]
+  assert.equal(goalDays(night, goal, now, "Asia/Tokyo"), 1)
+  assert.equal(goalDays(night, goal, now, "Europe/London"), 2)
 })
 
 test("Un objetivo explícito tiene prioridad sobre necesidades, la rueda y ensayos previos o ajenos", () => {

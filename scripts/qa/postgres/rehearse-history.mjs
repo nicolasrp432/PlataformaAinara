@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 export function rehearsalSql() {
   const legacy = ["20260116221805", "20260116221841", "20260116222020"]
   const map = JSON.parse(readFileSync("scripts/qa/staging-history.json", "utf8"))
-  assert.equal(Object.keys(map).length, 17)
+  assert.equal(Object.keys(map).length, 18)
   const body = [
     "BEGIN;",
     "SET LOCAL lock_timeout='2s';",
@@ -43,9 +43,9 @@ export function rehearsalSql() {
   assert.ok(select.startsWith("WITH checks("))
   body.push(
     "SET LOCAL search_path = public, extensions;",
-    "DO $verify$ BEGIN IF (SELECT count(*) FROM supabase_migrations.schema_migrations) <> 20 OR NOT (" +
+    "DO $verify$ BEGIN IF (SELECT count(*) FROM supabase_migrations.schema_migrations) <> 21 OR NOT (" +
       select +
-      " SELECT count(*)=52 AND count(*) FILTER(WHERE ok IS TRUE)=52 FROM checks) THEN RAISE EXCEPTION 'verificación final fallida'; END IF; END $verify$;",
+      " SELECT count(*)=53 AND count(*) FILTER(WHERE ok IS TRUE)=53 FROM checks) THEN RAISE EXCEPTION 'verificación final fallida'; END IF; END $verify$;",
     "SELECT count(*) FROM supabase_migrations.schema_migrations;",
     "ROLLBACK;",
   )

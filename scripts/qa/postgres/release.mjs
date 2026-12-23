@@ -9,7 +9,7 @@ const [a, b, c, staff, mentor, course, unit, lesson] = Array.from({ length: 8 },
 export async function release(db, files, apply, host, { rehearsePermissions = false } = {}) {
   assert.deepEqual(
     files.map((f) => Number(f.split("_")[0])),
-    [35, 36, 37, 38, 39, 40, 41, 42, 20261221023133, 20261221024129, 20261221122352, 20261221125436, 20261221134725, 20261221141010, 20261221143900, 20261221170600],
+    [35, 36, 37, 38, 39, 40, 41, 42, 20261221023133, 20261221024129, 20261221122352, 20261221125436, 20261221134725, 20261221141010, 20261221143900, 20261221170600, 20261223150000],
   )
   await db.query(`
     INSERT INTO auth.users(id,email,raw_user_meta_data)
@@ -75,7 +75,7 @@ export async function release(db, files, apply, host, { rehearsePermissions = fa
     assert.match(host, /^\/tmp\/mitra-pg-[a-zA-Z0-9]+$/)
     assert.equal(db.host, host)
     assert.equal((await db.query("SHOW listen_addresses")).rows[0].listen_addresses, "")
-    const permissions = readFileSync(new URL("../../../migrations/" + files.at(-1), import.meta.url), "utf8")
+    const permissions = readFileSync(new URL("../../../migrations/" + files.find(file => file.endsWith("_client_table_permissions.sql")), import.meta.url), "utf8")
     assert.match(permissions, /COMMIT;\s*$/)
     const draft = permissions.replace(/COMMIT;\s*$/, "ROLLBACK;")
     const count = async () => (await db.query(`
@@ -176,7 +176,7 @@ export async function release(db, files, apply, host, { rehearsePermissions = fa
     assert.equal(reviewed.flat().length,1)
     assert.ok((await daily(alice).update({skill:"pausa"}).eq("id",today.id)).error)
     assert.equal((await ok(daily(alice).delete().eq("id",today.id).select())).length,1)
-    console.log("OK · retos privados, fecha UTC, una elección diaria y edición concurrente")
+    console.log("OK · retos privados, fecha local, una elección diaria y edición concurrente")
     const goals=api=>api.from("weekly_goals")
     const proposal={user_id:a,area:"work",skill:"tiempo",step:"Dar un plazo",target:2}
     assert.ok((await goals(anon).select()).error)
@@ -402,6 +402,41 @@ export async function release(db, files, apply, host, { rehearsePermissions = fa
     }
     console.log("OK · primera actividad, mismo día, reparación, día consecutivo y pausa")
     console.log("OK · 75 XP, titular, concurrencia y permisos de pago y recompensas")
+    // Fechas locales: valen las que son hoy en algún lugar del mundo y cada una se premia una vez.
+    const shifted = (hours) => new Date(Date.now() + hours * 3_600_000).toISOString().slice(0, 10)
+    const claimOn = (client, source, entry, day) => client.rpc("claim_practice_xp", { p_source: source, p_entry: entry, p_day: day })
+    const xp = async () => (await ok(bea.from("profiles").select("xp").eq("id", b).single())).xp
+    const earlier = await xp()
+    const utcDay = shifted(0)
+    const otherDay = shifted(14) === utcDay ? shifted(-12) : shifted(14)
+    assert.notEqual(otherDay, utcDay)
+    assert.equal((await ok(claimOn(bea, "daily_reflection", note.id, utcDay))).xpEarned, 0)
+    assert.equal((await claimOn(bea, "daily_reflection", note.id, otherDay)).error?.code, "42501")
+    const night = await ok(bea.from("daily_reflections").insert({ user_id: b, mood: "neutral", content: "QA", entry_date: otherDay }).select("id").single())
+    assert.equal((await claimOn(alice, "daily_reflection", night.id, otherDay)).error?.code, "42501")
+    const nightly = await pair(() => ok(claimOn(bea, "daily_reflection", night.id, otherDay)))
+    assert.deepEqual(nightly.map(r => r.xpEarned).sort(), [0, 25])
+    assert.equal((await ok(claimOn(bea, "life_wheel", wheel.id, otherDay))).xpEarned, 0)
+    assert.equal((await ok(claimOn(bea, "community_reflection", post.id, otherDay))).xpEarned, 20)
+    assert.equal((await ok(claimOn(bea, "community_reflection", post.id, otherDay))).xpEarned, 0)
+    for (const day of [shifted(-48), shifted(48), null])
+      assert.equal((await claimOn(bea, "community_reflection", post.id, day)).error?.code, "42501")
+    assert.ok((await claimOn(anon, "life_wheel", wheel.id, utcDay)).error)
+    assert.equal(await xp(), earlier + 45)
+    const dayPlan = (client, day) => client.from("daily_challenges").insert({ user_id: b, skill: "pausa", variant: 1, brief: true, day })
+    await ok(dayPlan(bea, otherDay))
+    assert.equal((await dayPlan(bea, otherDay)).error?.code, "23505")
+    for (const day of [shifted(-48), shifted(48)]) assert.equal((await dayPlan(bea, day)).error?.code, "42501")
+    // 23:30 y 00:30 en Madrid: un solo día en UTC y dos en su calendario.
+    await db.query("INSERT INTO emotional_records(user_id,kind,payload,created_at) SELECT $1,'practice',$2,t::timestamptz FROM unnest(ARRAY['2026-01-10 22:30Z','2026-01-10 23:30Z']) t",
+      [b, { type: "celebrar", intention: "QA" }])
+    const skillDays = async (args) => (await ok(bea.rpc("get_skill_progress", args))).find(r => r.skill === "celebrar").practice_days
+    assert.equal(await skillDays(), 1)
+    assert.equal(await skillDays({ p_zone: "Europe/Madrid" }), 2)
+    assert.equal(await skillDays({ p_zone: "America/Bogota" }), 1)
+    assert.ok((await bea.rpc("get_skill_progress", { p_zone: "Marte/Olympus" })).error)
+    assert.ok((await anon.rpc("get_skill_progress", { p_zone: "UTC" })).error)
+    console.log("OK · días locales: un premio y un reto por fecha, sin fechas imposibles")
     console.log("OK · baja, preferencias y ejecución simultánea del cron")
   })
 }

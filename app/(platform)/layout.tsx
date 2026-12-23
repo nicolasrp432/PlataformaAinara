@@ -11,6 +11,8 @@ import { NotificationsProvider } from "@/components/notifications/notifications-
 import { PlatformOnboardingGate } from "@/components/onboarding/platform-onboarding-gate"
 import { shouldAutoStartPlatformTour } from "@/lib/onboarding"
 import { getPlatformWelcomeMessage } from "@/lib/onboarding-server"
+import { ZoneProvider } from "@/components/layout/zone"
+import { getZone } from "@/lib/zone"
 
 /** Esqueleto genérico mientras la página resuelve sus datos. */
 function PageFallback() {
@@ -43,11 +45,12 @@ export default async function PlatformLayout({
   }
 
   // Consultas independientes en paralelo y deduplicadas por React.cache / unstable_cache.
-  const [profile, tier, welcomeMessage, practice] = await Promise.all([
+  const [profile, tier, welcomeMessage, practice, zone] = await Promise.all([
     getUserProfile(user.id),
     getAccessTier(user.id),
     getPlatformWelcomeMessage(),
     getPracticeMonth(user.id),
+    getZone(),
   ])
 
   const isMember = hasFullAccess(tier)
@@ -81,6 +84,7 @@ export default async function PlatformLayout({
     "viajero"
 
   return (
+    <ZoneProvider zone={zone}>
     <UserStoreProvider key={user.id}>
       <PrivateDrafts userId={user.id} />
       {/* Hydrate client store with server-fetched user data */}
@@ -116,5 +120,6 @@ export default async function PlatformLayout({
         </div>
       </NotificationsProvider>
     </UserStoreProvider>
+    </ZoneProvider>
   )
 }

@@ -17,6 +17,7 @@ import { WheelWeek } from "@/components/companion/wheel-week"
 import { weekWheels } from "@/lib/emotional/goal-data"
 import { readWeeks } from "@/lib/emotional/weekly-data"
 import { activityDays, lastWeek, weekRange, weekPath } from "@/lib/emotional/weeks"
+import { getZone } from "@/lib/zone"
 import { moods } from "@/lib/emotional/moments"
 import { skills } from "@/lib/practice"
 import { WeekCalendar } from "@/components/profile/week-calendar"
@@ -33,8 +34,8 @@ export default async function Evolution({
 }: {
   searchParams: Promise<{ semana?: string }>
 }) {
-  const [user, query] = await Promise.all([requireUser(weekPath(0)), searchParams])
-  const range = weekRange(query.semana, Date.now())
+  const [user, query, zone] = await Promise.all([requireUser(weekPath(0)), searchParams, getZone()])
+  const range = weekRange(query.semana, Date.now(), zone)
   const { index, label } = range
   const [result, wheels] = await Promise.all([
     readWeeks(user.id, range),
@@ -101,9 +102,9 @@ export default async function Evolution({
         <div className="space-y-4 sm:space-y-5 [&>section]:scroll-mt-24">
           <WeekCalendar key={user.id + range.start} days={days} />
           <EmotionalPatterns current={result.current.moment} previous={result.previous.moment} />
-          <WheelWeek wheels={wheels} />
-          <WeeklyPractice current={result.current.practice} previous={result.previous.practice} />
-          <TraitComparison current={result.current.map} previous={result.previous.map} />
+          <WheelWeek wheels={wheels} zone={zone} />
+          <WeeklyPractice current={result.current.practice} previous={result.previous.practice} zone={zone} />
+          <TraitComparison current={result.current.map} previous={result.previous.map} zone={zone} />
           <WeekReflection key={user.id + ":" + range.start} owner={user.id} period={label} />
           <PracticeShortcuts
             name="Continuar mi recorrido"
@@ -128,7 +129,7 @@ export default async function Evolution({
               Cómo se prepara tu resumen
             </summary>
             <p className="pb-4 text-sm text-muted-foreground">
-              Cada semana abarca siete días en UTC. La más reciente incluye hoy hasta este momento.
+              Cada semana abarca siete días. La más reciente incluye hoy hasta este momento.
               Puedes retroceder siete semanas. Se cuentan las observaciones guardadas, las emociones
               elegidas y los ensayos. Solo se comparan las respuestas marcadas. Tus textos libres y
               la carta natal quedan fuera. Las diferencias pueden depender de la situación o de

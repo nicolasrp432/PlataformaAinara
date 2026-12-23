@@ -3,6 +3,7 @@ import type { LIFE_AREAS, LifeAreaKey } from "../life-wheel"
 import type { Skill, isPracticeDue, skills } from "../practice"
 import type { smallerStep } from "../itinerary"
 import type { Sample } from "./weeks"
+import { dayStart, localDay, shiftDay } from "../local-day.ts"
 import type { compareMoments } from "./patterns"
 import type { compareTraits } from "./traits"
 import type { exercises, MapSection } from "../../components/profile/map-content"
@@ -15,6 +16,7 @@ export type GuidanceInput = {
   goal: GuidanceGoal | null
   wheel: { focus: LifeAreaKey; created_at: string } | null
   now: number
+  zone: string
 }
 
 type Tools = {
@@ -30,9 +32,8 @@ type Tools = {
   exercises: typeof exercises
 }
 
-const day = 86_400_000
-function days(practice: Sample[], skill: Skill, start: number, now: number) {
-  const dates = new Set<number>()
+function days(practice: Sample[], skill: Skill, start: number, now: number, zone: string) {
+  const dates = new Set<string>()
   for (const { created_at, payload } of practice) {
     if (
       payload.type !== skill ||
@@ -41,15 +42,15 @@ function days(practice: Sample[], skill: Skill, start: number, now: number) {
     )
       continue
     const time = Date.parse(created_at)
-    if (time >= start && time <= now) dates.add(Math.floor(time / day))
+    if (time >= start && time <= now) dates.add(localDay(time, zone))
   }
   return dates.size
 }
 
-// Like Mi evolución, use calendar days in UTC. Nothing before the user chose this goal counts.
-export function goalDays(practice: Sample[], goal: GuidanceGoal, now: number) {
-  const start = Math.max(Date.parse(goal.startedAt), (Math.floor(now / day) - 6) * day)
-  return days(practice, goal.skill, start, now)
+// Like Mi evolución, use the person's own calendar days. Nothing before the user chose this goal counts.
+export function goalDays(practice: Sample[], goal: GuidanceGoal, now: number, zone: string) {
+  const start = Math.max(Date.parse(goal.startedAt), dayStart(shiftDay(localDay(now, zone), -6), zone))
+  return days(practice, goal.skill, start, now, zone)
 }
 
 type Tip = {
@@ -68,7 +69,7 @@ const dayCount = (n: number) => (n === 1 ? "1 día" : n + " días")
 // Return one invitation, never a list of obligations. The only rendered labels come from
 // vetted vocabularies. Notes, practice wording and wheel scores are never used as advice.
 export function weeklyGuidance(
-  { current, previous, goal, wheel, now }: GuidanceInput,
+  { current, previous, goal, wheel, now, zone }: GuidanceInput,
   {
     skills,
     isPracticeDue,
@@ -119,8 +120,8 @@ export function weeklyGuidance(
   const skill = goal?.skill ?? (latest?.payload.type as Skill | undefined)
   if (skill && Object.hasOwn(skills, skill)) {
     const { art, title, theme } = skills[skill]
-    const practiced = goal ? goalDays(current.practice, goal, now) : 0
-    const earlier = days(previous.practice, skill, start, now)
+    const practiced = goal ? goalDays(current.practice, goal, now, zone) : 0
+    const earlier = days(previous.practice, skill, start, now, zone)
     const area = areas.find((a) => a.key === goal?.area)
     const difficult =
       latest?.payload.review === "Me costó" || latest?.payload.feedback === "No me sirvió"
@@ -165,11 +166,11 @@ export function weeklyGuidance(
         action: "Explorar otra situación",
         art,
       }
-    if (latest && Math.floor(Date.parse(latest.created_at) / day) === Math.floor(now / day))
+    if (latest && localDay(latest.created_at, zone) === localDay(now, zone))
       return {
         kind: "reflect",
         title: "Un momento para observar",
-        reason: "Ya guardaste un ensayo de «" + theme + "» hoy (UTC).",
+        reason: "Ya guardaste un ensayo de «" + theme + "» hoy.",
         step: "Si te apetece, registra cómo te sientes después. Puedes descansar y retomarlo otro día.",
         href: "/momento?modo=rapido",
         action: "Registrar cómo me siento",

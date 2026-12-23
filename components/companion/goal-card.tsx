@@ -6,6 +6,7 @@ import { AreaIcon } from "@/components/life-wheel/area-icon"
 import { skills, skillKeys, type Skill } from "@/lib/practice"
 import { wheelSteps } from "@/lib/wheel-steps"
 import { areaSkills, type WeeklyGoal } from "@/lib/emotional/goals"
+import { useZone } from "@/components/layout/zone"
 import { changeGoal } from "@/app/(platform)/acompanamiento/actions"
 
 type Request = Parameters<typeof changeGoal>[1]
@@ -39,6 +40,7 @@ export function GoalCard({
   days,
   initialSkill,
 }: Props) {
+  const zone = useZone()
   const original = active?.area ?? area ?? focus ?? "growth"
   const [selected, select] = useState(original)
   const [skill, train] = useState<Skill>(
@@ -142,7 +144,7 @@ export function GoalCard({
               </div>
               <p className="text-sm">
                 Cuentan los días con ensayos de esta habilidad desde que la elegiste, dentro de los
-                últimos siete días (UTC).
+                últimos siete días.
               </p>
             </div>
           )}
@@ -306,7 +308,7 @@ export function GoalCard({
               <div key={g.id} className="space-y-1 border-t py-3 text-sm">
                 <p className="font-semibold">
                   {g.status === "done" ? "Logrado" : "Archivado"} · {label(g.area)} ·{" "}
-                  {new Date(g.updated_at).toISOString().slice(0, 10)}
+                  {new Date(g.updated_at).toLocaleDateString("es-ES", { timeZone: zone })}
                 </p>
                 <p>{g.step}</p>
                 <p>

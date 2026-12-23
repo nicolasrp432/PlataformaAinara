@@ -1,35 +1,39 @@
 import type { Skill } from "../practice"
 import type { Sample } from "./patterns"
+import { dayStart, daysBetween, formatDay, localDay, shiftDay } from "../local-day.ts"
 
-const day = 86400000
-const label = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" })
-const month = new Intl.DateTimeFormat("es-ES", { month: "long", timeZone: "UTC" })
 export const monthPath = (index: number) =>
   index ? "/entrenador/mes?mes=" + index : "/entrenador/mes"
 
-// UTC month-to-date, plus only the overlapping calendar days of the preceding month.
+// Month-to-date in the person's own calendar, plus only the overlapping days of the preceding month.
 // The current month always retains its full totals, even on 29–31 March.
-export function monthRange(value: unknown, now: number) {
+export function monthRange(value: unknown, now: number, zone: string) {
   const index = typeof value === "string" && /^(?:[0-9]|1[01])$/.test(value) ? Number(value) : 0
-  const date = new Date(now)
-  const offset = (n: number) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - index + n, 1)
-  const start = offset(0)
-  const from = offset(-1)
-  const until = Math.min(now + 1, offset(1))
-  const days = Math.ceil((until - start) / day)
-  const shared = Math.min(days, (start - from) / day)
+  const today = localDay(now, zone)
+  const [year, month] = today.split("-").map(Number)
+  const first = (n: number) => new Date(Date.UTC(year, month - 1 - index + n, 1)).toISOString().slice(0, 10)
+  const startDay = first(0)
+  const fromDay = first(-1)
+  const lastDay = index ? shiftDay(first(1), -1) : today
+  const start = dayStart(startDay, zone)
+  const until = Math.min(now + 1, dayStart(first(1), zone))
+  const days = daysBetween(startDay, lastDay) + 1
+  const shared = Math.min(days, daysBetween(fromDay, startDay))
   return {
     index,
+    zone,
+    fromDay,
+    lastDay,
     start,
-    from,
+    from: dayStart(fromDay, zone),
     until,
     days,
     shared,
-    pairedUntil: Math.min(start + shared * day, until),
-    previousUntil: from + shared * day,
-    period: label.format(start),
-    current: month.format(start),
-    previous: month.format(from),
+    pairedUntil: Math.min(dayStart(shiftDay(startDay, shared), zone), until),
+    previousUntil: dayStart(shiftDay(fromDay, shared), zone),
+    period: formatDay(startDay, { month: "long", year: "numeric" }),
+    current: formatDay(startDay, { month: "long" }),
+    previous: formatDay(fromDay, { month: "long" }),
   }
 }
 export type MonthRange = ReturnType<typeof monthRange>
@@ -45,16 +49,16 @@ export function monthSummary(
   challenges: DailyChallenge[],
   start: number,
   stop: number,
-  options: { moods: string[]; keys: readonly Skill[] }
+  options: { moods: string[]; keys: readonly Skill[]; zone: string }
 ) {
-  const dates = new Set<number>()
+  const dates = new Set<string>()
   const moments: Sample[] = []
-  const practice = new Set<number>()
+  const practice = new Set<string>()
   const skills = options.keys.map((skill) => ({ skill, count: 0 }))
   for (const row of records) {
     const time = Date.parse(row.created_at)
     if (!(time >= start && time < stop)) continue
-    const stamp = Math.floor(time / day)
+    const stamp = localDay(time, options.zone)
     if (
       row.kind === "moment" &&
       typeof row.payload.mood === "string" &&
@@ -73,7 +77,7 @@ export function monthSummary(
   const status = { planned: 0, tried: 0, difficult: 0, skipped: 0 }
   const timeline: DailyChallenge[] = []
   for (const challenge of challenges) {
-    const time = Date.parse(challenge.day)
+    const time = dayStart(challenge.day, options.zone)
     if (
       time >= start &&
       time < stop &&
