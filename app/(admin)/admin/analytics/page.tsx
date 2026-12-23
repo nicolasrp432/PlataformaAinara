@@ -1,34 +1,18 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/guards";
 import {
-  progressCompletionPercentage,
   rankFormations,
   type FormationEnrollmentCount,
 } from "@/lib/admin-analytics";
 import { SectionSkeleton } from "../overview-sections";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  Users,
-  BookOpen,
-  TrendingUp,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  Video,
-  Trophy,
-} from "lucide-react";
+import { AdminHeader } from "@/components/admin/page-header";
+import { CompletionMeter, Facts, RankBars, ShareBar, WeeksChart } from "@/components/admin/charts";
+import { weekWindows } from "@/lib/admin-weeks";
 
 export const metadata: Metadata = {
-  title: "Analíticas — Admin",
+  title: "Analíticas — Administración",
 };
 
 export const dynamic = "force-dynamic";
@@ -55,7 +39,8 @@ async function getFormationRanking(
 async function getAnalytics() {
   await requireAdmin();
   const supabase = await createClient();
-  const [counts, topFormations, recent] = await Promise.all([
+  const windows = weekWindows(new Date());
+  const [counts, topFormations, recent, signups, finished] = await Promise.all([
     Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase
@@ -91,9 +76,16 @@ async function getAnalytics() {
       .from("enrollments")
       .select("enrolled_at,formations(title)")
       .order("enrolled_at", { ascending: false })
-      .limit(10),
+      .limit(6),
+    Promise.all(windows.map(({ from, to }) =>
+      supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", from).lt("created_at", to),
+    )),
+    Promise.all(windows.map(({ from, to }) =>
+      supabase.from("user_progress").select("id", { count: "exact", head: true })
+        .eq("is_completed", true).gte("completed_at", from).lt("completed_at", to),
+    )),
   ]);
-  if (counts.some((result) => result.error) || recent.error)
+  if ([...counts, ...signups, ...finished].some((result) => result.error) || recent.error)
     throw new Error("No se pudieron cargar las analíticas.");
   const [
     totalUsers,
@@ -108,7 +100,11 @@ async function getAnalytics() {
     completedLessons,
     recordedLessons,
   ] = counts.map((result) => result.count ?? 0);
+  const perWeek = (results: { count: number | null }[]) =>
+    windows.map((week, index) => ({ label: week.label, value: results[index].count ?? 0 }));
   return {
+    signups: perWeek(signups),
+    finished: perWeek(finished),
     users: {
       total: totalUsers,
       approved: approvedUsers,
@@ -121,12 +117,10 @@ async function getAnalytics() {
       lessons: totalLessons,
     },
     engagement: {
-      enrollments: totalEnrollments, completedEnrollments, recordedLessons,
+      enrollments: totalEnrollments,
+      completedEnrollments,
+      recordedLessons,
       completedLessons,
-      completionRate: progressCompletionPercentage(
-        completedLessons,
-        recordedLessons,
-      ),
     },
     topFormations,
     recentEnrollments: (recent.data ?? []).map((entry) => {
@@ -141,37 +135,6 @@ async function getAnalytics() {
   };
 }
 
-function StatCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  accent,
-}: {
-  title: string;
-  value: number | string;
-  description?: string;
-  icon: React.ComponentType<{ className?: string }>;
-  accent?: string;
-}) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <div className={`rounded-lg p-2 ${accent ?? "bg-primary/10"}`}>
-          <Icon className="h-4 w-4 text-primary" />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-semibold">{value}</div>
-        {description && (
-          <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("es-ES", {
     day: "2-digit",
@@ -182,190 +145,104 @@ function formatDate(dateStr: string) {
 
 async function AnalyticsContent() {
   const data = await getAnalytics();
+  const { users, content, engagement } = data;
+  const other = Math.max(0, users.total - users.approved - users.pending - users.suspended);
+  const title = "font-display text-2xl font-medium text-forest";
 
   return (
-    <div className="space-y-8">
-      {/* Users section */}
-      <div>
-        <h2 className="mb-4 text-sm font-semiboldr text-muted-foreground">
-          Usuarios
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            title="Total registrados"
-            value={data.users.total}
-            icon={Users}
-            accent="bg-primary/10"
-          />
-          <StatCard
-            title="Estado aprobado"
-            value={data.users.approved}
-            description={`${data.users.total > 0 ? Math.round((data.users.approved / data.users.total) * 100) : 0}% del total`}
-            icon={CheckCircle2}
-            accent="bg-success-soft"
-          />
-          <StatCard
-            title="Sin suscripción activa"
-            value={data.users.pending}
-            icon={Clock}
-            accent="bg-warning-soft"
-          />
-          <StatCard
-            title="Suscripción suspendida"
-            value={data.users.suspended}
-            icon={XCircle}
-            accent="bg-danger-soft"
-          />
-        </div>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+        <section className="ainara-panel min-w-0"><WeeksChart title="Personas nuevas" unit={["persona", "personas"]} weeks={data.signups} /></section>
+        <section className="ainara-panel min-w-0"><WeeksChart title="Clases completadas" unit={["clase", "clases"]} weeks={data.finished} /></section>
       </div>
 
-      {/* Content section */}
-      <div>
-        <h2 className="mb-4 text-sm font-semiboldr text-muted-foreground">
-          Contenido
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard
-            title="Formaciones totales"
-            value={data.content.formations}
-            description={`${data.content.published} publicadas`}
-            icon={BookOpen}
-            accent="bg-blue-500/10"
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+        <section className="ainara-panel min-w-0">
+          <h2 className={title}>Estado de las cuentas</h2>
+          <p className="mb-5 mt-1 text-muted-foreground">{users.total.toLocaleString("es-ES")} en total. Abre un grupo para ver quién lo forma.</p>
+          <ShareBar
+            parts={[
+              { label: "Con suscripción activa", value: users.approved, color: "#5FA777", href: "/admin/users?status=approved" },
+              { label: "Sin suscripción activa", value: users.pending, color: "#E0A92E", href: "/admin/users?status=pending" },
+              { label: "Suspendidas", value: users.suspended, color: "#C4695B", href: "/admin/users?status=suspended" },
+              ...(other ? [{ label: "Otros estados", value: other, color: "#A79F8E" }] : []),
+            ]}
           />
-          <StatCard
-            title="Lecciones totales"
-            value={data.content.lessons}
-            icon={Video}
-            accent="bg-indigo-500/10"
-          />
-          <StatCard
-            title="Inscripciones totales"
-            value={data.engagement.enrollments}
-            icon={TrendingUp}
-            accent="bg-primary/10"
-          />
-        </div>
+        </section>
+        <section className="ainara-panel min-w-0">
+          <h2 className={title}>Hasta dónde llegan</h2>
+          <p className="mb-6 mt-1 text-muted-foreground">Desde el principio de la plataforma.</p>
+          <div className="space-y-7">
+            <CompletionMeter
+              label="Cursos terminados"
+              value={engagement.completedEnrollments}
+              total={engagement.enrollments}
+              detail={engagement.enrollments ? `${engagement.completedEnrollments} de ${engagement.enrollments} inscripciones llegaron al final.` : "Todavía no hay inscripciones."}
+            />
+            <CompletionMeter
+              label="Clases terminadas entre las empezadas"
+              value={engagement.completedLessons}
+              total={engagement.recordedLessons}
+              detail={engagement.recordedLessons ? `${engagement.completedLessons} de ${engagement.recordedLessons} clases empezadas.` : "Todavía no hay actividad."}
+            />
+          </div>
+        </section>
       </div>
 
-      {/* Engagement section */}
-      <div>
-        <h2 className="mb-4 text-sm font-semiboldr text-muted-foreground">
-          Aprendizaje · Histórico
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <StatCard
-            title="Cursos terminados"
-            value={data.engagement.enrollments ? `${progressCompletionPercentage(data.engagement.completedEnrollments, data.engagement.enrollments)}%` : "Sin matrículas"}
-            description={`${data.engagement.completedEnrollments} de ${data.engagement.enrollments} matrículas finalizadas`}
-            icon={BookOpen}
-            accent="bg-success-soft"
-          />
-          <StatCard
-            title="Lecciones completadas"
-            value={data.engagement.completedLessons.toLocaleString()}
-            icon={Trophy}
-            accent="bg-warning-soft"
-          />
-          <StatCard
-            title="Lecciones finalizadas entre las iniciadas"
-            value={data.engagement.recordedLessons ? `${data.engagement.completionRate}%` : "Sin actividad"}
-            description={`${data.engagement.completedLessons} de ${data.engagement.recordedLessons} registros de progreso`}
-            icon={CheckCircle2}
-            accent="bg-success-soft"
-          />
-        </div>
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+        <section className="ainara-panel min-w-0">
+          <h2 className={title}>Formaciones con más inscripciones</h2>
+          {data.topFormations.length === 0 ? (
+            <p className="mt-3 text-muted-foreground">Aún no hay inscripciones.</p>
+          ) : (
+            <div className="mt-3">
+              <RankBars
+                rows={data.topFormations.map((f) => ({
+                  id: f.id,
+                  value: f.count,
+                  href: `/admin/content/formations/${f.id}`,
+                  label: <>{f.title}{!f.published && <span className="text-sm font-normal text-muted-foreground"> · Borrador</span>}</>,
+                }))}
+              />
+            </div>
+          )}
+        </section>
+        <section className="ainara-panel min-w-0">
+          <h2 className={title}>Últimas inscripciones</h2>
+          {data.recentEnrollments.length === 0 ? (
+            <p className="mt-3 text-muted-foreground">Aún no hay inscripciones.</p>
+          ) : (
+            <ul className="mt-1 divide-y divide-hairline text-forest">
+              {data.recentEnrollments.map((e, i) => (
+                <li key={i} className="flex min-h-12 items-center justify-between gap-4 py-2">
+                  <span className="min-w-0">{e.formationTitle}</span>
+                  <span className="shrink-0 text-sm text-muted-foreground">{formatDate(e.date)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
-      {/* Two-column section */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Top formations */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Formaciones más inscritas</CardTitle>
-            <CardDescription>Top 5 por número de inscripciones</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {data.topFormations.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                Aún no hay inscripciones
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {data.topFormations.map((f, i) => (
-                  <div key={f.id} className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{f.title}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs">
-                        {f.count} inscripciones
-                      </Badge>
-                      {!f.published && (
-                        <Badge variant="secondary" className="text-xs">
-                          Borrador
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Recent enrollments */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Inscripciones recientes</CardTitle>
-            <CardDescription>Últimas 10 inscripciones</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {data.recentEnrollments.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">
-                Aún no hay inscripciones
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {data.recentEnrollments.map((e, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between gap-2"
-                  >
-                    <p className="min-w-0 flex-1 truncate text-sm">
-                      {e.formationTitle}
-                    </p>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      {formatDate(e.date)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <section className="ainara-panel" aria-label="Catálogo">
+        <Facts
+          items={[
+            { label: "Formaciones publicadas", value: content.published },
+            { label: "En borrador", value: content.formations - content.published },
+            { label: "Clases creadas", value: content.lessons },
+            { label: "Inscripciones", value: engagement.enrollments },
+          ]}
+        />
+      </section>
     </div>
   );
 }
 
 export default function AdminAnalyticsPage() {
   return (
-    <div className="space-y-8">
-      <header className="ainara-page-header">
-        <p className="ainara-eyebrow">Actividad y aprendizaje</p>
-        <h1>Una mirada a lo que sucede.</h1>
-        <p>Usuarios, inscripciones y progreso registrado en la plataforma.</p>
-      </header>
-      <Suspense
-        fallback={
-          <div className="ainara-panel">
-            <SectionSkeleton rows={6} />
-          </div>
-        }
-      >
+    <div className="space-y-5 sm:space-y-6">
+      <AdminHeader title="Analíticas" description="Quién llega, qué estudia y hasta dónde." />
+      <Suspense fallback={<div className="ainara-panel"><SectionSkeleton rows={6} /></div>}>
         <AnalyticsContent />
       </Suspense>
     </div>

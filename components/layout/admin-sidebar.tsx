@@ -65,7 +65,7 @@ const groups = [
       },
       { name: "Módulos", href: "/admin/content/modules", icon: FolderOpen },
       { name: "Lecciones", href: "/admin/content/lessons", icon: Video },
-      { name: "Quizzes", href: "/admin/content/quizzes", icon: FileQuestion },
+      { name: "Cuestionarios", href: "/admin/content/quizzes", icon: FileQuestion },
     ],
   },
   {
@@ -109,19 +109,19 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
   const navigation = (compact: boolean) => (
     <nav
       aria-label="Administración"
-      className="flex-1 space-y-6 overflow-y-auto p-3"
+      className="flex-1 space-y-4 overflow-y-auto p-3"
     >
       {groups.map((group) => (
         <div key={group.label}>
           <p
             className={cn(
-              "mb-2 px-3 text-sm font-semiboldst text-muted-foreground",
+              "mb-1 px-3 text-xs font-semibold text-muted-foreground",
               compact && "sr-only",
             )}
           >
             {group.label}
           </p>
-          <div className="space-y-1">
+          <div>
             {group.items.map((item) => {
               const active =
                 item.href === "/admin"
@@ -138,8 +138,8 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
                   aria-label={compact ? item.name : undefined}
                   title={compact ? item.name : undefined}
                   className={cn(
-                    "admin-nav-link",
-                    active && "admin-nav-active",
+                    "mitra-destination w-full",
+                    active && "mitra-current",
                     compact && "justify-center",
                   )}
                 >
@@ -154,7 +154,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
     </nav>
   );
   const account = (compact: boolean) => (
-    <div className="space-y-3 border-t p-3">
+    <div className="space-y-1 border-t border-hairline p-3">
       <button
         type="button"
         onClick={() => {
@@ -162,7 +162,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
           window.dispatchEvent(new CustomEvent(ADMIN_TOUR_OPEN_EVENT));
         }}
         className={cn(
-          "admin-nav-link w-full text-left text-muted-foreground",
+          "mitra-destination w-full text-left text-muted-foreground",
           compact && "justify-center",
         )}
         aria-label={compact ? "Guía del panel" : undefined}
@@ -174,7 +174,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       <Link
         href="/dashboard"
         className={cn(
-          "admin-nav-link text-muted-foreground",
+          "mitra-destination text-muted-foreground",
           compact && "justify-center",
         )}
         aria-label={compact ? "Volver a la plataforma" : undefined}
@@ -213,12 +213,23 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
         <Link
           href="/logout" prefetch={false}
           aria-label="Cerrar sesión"
-          className="admin-nav-link justify-center"
+          className="mitra-destination justify-center"
         >
           <LogOut size={18} />
         </Link>
       )}
     </div>
+  );
+  const toggle = (
+    <Button
+      variant="ghost"
+      size="icon"
+      className={cn("size-11 shrink-0 text-muted-foreground", !collapsed && "ml-auto")}
+      onClick={() => setCollapsed(!collapsed)}
+      aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
+    >
+      {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+    </Button>
   );
   return (
     <>
@@ -238,6 +249,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
               variant="outline"
               size="icon"
               aria-label="Abrir navegación de administración"
+              data-tour="admin-menu"
             >
               <Menu size={20} />
             </Button>
@@ -260,13 +272,13 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       </header>
       <aside
         className={cn(
-          "ainara-admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r md:flex",
+          "ainara-admin-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-hairline md:flex",
           collapsed ? "w-20" : "w-64",
         )}
       >
         <div
           className={cn(
-            "flex h-24 items-center border-b px-4",
+            "flex h-20 items-center border-b border-hairline px-4",
             collapsed ? "justify-center" : "gap-3",
           )}
         >
@@ -279,22 +291,9 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
               <p className="text-xs text-muted-foreground">Administración</p>
             </div>
           )}
+          {!collapsed && toggle}
         </div>
-        <Button
-          variant="ghost"
-          className="mx-3 my-2"
-          onClick={() => setCollapsed(!collapsed)}
-          aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
-        >
-          {collapsed ? (
-            <PanelLeftOpen size={18} />
-          ) : (
-            <>
-              <PanelLeftClose size={18} />
-              <span>Reducir menú</span>
-            </>
-          )}
-        </Button>
+        {collapsed && <div className="flex justify-center pt-2">{toggle}</div>}
         {navigation(collapsed)}
         {account(collapsed)}
       </aside>

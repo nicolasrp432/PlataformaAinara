@@ -36,7 +36,7 @@ createRoot(document.getElementById('root')).render(<UserStoreProvider><main clas
       bundle: true,
       platform: "browser",
       jsx: "automatic",
-      define: { "process.env.NODE_ENV": '"production"' },
+      define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" },
       plugins: [
         {
           name: "isolated-boundaries",
@@ -119,12 +119,16 @@ createRoot(document.getElementById('root')).render(<UserStoreProvider><main clas
     const save = button("Guardar rueda · +30 XP");
     await page.goto(url);
     await expect(page.getByRole("heading", { name: "Rueda de la vida", exact: true })).toBeVisible();
-    await expect(page.getByText(/\+4 puntos/)).toBeVisible();
-    await expect(page.getByText(/−1 punto/)).toBeVisible();
+    // La rueda guardada es lo primero: se ve dibujada y sin formulario delante.
+    await expect(page.locator("svg[role=img] desc").first()).toContainText("Salud y energía: 7");
+    await expect(progress).toHaveCount(0);
+    await expect(page.getByText(/de 3 a 7\. \+4 puntos/).first()).toBeAttached();
+    await expect(page.getByText(/−1 punto/).first()).toBeAttached();
     await history.click();
     await page.getByRole("option", { name: /Inicio/ }).click();
     await expect(page.locator(".life-wheel-report-scores").getByText("3/10", {exact:true})).toBeVisible();
     await button("Volver a mi rueda").click();
+    await button("Hacer otra rueda").click();
     await expect(button("Siguiente área")).toBeDisabled();
     await expect(page.getByText("Sin puntuar")).toBeVisible();
     await score(5).click();
@@ -153,10 +157,12 @@ createRoot(document.getElementById('root')).render(<UserStoreProvider><main clas
     await checkWidth(320, 680);
     assert.equal(await page.evaluate(() => window.__saved[0].scores.health), 6);
     await button("Volver a mi rueda").click();
-    await button("Nueva").click();
+    await button("Hacer otra rueda").click();
     await expect(progress).toHaveAttribute("aria-valuenow", "0");
     await page.goto(url + "?new");
     await expect(history).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Crea tu primera rueda en dos minutos" })).toBeVisible();
+    await button("Crear mi rueda").click();
     await expect(page.locator("svg[role=img] desc")).toContainText("Salud y energía: por valorar");
     await rateAreas();
     await intention.fill("Descansar sin pantalla el domingo.");
@@ -164,6 +170,7 @@ createRoot(document.getElementById('root')).render(<UserStoreProvider><main clas
     await button("Volver a mi rueda").click();
     await expect(history).toBeVisible();
     await page.goto(url + "?new&unavailable");
+    await button("Crear mi rueda").click();
     await rateAreas();
     await button("Usar sugerencia").click();
     await expect(intention).not.toHaveValue("");

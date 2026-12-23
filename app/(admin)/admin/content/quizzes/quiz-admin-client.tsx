@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { AdminHeader } from "@/components/admin/page-header"
+import { AdminEmpty } from "@/components/admin/empty"
 import {
   Select,
   SelectContent,
@@ -290,7 +291,7 @@ export function QuizAdminClient({
   };
 
   const handleDeleteQuiz = async (quizId: string) => {
-    if (!confirm("¿Eliminar este quiz? Esta acción no se puede deshacer.")) return;
+    if (!confirm("¿Eliminar este cuestionario? Esta acción no se puede deshacer.")) return;
     try {
       const res = await fetch(`/api/admin/quizzes/${quizId}`, {
         method: "DELETE",
@@ -330,15 +331,12 @@ export function QuizAdminClient({
         </DialogContent>
       </Dialog>
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl text-foreground">Cuestionarios</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Vincula cada evaluación a una clase de tipo cuestionario.
-          </p>
-        </div>
-        {!creating && available.length > 0 && (
+      <AdminHeader
+        title="Cuestionarios"
+        description="Cada uno va unido a una clase de tipo cuestionario."
+        actions={!creating && available.length > 0 && (
           <Button
+            className="rounded-full px-5"
             onClick={() => {
               setEditingId(null);
               const current = {
@@ -357,26 +355,26 @@ export function QuizAdminClient({
             <Plus className="h-4 w-4 mr-2" /> Nuevo cuestionario
           </Button>
         )}
-      </div>
+      />
 
       {!creating && !available.length && (
-        <div className="space-y-3 rounded-2xl border bg-card p-5">
-          <h2 className="text-lg">Primero necesitas una clase disponible</h2>
-          <p className="text-sm text-muted-foreground">
-            En Módulos, elige el curso, pulsa «Añadir contenido» y selecciona «Cuestionario». Al
-            guardar se abrirá el editor de preguntas.
+        <section className="space-y-3 rounded-xl bg-[#FFF6DF] p-5 text-forest sm:p-6">
+          <h2 className="font-display text-xl font-medium">¿Quieres crear otro?</h2>
+          <p className="max-w-prose">
+            Primero hace falta una clase libre: en Módulos elige el curso, pulsa «Añadir contenido» y
+            selecciona «Cuestionario». Al guardar se abrirá el editor de preguntas.
           </p>
-          <Button asChild>
+          <Button asChild className="min-h-11 rounded-full px-5">
             <Link href="/admin/content/modules">Ir a módulos</Link>
           </Button>
-        </div>
+        </section>
       )}
       {/* Create form */}
       {creating && (
-        <Card className="border-primary/20">
+        <Card>
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-lg">
+              <CardTitle className="text-2xl">
                 {editingId ? "Editar cuestionario" : "Nuevo cuestionario"}
               </CardTitle>
               <Button
@@ -475,14 +473,14 @@ export function QuizAdminClient({
             {/* Questions */}
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-medium text-foreground">Preguntas ({form.questions.length})</h3>
+                <h3 className="font-display text-xl font-medium text-forest">Preguntas ({form.questions.length})</h3>
                 <Button variant="outline" size="sm" onClick={addQuestion}>
                   <Plus className="h-3.5 w-3.5 mr-1.5" /> Añadir pregunta
                 </Button>
               </div>
 
               {form.questions.map((q, qIdx) => (
-                <Card key={qIdx} className="border-border/60">
+                <Card key={qIdx} className="bg-background shadow-none">
                   <CardHeader className="py-3 px-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
@@ -533,7 +531,7 @@ export function QuizAdminClient({
                       >
                         <ChevronDown size={14} />
                       </Button>
-                      <span className="text-sm font-medium text-muted-foreground">
+                      <span className="font-semibold text-forest">
                         Pregunta {qIdx + 1}
                       </span>
                       <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
@@ -575,7 +573,7 @@ export function QuizAdminClient({
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-destructive/70 hover:text-destructive"
+                            className="size-11 text-muted-foreground hover:text-danger-strong"
                             aria-label={`Eliminar pregunta ${qIdx + 1}`}
                             onClick={() => removeQuestion(qIdx)}
                           >
@@ -594,7 +592,7 @@ export function QuizAdminClient({
                     />
 
                     <div className="space-y-2">
-                      <p className="text-xs text-muted-foreground">Opciones (marca la correcta):</p>
+                      <p className="text-sm text-muted-foreground">Opciones (marca la correcta):</p>
                       {q.options.map((opt, oIdx) => (
                         <div key={oIdx} className="flex flex-wrap items-center gap-2">
                           <button
@@ -604,7 +602,7 @@ export function QuizAdminClient({
                             onClick={() => updateOption(qIdx, oIdx, { is_correct: true })}
                             className={`shrink-0 w-11 h-11 rounded-full border-2 flex items-center justify-center transition-colors ${
                               opt.is_correct
-                                ? "border-primary bg-primary"
+                                ? "border-[#7DB58A] bg-[#7DB58A]"
                                 : "border-border hover:border-primary/50"
                             }`}
                           >
@@ -626,7 +624,7 @@ export function QuizAdminClient({
                     </div>
 
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">
+                      <Label className="text-sm">
                         Explicación (opcional)
                       </Label>
                       <Input
@@ -651,13 +649,13 @@ export function QuizAdminClient({
               con respuesta válida · Mínimo {form.passing_score}%
             </p>
             <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={showPreview}>
+              <Button variant="outline" className="rounded-full px-5" onClick={showPreview}>
                 Vista previa
               </Button>
-              <Button variant="outline" disabled={saving} onClick={closeEditor}>
+              <Button variant="outline" className="rounded-full px-5" disabled={saving} onClick={closeEditor}>
                 Cancelar
               </Button>
-              <Button onClick={handleSaveQuiz} disabled={saving}>
+              <Button className="rounded-full px-5" onClick={handleSaveQuiz} disabled={saving}>
                 <Save className="h-4 w-4 mr-2" />
                 {saving ? "Guardando..." : "Guardar cuestionario"}
               </Button>
@@ -667,26 +665,22 @@ export function QuizAdminClient({
       )}
 
       {!creating && quizzes.length === 0 && available.length > 0 && (
-        <p className="text-sm text-muted-foreground">
-          Ya hay clases disponibles. Crea tu primer cuestionario.
-        </p>
+        <AdminEmpty image={10} title="Crea tu primer cuestionario"><p>Ya hay una clase esperando sus preguntas.</p></AdminEmpty>
       )}
       {!creating &&
         quizzes.map((quiz) => (
           <Card key={quiz.id}>
-            <CardContent className="space-y-3 p-4">
-              <h2 className="">{quiz.title}</h2>
-              <p className="text-sm text-muted-foreground">
+            <CardContent className="space-y-3 p-5 sm:p-6">
+              <h2 className="font-display text-2xl font-medium leading-tight text-forest">{quiz.title}</h2>
+              <p className="!mt-1 text-sm text-muted-foreground">
                 {quiz.lessons?.modules?.formations?.title} ·{" "}
                 {quiz.lessons?.title ?? "Sin clase vinculada"}
               </p>
-              {quiz.description && <p className="line-clamp-2 text-sm">{quiz.description}</p>}
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline">Mínimo {quiz.passing_score}%</Badge>
-                <Badge variant="outline">+{quiz.xp_reward} XP</Badge>
-              </div>
+              {quiz.description && <p className="line-clamp-2 text-forest">{quiz.description}</p>}
+              <p className="text-sm text-muted-foreground">Se aprueba con el {quiz.passing_score}% · {quiz.xp_reward} XP</p>
               <div className="flex flex-wrap gap-2">
                 <Button
+                  className="rounded-full px-5"
                   aria-label={`Editar ${quiz.title}`}
                   disabled={saving}
                   onClick={() => editQuiz(quiz.id)}
@@ -695,7 +689,7 @@ export function QuizAdminClient({
                   Editar
                 </Button>
                 {quiz.lessons && (
-                  <Button asChild variant="outline" className="min-h-11">
+                  <Button asChild variant="outline" className="min-h-11 rounded-full px-5">
                     <Link href={`/admin/content/lessons/${quiz.lessons.id}/preview`}>
                       Vista previa
                     </Link>
@@ -703,7 +697,8 @@ export function QuizAdminClient({
                 )}
                 <Button
                   variant="ghost"
-                  className="size-11 text-destructive"
+                  size="icon"
+                  className="size-11 rounded-full text-muted-foreground hover:bg-danger-soft hover:text-danger-strong"
                   aria-label={`Eliminar ${quiz.title}`}
                   disabled={saving}
                   onClick={() => handleDeleteQuiz(quiz.id)}

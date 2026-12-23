@@ -7,8 +7,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ChartPie,
   Download,
+  FileText,
   History,
   LockKeyhole,
   NotebookPen,
@@ -28,8 +28,10 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { WheelChart } from "@/components/life-wheel/wheel-chart"
 import { AreaIcon } from "@/components/life-wheel/area-icon"
+import { AreaChanges } from "@/components/life-wheel/area-changes"
 import { LifeWheelReport } from "@/components/life-wheel/life-wheel-report"
 import { useUserStore } from "@/lib/store/user-store"
+import { useIsMobile } from "@/lib/hooks/use-is-mobile"
 import { cn } from "@/lib/utils"
 import {
   INITIAL_SCORES,
@@ -53,6 +55,17 @@ const formatShortDate = (value: string) =>
     hour: "2-digit",
     minute: "2-digit",
   })
+
+const formatDay = (value: string) =>
+  new Date(value).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })
+
+/** Rueda inventada para enseñar qué se obtiene antes de tener una propia. */
+const EXAMPLE = { health: 6, relationships: 8, family: 7, work: 4, money: 5, growth: 7, leisure: 3, environment: 8 }
+const HOW_TO = [
+  ["Puntúa ocho áreas", "Del 1 al 10, según cómo te sientes hoy. No hay notas buenas ni malas."],
+  ["Mira el dibujo", "Verás de un vistazo qué está cuidado y qué te pide atención."],
+  ["Elige un paso", "Uno pequeño, para esta semana. Dentro de un mes podrás comparar."],
+] as const
 
 const SCORE_BUTTONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 
@@ -87,6 +100,9 @@ export function LifeWheelClient({
     setSaved(false)
   }
   const [comparison, setComparison] = useState("baseline")
+  const [mode, setMode] = useState<"view" | "edit">("view")
+  const [viewed, setViewed] = useState<LifeAreaKey | null>(null)
+  const compact = useIsMobile(1280)
   const [pending, startTransition] = useTransition()
   const [saved, setSaved] = useState(false)
   const [reportEntry, setReportEntry] = useState<LifeWheelEntry | null>(null)
@@ -123,11 +139,11 @@ export function LifeWheelClient({
     window.scrollTo(0, 0)
   }, [reportEntry])
 
-  function chooseArea(index: number) {
+  function chooseArea(index: number, scroll = true) {
     setActiveIndex(index)
     requestAnimationFrame(() => {
       questionHeading.current?.focus({ preventScroll: true })
-      questionHeading.current?.scrollIntoView({ block: "center" })
+      if (scroll) questionHeading.current?.scrollIntoView({ block: "center" })
     })
   }
 
@@ -164,6 +180,8 @@ export function LifeWheelClient({
           setBaseline((current) => current ?? entry)
           setComparison("baseline")
           setSaved(true)
+          setMode("view")
+          setViewed(null)
           setReportEntry(entry)
           if (result.xpAwarded) {
             addXP(result.xpAwarded, Boolean(result.leveledUp))
@@ -185,10 +203,18 @@ export function LifeWheelClient({
     if (entry) setReportEntry(entry)
   }
 
+  /** Retoma lo que hubiera a medias; tras guardar, empieza de cero. */
+  function openEditor() {
+    if (saved) startNew()
+    else chooseArea(activeIndex, false)
+    setMode("edit")
+    window.scrollTo(0, 0)
+  }
+
   function startNew() {
     setScores({ ...INITIAL_SCORES })
     setRated([])
-    chooseArea(0)
+    chooseArea(0, false)
     setFocus("health")
     setFocusTouched(false)
     setDrafts({})
@@ -230,62 +256,48 @@ export function LifeWheelClient({
     )
   }
 
-  return (
-    <div className="life-wheel-experience space-y-6">
-      {/* Cabecera compacta y visual */}
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6 text-forest">
-        <div className="flex items-center gap-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-forest text-primary-soft">
-            <ChartPie size={22} aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">
-              Rueda de la vida
-            </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Valora 8 áreas del 1 al 10 y elige un paso para esta semana.
-            </p>
-            <WhyVideo id="rueda" />
-          </div>
-        </div>
+  const editing = mode === "edit"
+  const shownArea = viewed ?? latest?.focus
+  const compared = latest && previous && previous.id !== latest.id ? previous : null
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            role="progressbar"
-            aria-label="Áreas valoradas"
-            aria-valuemin={0}
-            aria-valuemax={LIFE_AREAS.length}
-            aria-valuenow={rated.length}
-            className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3 py-1.5 text-sm font-semibold"
-          >
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            {rated.length}/8 áreas
-          </span>
-          {latest && (
-            <button type="button" onClick={() => chooseArea(activeIndex)} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-forest px-4 text-sm font-semibold text-white transition-colors hover:bg-forest-muted">
-              <Plus size={14} aria-hidden /> {rated.length ? "Seguir valorando" : "Hacer otra rueda"}
-            </button>
-          )}
-          {baseline && (
-            <Select onValueChange={openReport}>
-              <SelectTrigger
-                aria-label="Abrir informe guardado"
-                className="min-h-11 w-auto gap-2 rounded-full border-hairline bg-card px-3 text-sm font-semibold"
-              >
-                <History className="h-3.5 w-3.5 text-muted-foreground" />
-                <SelectValue placeholder="Historial" />
-              </SelectTrigger>
-              <SelectContent>
-                {[baseline, ...history.filter(e => e.id !== baseline.id)].map((entry) => (
-                  <SelectItem key={entry.id} value={entry.id}>
-                    {formatShortDate(entry.created_at)}
-                    {entry.id === baseline.id ? " · Inicio" : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+  return (
+    <div className="life-wheel-experience mx-auto max-w-6xl space-y-5 sm:space-y-6">
+      <header className="flex items-start justify-between gap-3 text-forest">
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-medium leading-[1.05] tracking-tight sm:text-5xl">
+            Rueda de la vida
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
+            {editing
+              ? "Puntúa cómo te sientes hoy, del 1 al 10."
+              : latest
+                ? `Tu última rueda · ${formatDay(latest.created_at)}`
+                : "Ocho áreas de tu vida en un solo dibujo."}
+          </p>
         </div>
+        {editing ? (
+          <Button variant="outline" onClick={() => setMode("view")} className="shrink-0 rounded-full">
+            <ArrowLeft size={16} aria-hidden /> Salir
+          </Button>
+        ) : baseline && (
+          <Select onValueChange={openReport}>
+            <SelectTrigger
+              aria-label="Abrir informe guardado"
+              className="min-h-11 w-auto shrink-0 gap-2 rounded-full border-hairline bg-card px-3.5 text-sm font-semibold"
+            >
+              <History className="h-4 w-4 text-muted-foreground" aria-hidden />
+              <span className="hidden sm:inline"><SelectValue placeholder="Historial" /></span>
+            </SelectTrigger>
+            <SelectContent>
+              {[baseline, ...history.filter(e => e.id !== baseline.id)].map((entry) => (
+                <SelectItem key={entry.id} value={entry.id}>
+                  {formatShortDate(entry.created_at)}
+                  {entry.id === baseline.id ? " · Inicio" : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </header>
 
       {unavailable && (
@@ -297,125 +309,123 @@ export function LifeWheelClient({
         </p>
       )}
 
-      {/* Quien vuelve encuentra primero su paso de la semana; después puede hacer otra rueda. */}
-      {baseline && latest && (
-        <section className="ainara-panel space-y-4" aria-labelledby="wheel-evolution-title">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <History size={18} className="text-primary-strong" aria-hidden="true" />
-              <h2 id="wheel-evolution-title" className="scroll-mt-24 font-display text-2xl font-medium text-foreground">
-                Tu evolución
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => openReport(latest.id)}
-                className="min-h-11 rounded-xl text-xs"
-              >
-                <Download size={14} className="mr-1.5" /> Ver último informe
-              </Button>
-              <Button asChild variant="outline" size="sm" className="min-h-11 rounded-xl text-xs">
-                <Link href="/reflexion">
-                  <NotebookPen size={14} className="mr-1.5" /> Ir a mi diario
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          <p className="text-sm text-muted-foreground">
-            {latest.id === baseline.id
-              ? "Esta es tu primera rueda. Podrás compararla cuando guardes otra."
-              : "Inicio · " + formatShortDate(baseline.created_at) + " → Última rueda · " + formatShortDate(latest.created_at)}
-          </p>
-          {latest.id !== baseline.id && (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-              {LIFE_AREAS.map((area) => (
-                <div
-                  key={area.key}
-                  className="flex min-w-0 items-center gap-2.5"
-                >
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
-                    style={{ backgroundColor: area.color }}
-                  >
-                    <AreaIcon area={area.key} size={15} />
+      {/* Sin rueda todavía: qué es, cómo se hace y un solo botón. */}
+      {!editing && !latest && (
+        <section className="ainara-panel grid items-center gap-x-10 gap-y-5 md:grid-cols-[1fr_.85fr]" aria-labelledby="wheel-start-title">
+          <h2 id="wheel-start-title" className="text-balance font-display text-2xl font-medium leading-tight text-forest sm:text-4xl md:col-start-1 md:self-end">
+            Crea tu primera rueda en dos minutos
+          </h2>
+          <figure className="mx-auto w-full max-w-[13rem] text-center md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-sm">
+            <WheelChart scores={EXAMPLE} labels={!compact} />
+            <figcaption className="mt-2 text-xs text-muted-foreground">Ejemplo inventado. La tuya será distinta.</figcaption>
+          </figure>
+          <div className="space-y-5 md:col-start-1 md:self-start">
+            <ol className="space-y-3.5">
+              {HOW_TO.map(([title, text], index) => (
+                <li key={title} className="flex gap-3">
+                  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-forest-soft text-sm font-semibold text-forest">{index + 1}</span>
+                  <span className="text-sm leading-relaxed text-muted-foreground">
+                    <strong className="block text-base font-semibold leading-snug text-forest">{title}</strong>
+                    {text}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-foreground">{area.label}</p>
-                    <p className="text-xs font-semibold tabular-nums text-foreground">
-                      {baseline.scores[area.key]} → {latest.scores[area.key]}
-                      <span className="ml-1 text-[11px] font-normal text-muted-foreground">
-                        ({scoreChange(latest.scores[area.key], baseline.scores[area.key])})
-                      </span>
-                    </p>
-                  </div>
-                </div>
+                </li>
               ))}
-            </div>
-          )}
-
-          <WheelNextStep key={latest.id} entry={latest} baseline={baseline} />
-          <a className="inline-flex min-h-11 items-center gap-2 font-semibold underline underline-offset-4" href="/mi-mapa/evolucion">
-            Revisar mis semanas <ArrowRight size={16} aria-hidden />
-          </a>
+            </ol>
+            <Button size="lg" onClick={openEditor} className="w-full rounded-full sm:w-auto">
+              {rated.length ? `Seguir con mi rueda · ${rated.length}/8` : "Crear mi rueda"} <ArrowRight size={18} aria-hidden />
+            </Button>
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <LockKeyhole size={14} aria-hidden /> Solo tú puedes verla.
+            </p>
+          </div>
         </section>
       )}
 
-      {/* Cuerpo principal en 2 columnas */}
-      <div className="grid items-start gap-6 xl:grid-cols-[0.95fr_1.15fr]">
-        {/* Izquierda: gráfico en vivo + resumen rápido */}
-        <section
-          className="ainara-panel wheel-map-panel order-last space-y-4 xl:order-first xl:sticky xl:top-8"
-          aria-label="Tu mapa actual"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semiboldr text-muted-foreground">
-              Tu mapa en vivo
-            </span>
-            {complete && (
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-foreground">
-                Media {wheelAverage(scores).toFixed(1)}/10
-              </span>
-            )}
+      {/* Con rueda: lo primero es verla. */}
+      {!editing && latest && shownArea && (
+        <div className="grid items-start gap-5 lg:grid-cols-[1.08fr_.92fr] lg:gap-6">
+          <section className="ainara-panel wheel-map-panel !px-2 !pt-3 sm:!px-8 sm:!pt-6" aria-label="Tu rueda">
+            <WheelChart scores={latest.scores} previous={compared?.scores} active={shownArea} onSelect={setViewed} className="max-w-[34rem]" />
+            <p className="mt-1 px-3 text-center text-sm text-muted-foreground">Toca un área para ver tu paso.</p>
+            <div className="mt-4 flex flex-col gap-2 px-3 sm:flex-row sm:justify-center">
+              <Button size="lg" onClick={openEditor} className="rounded-full">
+                <Plus size={18} aria-hidden /> {rated.length && !saved ? `Seguir valorando · ${rated.length}/8` : "Hacer otra rueda"}
+              </Button>
+              <Button size="lg" variant="ghost" onClick={() => openReport(latest.id)} className="rounded-full">
+                <FileText size={18} aria-hidden /> Ver informe
+              </Button>
+            </div>
+          </section>
+
+          <div className="min-w-0 space-y-5 lg:space-y-6">
+            <WheelNextStep key={latest.id} entry={latest} baseline={baseline} area={shownArea} onArea={setViewed} />
+            <WhyVideo id="rueda" className="max-w-none" />
           </div>
 
+          {baseline && (
+            <section className="ainara-panel lg:col-span-2" aria-labelledby="wheel-evolution-title">
+              <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                <h2 id="wheel-evolution-title" className="font-display text-2xl font-medium text-forest">
+                  Qué ha cambiado
+                </h2>
+                {history.length > 1 && (
+                  <label className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground" htmlFor="wheel-comparison">
+                    Desde
+                    <Select value={comparison} onValueChange={setComparison}>
+                      <SelectTrigger id="wheel-comparison" className="min-h-11 min-w-0 rounded-full border-hairline px-4 text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="baseline">Inicio · {formatDay(baseline.created_at)}</SelectItem>
+                        {history
+                          .filter((entry) => entry.id !== baseline.id && entry.id !== latest.id)
+                          .map((entry) => (
+                            <SelectItem key={entry.id} value={entry.id}>{formatDay(entry.created_at)}</SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </label>
+                )}
+              </div>
+              {compared ? (
+                <>
+                  <p className="mb-4 mt-1 text-sm text-muted-foreground">
+                    El círculo vacío es dónde estabas; el relleno, dónde estás. Media: {wheelAverage(compared.scores).toFixed(1).replace(".", ",")} → {wheelAverage(latest.scores).toFixed(1).replace(".", ",")}.
+                  </p>
+                  <AreaChanges before={compared.scores} now={latest.scores} focus={latest.focus} />
+                </>
+              ) : (
+                <p className="mt-2 max-w-prose text-muted-foreground">
+                  Esta es tu primera rueda. Cuando guardes otra, aquí verás qué áreas se han movido. Un mes es un buen margen.
+                </p>
+              )}
+              <Link className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-forest underline-offset-4 hover:underline" href="/mi-mapa/evolucion">
+                Ver mi evolución completa <ArrowRight size={16} aria-hidden />
+              </Link>
+            </section>
+          )}
+        </div>
+      )}
+
+      {!editing && !latest && <WhyVideo id="rueda" />}
+
+      {/* Valorar: la rueda crece mientras respondes. */}
+      {editing && <div className="grid items-start gap-5 xl:grid-cols-[0.95fr_1.15fr] xl:gap-6">
+        <section
+          className="wheel-map-panel xl:rounded-xl xl:border xl:border-hairline xl:bg-card xl:p-8 space-y-4 xl:sticky xl:top-8"
+          aria-label="Tu mapa actual"
+        >
           <WheelChart
             scores={scores}
             rated={rated}
             active={active.key}
             previous={previous?.scores}
+            labels={!compact}
+            className="max-w-[13rem] sm:max-w-[17rem] xl:max-w-[30rem]"
           />
 
-          {baseline && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-border/30 pt-3">
-              <label htmlFor="wheel-comparison" className="shrink-0 text-xs font-medium text-muted-foreground">
-                Comparar:
-              </label>
-              <Select value={comparison} onValueChange={setComparison}>
-                <SelectTrigger id="wheel-comparison" className="min-h-11 min-w-0 flex-1 rounded-xl text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Sin comparación</SelectItem>
-                  <SelectItem value="baseline">
-                    Inicio · {formatShortDate(baseline.created_at)}
-                  </SelectItem>
-                  {history
-                    .filter((entry) => entry.id !== baseline.id)
-                    .map((entry) => (
-                      <SelectItem key={entry.id} value={entry.id}>
-                        {formatShortDate(entry.created_at)}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
           {highlights && (
-            <div className="space-y-2 rounded-2xl border border-hairline bg-secondary p-4 text-sm text-forest">
+            <div className="space-y-2 rounded-lg border border-hairline bg-secondary p-4 text-sm text-forest">
               <p className="font-semibold">Al observar tu rueda</p>
               {highlights.lowest.length === LIFE_AREAS.length ? (
                 <p>Has dado la misma puntuación a todas las áreas. ¿Cuál te gustaría cuidar primero?</p>
@@ -439,10 +449,18 @@ export function LifeWheelClient({
             <h2 id="wheel-rate-title" className="sr-only">
               Valorar las ocho áreas de tu vida
             </h2>
+            <span
+              role="progressbar"
+              aria-label="Áreas valoradas"
+              aria-valuemin={0}
+              aria-valuemax={LIFE_AREAS.length}
+              aria-valuenow={rated.length}
+              className="sr-only"
+            />
 
             {/* Tira de progreso: ocho áreas a un toque */}
             <div
-              className="grid grid-cols-4 gap-1.5 sm:grid-cols-8"
+              className="grid grid-cols-8 gap-1 sm:gap-1.5"
               role="group"
               aria-label="Áreas de tu vida"
             >
@@ -708,16 +726,11 @@ export function LifeWheelClient({
                       ? "Evaluación guardada"
                       : "Guardar rueda · +30 XP"}
                 </Button>
-                {saved && (
-                  <Button variant="outline" className="min-h-11 rounded-xl" onClick={startNew}>
-                    <Plus size={16} /> Nueva
-                  </Button>
-                )}
               </div>
             </section>
           )}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }

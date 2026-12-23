@@ -92,7 +92,7 @@ const icons = {
   exercise: Pencil,
   audio: Headphones,
 };
-const selectClass = "w-full rounded-lg border bg-background p-2 text-sm";
+const selectClass = "w-full min-h-11 rounded-lg border border-input bg-card px-4 text-sm";
 
 function SortableItem({
   id,
@@ -122,7 +122,7 @@ function SortableItem({
         transition,
         opacity: isDragging ? 0.45 : 1,
       }}
-      className="relative rounded-xl border bg-card"
+      className="relative rounded-xl border border-hairline bg-card"
     >
       <div className="flex items-start gap-1 p-1.5 sm:gap-2 sm:p-4">
         <button
@@ -132,7 +132,7 @@ function SortableItem({
           {...listeners}
           disabled={disabled}
           aria-label={`Mover ${label}`}
-          className="mt-1 touch-none rounded-md p-2 text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-1 touch-none rounded-full p-2 text-muted-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
         >
           <GripVertical size={18} />
         </button>
@@ -207,9 +207,9 @@ export function CurriculumEditor({
   }
   return (
     <div className="space-y-5 pb-20 [overflow-wrap:anywhere] [&_button]:min-h-11 [&_button]:min-w-11">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary/5 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl">Diseña el recorrido</h2>
+          <h2 className="font-display text-2xl font-medium text-forest">Diseña el recorrido</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Alterna vídeos, lecturas y preguntas. Arrastra por el asa o usa sus teclas de espacio y
             flechas.
@@ -218,13 +218,14 @@ export function CurriculumEditor({
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
+            className="rounded-full px-5"
             disabled={pending || dirty}
             onClick={() => setDialog({ kind: "module" })}
           >
             <Plus size={16} /> Añadir módulo
           </Button>
           {dirty && (
-            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-end border-t bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">
+            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-end border-t border-hairline bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">
               <Button
                 disabled={pending}
                 onClick={() =>
@@ -268,22 +269,22 @@ export function CurriculumEditor({
               <SortableItem key={module.id} id={module.id} label={module.title} disabled={pending}>
                 <div className="mb-4 space-y-3">
                   <div>
-                    <p className="text-xsst text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Módulo {index + 1}
                     </p>
-                    <h3 className="text-lg font-semibold">{module.title}</h3>
+                    <h3 className="font-display text-2xl font-medium leading-tight text-forest">{module.title}</h3>
                     {module.description && (
                       <p className="text-sm text-muted-foreground">{module.description}</p>
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
-                    <Badge variant={module.is_published ? "default" : "outline"}>
+                    <Badge variant={module.is_published ? "success" : "secondary"}>
                       {module.is_published ? "Publicado" : "Borrador"}
                     </Badge>
                     {modules.length > 1 && (
                       <select
                         aria-label={`Mover módulo ${module.title} a una posición`}
-                        className="min-h-11 max-w-full rounded-xl border bg-card px-2 text-sm"
+                        className="max-w-full text-sm"
                         disabled={pending}
                         value=""
                         onChange={(event) =>
@@ -391,10 +392,10 @@ export function CurriculumEditor({
                             <div className="flex flex-wrap items-center gap-3">
                               <Icon size={18} className="text-primary-strong" />
                               <div className="min-w-0 flex-1">
-                                <p className="text-sm font-medium">
+                                <p className="font-semibold leading-snug text-forest">
                                   {lessonIndex + 1}. {lesson.title}
                                 </p>
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-sm text-muted-foreground">
                                   {types[lesson.content_type as keyof typeof types]} ·{" "}
                                   {lesson.is_published ? "Publicado" : "Borrador"}
                                 </p>
@@ -530,7 +531,7 @@ export function CurriculumEditor({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="mt-3"
+                  className="mt-3 min-h-11 rounded-full px-5"
                   disabled={pending || dirty}
                   onClick={() => setDialog({ kind: "lesson", moduleId: module.id })}
                 >
@@ -542,7 +543,7 @@ export function CurriculumEditor({
         </SortableContext>
       </DndContext>
       {!modules.length && (
-        <div className="rounded-xl border border-dashed p-12 text-center text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-input p-10 text-center text-muted-foreground">
           Crea el primer módulo para empezar a construir el recorrido.
         </div>
       )}

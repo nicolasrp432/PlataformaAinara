@@ -263,7 +263,7 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
             <div className="mt-7 grid gap-3 text-left sm:grid-cols-3" aria-label="Formas de empezar">
               {INTENTIONS.map(intention => (
                 <button key={intention.title} type="button" onClick={() => void sendMessage(intention.prompt)} className="group rounded-xl border border-border/80 bg-card p-4 text-left shadow-xs outline-none transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none">
-                  <span className="text-sm font-semiboldr text-primary">{intention.eyebrow}</span>
+                  <span className="text-sm font-semibold text-primary">{intention.eyebrow}</span>
                   <span className="mt-2 flex items-center justify-between gap-2 text-sm font-semibold text-foreground">{intention.title}<ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" /></span>
                   <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">{intention.description}</span>
                 </button>

@@ -33,11 +33,11 @@ export default async function ProfileSettingsPage() {
             <ArrowLeft className="w-4 h-4 mr-1.5" /> Volver al perfil
           </Link>
         </Button>
-        <h1 className="font-display text-3xl tracking-tight text-forest sm:text-4xl">
-          Ajustes de cuenta
+        <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight text-forest sm:text-5xl">
+          Ajustes
         </h1>
-        <p className="text-muted-foreground text-sm">
-          Personaliza tu experiencia y gestiona tu cuenta.
+        <p className="text-muted-foreground">
+          Quién te ve, qué te avisamos y cómo entras.
         </p>
       </div>
 

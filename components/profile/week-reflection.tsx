@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight, PenLine, Check } from "lucide-react"
+import { ArrowRight, Check } from "lucide-react"
 import { saveEmotionalRecord } from "@/lib/emotional/actions"
 
 const prompts = [
@@ -38,9 +38,8 @@ export function WeekReflection({ owner, period }: { owner: string; period: strin
     }
   }
   return (
-    <section id="revision" className="scroll-mt-24 space-y-4 rounded-3xl bg-[#eee9f9] p-5 sm:p-7">
-      <h2 className="flex items-center gap-2 font-display text-3xl">
-        <PenLine size={22} aria-hidden />
+    <section id="revision" className="scroll-mt-24 space-y-4 rounded-xl bg-[#F3EFFB] p-5 text-forest sm:p-8">
+      <h2 className="font-display text-2xl font-medium">
         Mi reflexión semanal
       </h2>
       <p className="text-sm">
@@ -54,7 +53,7 @@ export function WeekReflection({ owner, period }: { owner: string; period: strin
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#194d42] px-4 font-semibold text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-4 font-semibold text-white"
               href="/reflexion#momentos"
             >
               Ver mi diario <ArrowRight size={17} aria-hidden />
@@ -81,7 +80,7 @@ export function WeekReflection({ owner, period }: { owner: string; period: strin
                   choose(i)
                   warn("")
                 }}
-                className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold aria-pressed:bg-[#194d42] aria-pressed:text-white"
+                className="min-h-11 rounded-full bg-white px-4 text-sm font-semibold aria-pressed:bg-forest aria-pressed:text-white"
               >
                 {title}
                 {drafts[i]?.trim() ? " · borrador" : ""}
@@ -105,7 +104,7 @@ export function WeekReflection({ owner, period }: { owner: string; period: strin
               type="button"
               disabled={!text.trim() || saving}
               onClick={save}
-              className="min-h-12 rounded-full bg-[#194d42] px-5 font-semibold text-white disabled:opacity-60"
+              className="min-h-12 rounded-full bg-forest px-5 font-semibold text-white disabled:opacity-60"
             >
               {saving ? "Guardando…" : "Guardar reflexión en el diario"}
             </button>

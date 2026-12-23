@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
   [
-    "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5",
+    "inline-flex items-center gap-1 rounded-full px-2.5 py-1",
     "text-xs font-semibold leading-none",
     "border transition-colors duration-200",
     "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1",
@@ -18,11 +18,11 @@ const badgeVariants = cva(
 
         // Gray secondary
         secondary:
-          "border-border bg-secondary text-secondary-foreground",
+          "border-transparent bg-secondary text-muted-foreground",
 
         // Gold outline
         outline:
-          "border-primary/30 text-primary bg-transparent",
+          "border-hairline bg-transparent text-forest",
 
         // Destructive
         destructive:
@@ -30,11 +30,11 @@ const badgeVariants = cva(
 
         // Success
         success:
-          "border-transparent bg-success/15 text-success border-success/20",
+          "border-transparent bg-[#DDEFE0] text-success-strong",
 
         // Warning
         warning:
-          "border-transparent bg-warning/15 text-warning border-warning/20",
+          "border-transparent bg-[#FFF6DF] text-primary-strong",
 
         // Premium: gold gradient
         premium:

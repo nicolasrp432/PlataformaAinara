@@ -571,7 +571,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                             {isAuthorAdmin && (
                               <Badge
                                 variant="secondary"
-                                className="bg-primary/15 text-primary-strong border-none cursor-default py-0 px-1.5 h-4 text-xs font-semiboldr rounded-full"
+                                className="bg-primary/15 text-primary-strong border-none cursor-default py-0 px-1.5 h-4 text-xs font-semibold rounded-full"
                               >
                                 Guía
                               </Badge>
@@ -579,7 +579,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                             {isAuthorMentor && !isAuthorAdmin && (
                               <Badge
                                 variant="secondary"
-                                className="bg-success-soft text-success-strong border-none cursor-default py-0 px-1.5 h-4 text-xs font-semiboldr rounded-full"
+                                className="bg-success-soft text-success-strong border-none cursor-default py-0 px-1.5 h-4 text-xs font-semibold rounded-full"
                               >
                                 Mentoría
                               </Badge>

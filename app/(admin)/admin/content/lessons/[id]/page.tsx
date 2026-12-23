@@ -228,15 +228,15 @@ export default function LessonEditorPage() {
               {lesson.formation_title && <span>/</span>}
               <span>{lesson.module_title}</span>
             </div>
-            <h1 className="text-2xl text-foreground">
-              {isNew ? "Nueva Lección" : lesson.title || "Sin título"}
+            <h1>
+              {isNew ? "Nueva lección" : lesson.title || "Sin título"}
             </h1>
           </div>
         </div>
         <div className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-center gap-2 border-t bg-background px-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:static md:justify-start md:border-0 md:p-0 [&_a]:min-h-11 [&_button]:min-h-11">
           {dirty && <span className="hidden text-sm text-muted-foreground sm:inline">Sin guardar</span>}
           {!isNew && (
-            <Button variant="outline" size="sm" asChild className="px-3">
+            <Button variant="outline" asChild className="min-h-11 rounded-full px-5">
               <a
                 href={`/admin/content/lessons/${lessonId}/preview`}
                 target="_blank"
@@ -247,22 +247,22 @@ export default function LessonEditorPage() {
               </a>
             </Button>
           )}
-          <Button onClick={handleSave} disabled={saving || isNew}>
+          <Button className="min-h-11 rounded-full px-5" onClick={handleSave} disabled={saving || isNew}>
             <Save className="hidden size-4 sm:block" />
-            {saving ? "Guardando..." : "Guardar"}
+            {saving ? "Guardando…" : "Guardar"}
           </Button>
         </div>
       </div>
 
       {saveError && (
-        <div role="alert" className="px-4 py-3 bg-destructive/10 border border-destructive/20 rounded-lg text-sm text-destructive">
+        <div role="alert" className="px-4 py-3 rounded-lg bg-danger-soft text-sm text-danger-strong">
           {saveError}
         </div>
       )}
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid h-auto w-full grid-cols-2 sm:grid-cols-4 [&_button]:min-h-11">
+        <TabsList>
           <TabsTrigger value="details">Detalles</TabsTrigger>
           <TabsTrigger value="video">Multimedia</TabsTrigger>
           <TabsTrigger value="resources">Recursos</TabsTrigger>
@@ -273,7 +273,7 @@ export default function LessonEditorPage() {
         <TabsContent value="details" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Información de la Lección</CardTitle>
+              <CardTitle>Información de la lección</CardTitle>
               <CardDescription>
                 Configura el título y descripción de esta lección
               </CardDescription>
@@ -313,7 +313,7 @@ export default function LessonEditorPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="content-type">Tipo de Contenido</Label>
+                  <Label htmlFor="content-type">Tipo de contenido</Label>
                   <Select
                     value={lesson.content_type}
                     onValueChange={(value) =>
@@ -330,13 +330,13 @@ export default function LessonEditorPage() {
                       <SelectItem value="video">
                         <div className="flex items-center gap-2">
                           <Video className="h-4 w-4" />
-                          Video
+                          Vídeo
                         </div>
                       </SelectItem>
                       <SelectItem value="text">
                         <div className="flex items-center gap-2">
                           <FileText className="h-4 w-4" />
-                          Texto/Artículo
+                          Lectura
                         </div>
                       </SelectItem>
                       <SelectItem value="audio">
@@ -348,7 +348,7 @@ export default function LessonEditorPage() {
                       <SelectItem value="exercise">
                         <div className="flex items-center gap-2">
                           <Pencil className="h-4 w-4" />
-                          Ejercicio Práctico
+                          Ejercicio
                         </div>
                       </SelectItem>
                       <SelectItem value="quiz">
@@ -362,7 +362,7 @@ export default function LessonEditorPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="xp">XP Recompensa</Label>
+                  <Label htmlFor="xp">Recompensa (XP)</Label>
                   <Input
                     id="xp" min={0} max={10000}
                     type="number"
@@ -379,7 +379,7 @@ export default function LessonEditorPage() {
 
               {/* Exercise instructions — visible only when content_type is exercise */}
               {["exercise", "text"].includes(lesson.content_type) && (
-                <div className="space-y-2 border-t border-border/50 pt-4">
+                <div className="space-y-2 border-t border-hairline pt-4">
                   <Label htmlFor="transcript">
                     <Pencil className="h-4 w-4 inline mr-1" />
                     {lesson.content_type === "text"
@@ -403,7 +403,7 @@ export default function LessonEditorPage() {
                 </div>
               )}
               {lesson.content_type === "quiz" && (
-                <div className="rounded-xl border p-4">
+                <div className="rounded-lg bg-secondary p-4">
                   <p className="mb-3 text-sm text-muted-foreground">
                     Guarda el tipo de contenido antes de configurar las
                     preguntas.
@@ -425,8 +425,7 @@ export default function LessonEditorPage() {
             <CardHeader>
               <CardTitle>Multimedia de la lección</CardTitle>
               <CardDescription>
-                Sube el video directamente a Cloudflare Stream. MP4, MOV o WebM
-                hasta 5GB.
+                Sube el vídeo desde aquí. MP4, MOV o WebM, hasta 5 GB.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -442,7 +441,7 @@ export default function LessonEditorPage() {
                   });
                 }}
                 onUploadError={(err) =>
-                  setSaveError(`Error de video: ${err.message}`)
+                  setSaveError(`Error de vídeo: ${err.message}`)
                 }
               />
             </CardContent>
@@ -505,7 +504,7 @@ export default function LessonEditorPage() {
         <TabsContent value="resources" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Materiales Complementarios</CardTitle>
+              <CardTitle>Materiales complementarios</CardTitle>
               <CardDescription>
                 Agrega archivos descargables, enlaces o recursos adicionales
               </CardDescription>
@@ -523,14 +522,14 @@ export default function LessonEditorPage() {
         <TabsContent value="settings" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Configuración de Acceso</CardTitle>
+              <CardTitle>Acceso</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <Label htmlFor="free">Lección Gratuita</Label>
+                  <Label htmlFor="free">Lección gratuita</Label>
                   <p className="text-sm text-muted-foreground">
-                    Permite acceso sin inscripcion (preview del contenido)
+                    Se puede ver sin suscripción, como muestra.
                   </p>
                 </div>
                 <Switch
@@ -542,9 +541,9 @@ export default function LessonEditorPage() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <Label htmlFor="published">Publicar Lección</Label>
+                  <Label htmlFor="published">Publicar lección</Label>
                   <p className="text-sm text-muted-foreground">
                     Hacer visible esta lección a los estudiantes
                   </p>
@@ -561,10 +560,10 @@ export default function LessonEditorPage() {
           </Card>
 
           {!isNew && (
-            <Card className="border-destructive">
+            <Card className="border-danger-border">
               <CardHeader>
-                <CardTitle className="text-destructive">
-                  Zona de Peligro
+                <CardTitle>
+                  Eliminar la lección
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -596,7 +595,7 @@ export default function LessonEditorPage() {
                   }}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
-                  Eliminar Lección
+                  Eliminar lección
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
                   Esta acción elimina también las preguntas y el progreso

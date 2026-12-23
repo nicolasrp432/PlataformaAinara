@@ -216,7 +216,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
       {isEmpty && !requestPending && !requestSent && (
         <form onSubmit={handleCustomRequest} className="space-y-4">
           <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 space-y-2">
-            <div className="flex items-center gap-2 text-primary-strong font-semibold text-xsr">
+            <div className="flex items-center gap-2 text-primary-strong font-semibold text-xs">
               <Sparkles className="w-4 h-4" />
               <span>Solicitar sesión</span>
             </div>
@@ -288,7 +288,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
         <div className="space-y-5">
           {/* Step 1: Date selection */}
           <div className="space-y-2">
-            <h3 className="text-sm font-semiboldr text-muted-foreground">
+            <h3 className="text-sm font-semibold text-muted-foreground">
               1. Selecciona el día
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -326,7 +326,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
           {/* Step 2: Time slot */}
           {selectedDate && (
             <div className="space-y-2">
-              <h3 className="text-sm font-semiboldr text-muted-foreground">
+              <h3 className="text-sm font-semibold text-muted-foreground">
                 2. Selecciona la hora
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -358,7 +358,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
           {/* Step 3: Notes */}
           {selectedSlot && (
             <div className="space-y-1.5">
-              <h3 className="text-sm font-semiboldr text-muted-foreground">
+              <h3 className="text-sm font-semibold text-muted-foreground">
                 3. ¿Qué te gustaría trabajar? (opcional)
               </h3>
               <Textarea

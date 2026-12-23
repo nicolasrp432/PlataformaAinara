@@ -24,7 +24,7 @@ export function GardenBadges({ progress }: { progress: SkillProgress[] }) {
   return (
     <section
       aria-label="Distintivos privados"
-      className="space-y-4 rounded-xl bg-[#eee9f9] p-5 text-forest sm:p-6"
+      className="space-y-4 rounded-xl bg-[#F3EFFB] p-5 text-forest sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={subheading}>Distintivos privados</h2>
@@ -173,7 +173,7 @@ export function GardenPlant({
 export function QuestGarden({ progress }: { progress: SkillProgress[] | null }) {
   const { started, blooming, reviewed } = gardenSummary(progress ?? [])
   return (
-    <section className="space-y-3 rounded-3xl border border-hairline bg-[#fffdf9] p-5 text-forest">
+    <section className="ainara-panel space-y-5 text-forest">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className={subheading}>Tu jardín de habilidades</h2>

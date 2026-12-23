@@ -109,7 +109,7 @@ export default async function TabernaPage({ searchParams }: { searchParams: Prom
           </div>
           <div className="flex items-center gap-2 sm:gap-6">
             <div className="space-y-2">
-              <p className="text-sm font-semiboldst">Práctica en círculo</p>
+              <p className="text-sm font-semibold">Práctica en círculo</p>
               <h1 className="font-display text-3xl leading-tight sm:text-4xl">{experience.title}</h1>
               <p className="leading-relaxed">{experience.exercise}</p>
             </div>
@@ -186,7 +186,7 @@ export default async function TabernaPage({ searchParams }: { searchParams: Prom
           <p className="mitra-eyebrow">Comunidad</p>
           <h1 className="mb-2 mt-2 font-display text-4xl font-medium leading-[1.05] tracking-tight text-forest sm:text-5xl">Círculos</h1>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">Lee a tu ritmo, pide apoyo o comparte cómo te fue al practicar.</p>
-          <WhyVideo id="comunidad" className="mt-2" />
+          <WhyVideo id="comunidad" className="mt-4" />
         </div>
         <Image src={`/mitra/${skill ? skills[skill].art : 10}.webp`} width={180} height={180} alt="" className="w-16 shrink-0 mix-blend-multiply sm:w-24" />
       </header>

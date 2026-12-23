@@ -47,9 +47,9 @@ export function TestimonialUploadForm() {
 
   if (saved) {
     return (
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6">
-        <CheckCircle2 className="mb-3 h-7 w-7 text-emerald-600" />
-        <h2 className="">Testimonio guardado para revisión</h2>
+      <div className="rounded-lg bg-[#DDEFE0] p-6">
+        <CheckCircle2 className="mb-3 h-7 w-7 text-success-strong" />
+        <h2 className="font-display text-2xl font-medium text-forest">Testimonio guardado para revisión</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           No se publicará automáticamente. Solicita revisión jurídica antes de aprobarlo,
           especialmente si menciona salud mental, diagnósticos, tratamientos o resultados personales.
@@ -60,7 +60,7 @@ export function TestimonialUploadForm() {
 
   return (
     <form action={submit} className="space-y-7">
-      <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+      <div className="rounded-lg bg-[#FFF6DF] p-5 text-sm text-forest">
         <p className="flex gap-2 font-semibold"><AlertTriangle className="h-5 w-5 shrink-0" /> Revisión jurídica obligatoria antes de publicar</p>
         <p className="mt-2">Todo envío queda pendiente de moderación. Extrema la revisión si contiene categorías especiales de datos o afirmaciones sobre resultados.</p>
       </div>
@@ -75,14 +75,14 @@ export function TestimonialUploadForm() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="audience">Audiencia autorizada</Label>
-        <select id="audience" name="audience" defaultValue="private_review" className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+        <select id="audience" name="audience" defaultValue="private_review" className="w-full">
           <option value="private_review">Solo revisión interna</option>
           <option value="registered_users">Personas registradas</option>
           <option value="public_web">Web pública y redes propias</option>
         </select>
       </div>
 
-      <label className="flex items-start gap-3 rounded-lg border p-4 text-sm">
+      <label className="flex items-start gap-3 rounded-lg border border-hairline p-4 text-sm">
         <input type="checkbox" checked={isThirdParty} onChange={(event) => setIsThirdParty(event.target.checked)} className="mt-1 h-4 w-4" />
         <span><strong>Subo el vídeo en nombre de otra persona.</strong> Solo puede hacerlo una persona administradora que haya comprobado una autorización escrita específica.</span>
       </label>
@@ -100,7 +100,7 @@ export function TestimonialUploadForm() {
         </div>
       )}
 
-      <label className="flex items-start gap-3 rounded-lg border-2 border-primary/30 p-4 text-sm">
+      <label className="flex items-start gap-3 rounded-lg border border-primary p-4 text-sm">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4" />
         <span>
           <strong>Consentimiento específico (obligatorio y no preseleccionado).</strong>{" "}
@@ -114,7 +114,7 @@ export function TestimonialUploadForm() {
       <VideoUploader uploadPurpose="community_testimonial" disabled={!consent} onUploadComplete={setVideo} onUploadError={(uploadError) => setError(uploadError.message)} />
       {!consent && <p className="text-sm text-muted-foreground">Marca el consentimiento específico para habilitar la subida.</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" disabled={!consent || !video || pending}>{pending ? "Guardando…" : "Guardar para moderación"}</Button>
+      <Button type="submit" className="min-h-11 rounded-full px-5" disabled={!consent || !video || pending}>{pending ? "Guardando…" : "Guardar para moderación"}</Button>
     </form>
   )
 }

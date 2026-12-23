@@ -27,8 +27,8 @@ export function ReportActions({ id, date, reason, available }: {
   }
   return (
     <div className="flex flex-wrap gap-2">
-      <Button className="min-h-11" disabled={pending} onClick={() => review()}>Cerrar aviso</Button>
-      {available && <Button variant="outline" className="min-h-11 text-destructive" disabled={pending} onClick={() => review(true)}>Eliminar contenido</Button>}
+      <Button className="min-h-11 rounded-full px-5" disabled={pending} onClick={() => review()}>Cerrar aviso</Button>
+      {available && <Button variant="outline" className="min-h-11 rounded-full px-5 text-danger-strong" disabled={pending} onClick={() => review(true)}>Eliminar contenido</Button>}
     </div>
   )
 }

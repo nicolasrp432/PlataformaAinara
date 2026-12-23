@@ -7,6 +7,7 @@ export interface FormationSummary {
   title: string;
   slug: string;
   description: string | null;
+  thumbnail_url: string | null;
   difficulty: string;
   duration_minutes: number;
   is_published: boolean;
@@ -28,7 +29,7 @@ export async function getFormations(
   let query = supabase
     .from('formations')
     .select(`
-      id,title,slug,description,difficulty,duration_minutes,is_published,is_premium,created_at,
+      id,title,slug,description,thumbnail_url,difficulty,duration_minutes,is_published,is_premium,created_at,
       modules(is_published,lessons(is_published))
     `)
     .order('created_at', { ascending: false });

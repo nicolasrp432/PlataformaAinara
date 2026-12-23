@@ -82,7 +82,7 @@ export default async function CoachPage({
         <h1 className="pb-2 font-display text-[clamp(1.45rem,7vw,2rem)] tracking-tight sm:text-4xl">
           Entrenador emocional
         </h1>
-        <WhyVideo id="entrenador" className="-mt-3" />
+        <WhyVideo id="entrenador" />
         <PracticeShortcuts
           name="Entrenador"
           items={[
@@ -132,7 +132,7 @@ export default async function CoachPage({
           <div className="absolute inset-0 bg-gradient-to-t from-[#fff0ce] via-[#fff0ce]/45 to-transparent md:hidden" />
         </div>
         <div className="space-y-3 p-4 sm:p-6 md:w-[60%] lg:p-7">
-          <div className="flex max-w-[60%] items-center gap-2 text-sm font-semiboldr">
+          <div className="flex max-w-[60%] items-center gap-2 text-sm font-semibold">
             <Sun size={18} aria-hidden />
             {pace.label}
           </div>

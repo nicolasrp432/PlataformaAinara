@@ -13,7 +13,7 @@ export function IssueCertificateForm({
   const router = useRouter();
   return (
     <form
-      className="space-y-3 rounded-xl border bg-card p-5"
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         const value = String(
@@ -34,17 +34,12 @@ export function IssueCertificateForm({
         });
       }}
     >
-      <h2 className="">Recuperar un certificado pendiente</h2>
-      <p className="text-sm text-muted-foreground">
-        Comprueba de nuevo la finalización y emite el certificado si falta. No
-        duplica certificados existentes.
-      </p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <select
           name="enrollment"
           required
           aria-label="Alumno y formación completada"
-          className="min-h-11 min-w-0 w-full sm:flex-1 rounded-lg border bg-background p-2 text-sm"
+          className="min-w-0 w-full sm:flex-1"
           defaultValue=""
         >
           <option value="" disabled>
@@ -59,7 +54,7 @@ export function IssueCertificateForm({
             </option>
           ))}
         </select>
-        <Button disabled={pending || !enrollments.length}>
+        <Button className="min-h-11 rounded-full px-5" disabled={pending || !enrollments.length}>
           {pending ? "Comprobando…" : "Comprobar y emitir"}
         </Button>
       </div>

@@ -1,24 +1,13 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
-import { motion } from "framer-motion"
-import {
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  ListChecks,
-  Flame,
-  GraduationCap,
-  PenLine,
-  PieChart,
-  Trophy,
-  Users,
-} from "lucide-react"
-import { Progress } from "@/components/ui/progress"
-import { Badge } from "@/components/ui/badge"
+import { ArrowRight, Check, PieChart } from "lucide-react"
+import { LevelRing, levelProgress } from "@/components/ui/level-ring"
+import { StreakPlant, streakGoal } from "@/components/ui/streak-plant"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { WeekColumns } from "@/components/ui/week-columns"
 import { cn } from "@/lib/utils"
-import { SPRING_UI } from "@/lib/motion"
 import { computeAchievements } from "@/lib/achievements"
 import { AchievementCard } from "@/components/achievements/achievement-badge"
 import { QuestGarden } from "@/components/practice/garden"
@@ -30,32 +19,16 @@ import type { QuestData } from "@/lib/data-access"
 interface QuestClientProps {
   questData: QuestData
   progress: SkillProgress[] | null
+  weeklyXp: number[] | null
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06 },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: SPRING_UI },
-}
-
-export function QuestClient({ questData, progress }: QuestClientProps) {
+export function QuestClient({ questData, progress, weeklyXp }: QuestClientProps) {
   const { state: storeState } = useUserStore()
 
   // Usar el valor más reciente entre servidor y store cliente tras acciones recientes
   const xp = Math.max(questData.xp, storeState.xp)
   const level = Math.max(questData.level, storeState.level)
   const streakDays = Math.max(questData.streakDays, storeState.streakDays)
-
-  const xpInLevel = xp % 500
-  const xpNeeded = 500
-  const progressPercent = Math.round((xpInLevel / xpNeeded) * 100)
 
   const focusArea = questData.latestWheel
     ? (LIFE_AREAS.find((a) => a.key === questData.latestWheel?.focus) ?? null)
@@ -80,8 +53,7 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
       xpLabel: "+25 XP",
       done: questData.todayHasJournal,
       doneLabel: earned("daily_reflection"),
-      icon: PenLine,
-      accent: "bg-amber-500/12 text-amber-800 dark:text-amber-300",
+      art: 7,
     },
     {
       id: "lesson",
@@ -98,27 +70,24 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
       xpLabel: "XP según la clase",
       done: questData.todayHasLesson,
       doneLabel: earned("lesson"),
-      icon: GraduationCap,
-      accent: "bg-sky-500/12 text-sky-800 dark:text-sky-300",
+      art: 6,
     },
     {
       id: "community",
       title: "Comunidad",
       subtitle: questData.todayHasCommunityPost
-        ? "Ya compartiste hoy en La Taberna."
-        : "Comparte una idea, pregunta o gratitud en La Taberna.",
+        ? "Ya compartiste hoy en Círculos."
+        : "Comparte una idea, pregunta o gratitud en Círculos.",
       href: "/taberna",
       cta: questData.todayHasCommunityPost ? "Entrar" : "Participar",
       xpLabel: "+20 XP",
       done: questData.todayHasCommunityPost,
       doneLabel: earned("community_reflection"),
-      icon: Users,
-      accent: "bg-violet-500/12 text-violet-800 dark:text-violet-300",
+      art: 10,
     },
   ]
 
   const completedTodayCount = routineSteps.filter((step) => step.done).length
-  const routinePercent = Math.round((completedTodayCount / routineSteps.length) * 100)
 
   // ── Logros reales derivados de la base de datos ────────────────────────
   const achievements = computeAchievements({
@@ -138,260 +107,120 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
           : "/library"
   const unlockedCount = achievements.filter((a) => a.unlocked).length
 
+  const weekTotal = weeklyXp?.reduce((sum, value) => sum + value, 0) ?? 0
+  const tab =
+    "min-h-11 rounded-none border-b-2 border-transparent bg-transparent px-0 text-base font-medium text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-forest data-[state=active]:shadow-none"
+
   return (
-    <div className="space-y-8 max-w-4xl mx-auto pb-14 relative [overflow-wrap:anywhere]">
-      {/* ── CABECERA COMPACTA + PROGRESO REAL ─────────────────────────── */}
-      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 rounded-3xl border border-border/75 bg-card/85 p-5 sm:p-6 shadow-xs">
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/12 text-primary-strong">
-              <Trophy className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground leading-tight">
-                Rutina e insignias
-              </h1>
-              <p className="text-xs text-muted-foreground">La actividad diaria se registra en UTC.</p>
-            </div>
-          </div>
+    <div className="mx-auto max-w-5xl space-y-5 pb-14 text-forest [overflow-wrap:anywhere] sm:space-y-6">
+      <header>
+        <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">
+          Rutina e insignias
+        </h1>
+        <p className="mt-2 text-muted-foreground">Lo que llevas hecho y lo que tienes a mano.</p>
+      </header>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/80 px-3 py-1 text-xs font-medium text-foreground">
-              <Flame className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-              {streakDays} {streakDays === 1 ? "día" : "días"} de racha de actividad
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/80 px-3 py-1 text-xs font-medium text-foreground">
-              <Award className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
-              {unlockedCount}/{achievements.length} insignias
-            </span>
-          </div>
-        </div>
-
-        {/* Anillo de nivel y XP */}
-        <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-background/80 p-3.5 sm:px-4 shrink-0">
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-secondary/70 shrink-0">
-            <div className="text-center">
-              <span className="block text-sm font-semiboldr text-muted-foreground">
-                Nivel
-              </span>
-              <span className="block text-lg font-semibold leading-none text-foreground tabular-nums">
-                {level}
-              </span>
-            </div>
-            <svg className="absolute inset-0 h-16 w-16 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
-              <circle
-                cx="16"
-                cy="16"
-                r="14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                className="text-primary/15"
-              />
-              <motion.circle
-                cx="16"
-                cy="16"
-                r="14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeDasharray={`${2 * Math.PI * 14}`}
-                initial={{ strokeDashoffset: 2 * Math.PI * 14 }}
-                animate={{
-                  strokeDashoffset: 2 * Math.PI * 14 * (1 - progressPercent / 100),
-                }}
-                transition={{ duration: 0.9, ease: "easeOut" }}
-                strokeLinecap="round"
-                className="text-primary"
-              />
-            </svg>
-          </div>
-
-          <div className="min-w-0 flex-1 space-y-1.5 sm:min-w-[140px]">
-            <div className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="font-semibold text-foreground tabular-nums">
-                {xp.toLocaleString("es-ES")} XP
-              </span>
-              <span className="text-[11px] font-semibold text-primary-strong tabular-nums">
-                {progressPercent}%
-              </span>
-            </div>
-            <Progress
-              aria-label="Progreso de nivel"
-              value={progressPercent}
-              className="h-1.5 bg-primary/15"
-            />
-            <p className="text-[11px] text-muted-foreground tabular-nums">
-              Faltan {xpNeeded - xpInLevel} XP para nivel {level + 1}
+      <div className="grid gap-4 md:grid-cols-2 sm:gap-5">
+        <section className="ainara-panel flex flex-col" aria-labelledby="quest-level">
+          <h2 id="quest-level" className="font-display text-2xl font-medium">Tu nivel</h2>
+          <div className="my-4 flex items-center gap-5">
+            <LevelRing level={level} xp={xp} />
+            <p className="text-muted-foreground">
+              <strong className="block font-display text-3xl font-medium text-forest">{xp.toLocaleString("es-ES")} XP</strong>
+              Faltan {levelProgress(xp).left} para el nivel {level + 1}.
             </p>
           </div>
-        </div>
-      </header>
-      <QuestGarden progress={progress} />
+          <div className="mt-auto flex items-center gap-4 border-t border-hairline pt-4">
+            <StreakPlant days={streakDays} className="size-14" />
+            <p className="text-sm text-muted-foreground">
+              <strong className="block font-display text-lg font-medium text-forest">
+                {streakDays ? `${streakDays} ${streakDays === 1 ? "día activo" : "días activos"}` : "Sin racha todavía"}
+              </strong>
+              {streakDays ? `Próxima meta: ${streakGoal(streakDays).goal} días.` : "Una actividad al día la hace crecer."}
+            </p>
+          </div>
+        </section>
+        <section className="ainara-panel flex flex-col" aria-labelledby="quest-week">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="quest-week" className="font-display text-2xl font-medium">Tu semana</h2>
+            {weeklyXp && <span className="text-sm text-muted-foreground">{weekTotal} XP</span>}
+          </div>
+          <div className="mt-auto pt-6">
+            {!weeklyXp ? (
+              <p role="status" className="text-muted-foreground">No se pudo cargar tu semana.</p>
+            ) : (
+              <WeekColumns values={weeklyXp} unit="XP" today={(new Date().getUTCDay() + 6) % 7} />
+            )}
+          </div>
+        </section>
+      </div>
 
-      {/* ── PESTAÑAS: RUTINA DE HOY / INSIGNIAS ───────────────────────── */}
-      <Tabs defaultValue="routine" className="space-y-6">
-        <TabsList className="bg-muted/60 p-1 rounded-full h-auto w-full max-w-sm mx-auto flex">
-          <TabsTrigger
-            value="routine"
-            className="rounded-full min-h-11 whitespace-normal px-1 py-2 flex-1 data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold text-xs sm:text-sm gap-1.5"
-          >
-            <ListChecks className="hidden sm:block w-4 h-4" aria-hidden="true" />
-            Hoy ({completedTodayCount}/{routineSteps.length})
-          </TabsTrigger>
-          <TabsTrigger
-            value="badges"
-            className="rounded-full min-h-11 whitespace-normal px-1 py-2 flex-1 data-[state=active]:bg-background data-[state=active]:shadow-xs font-semibold text-xs sm:text-sm gap-1.5"
-          >
-            <Award className="hidden sm:block w-4 h-4" aria-hidden="true" />
-            Insignias ({unlockedCount}/{achievements.length})
-          </TabsTrigger>
+      <Tabs defaultValue="routine">
+        <TabsList aria-label="Secciones" className="mb-5 flex h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b border-hairline bg-transparent p-0">
+          <TabsTrigger value="routine" className={tab}>Hoy · {completedTodayCount}/{routineSteps.length}</TabsTrigger>
+          <TabsTrigger value="badges" className={tab}>Insignias · {unlockedCount}/{achievements.length}</TabsTrigger>
+          <TabsTrigger value="garden" className={tab}>Mi jardín</TabsTrigger>
         </TabsList>
 
-        {/* ── TAB 1: RUTINA ADAPTADA ─────────────────────────────────── */}
-        <TabsContent value="routine" className="space-y-4 outline-none focus:ring-0">
-          <div className="rounded-2xl border border-border/70 bg-card/75 px-4 py-3 flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-foreground">
-                {completedTodayCount === routineSteps.length
-                  ? "Rutina completada hoy"
-                  : `${completedTodayCount} de ${routineSteps.length} hábitos completados`}
-              </p>
-            </div>
-            <div className="flex items-center gap-2.5 w-28 sm:w-52 shrink-0">
-              <Progress aria-label="Rutina de hoy" value={routinePercent} className="h-2 bg-primary/15" />
-              <span className="text-xs font-semibold whitespace-nowrap text-primary-strong tabular-nums">{routinePercent} %</span>
-            </div>
-          </div>
-
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className="grid gap-3.5 xl:grid-cols-3"
-          >
-            {routineSteps.map((step) => {
-              const Icon = step.icon
-              return (
-                <motion.div key={step.id} variants={itemVariants}>
-                  <Link
-                    href={step.href}
-                    className={cn(
-                      "group flex h-full flex-col justify-between gap-4 rounded-2xl border p-4 sm:p-5 transition-all duration-200",
-                      step.done
-                        ? "border-success/35 bg-success-soft/20 hover:border-success/55"
-                        : "border-border/80 bg-card/90 hover:border-primary/45 hover:shadow-sm",
-                    )}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div
-                          className={cn(
-                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105",
-                            step.done ? "bg-success-solid text-white" : step.accent,
-                          )}
-                        >
-                          {step.done ? (
-                            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                          ) : (
-                            <Icon className="h-5 w-5" aria-hidden="true" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <h2 className="text-sm sm:text-base font-semibold text-foreground leading-snug break-words">
-                            {step.title}
-                          </h2>
-                          <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                            {step.subtitle}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-border/40">
-                      {step.done ? (
-                        <Badge
-                          variant="secondary"
-                          className="rounded-full bg-success-soft text-success-strong border-none px-2.5 py-0.5 text-[11px] font-semibold"
-                        >
-                          {step.doneLabel}
-                        </Badge>
-                      ) : (
-                        <Badge
-                          variant="secondary"
-                          className="rounded-full bg-primary/12 text-primary-strong border-none px-2.5 py-0.5 text-[11px] font-semibold"
-                        >
-                          {step.xpLabel}
-                        </Badge>
-                      )}
-
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary-strong group-hover:translate-x-0.5 transition-transform">
-                        {step.cta}
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </Link>
-                </motion.div>
-              )
-            })}
-          </motion.div>
-          <section className="rounded-2xl border bg-card p-5">
-            <h2 className="ainara-eyebrow">
-              <PieChart size={16} aria-hidden /> Seguimiento
-            </h2>
-            <h3 className="font-display text-2xl">Rueda de la Vida{focusArea && ` · ${focusArea.label}`}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {review
-                ? `Revisión recomendada el ${review.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. `
-                : "Evalúa tus ocho áreas y elige una prioridad. Puedes revisar tu evolución cada dos semanas. "}
-              {questData.todayXp?.life_wheel ? earned("life_wheel") : ""}
-            </p>
-            <Link
-              href="/rueda-de-la-vida"
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-strong"
-            >
-              {review ? "Revisar mi rueda" : "Empezar"} <ArrowRight size={16} aria-hidden />
-            </Link>
-          </section>
+        <TabsContent value="routine" className="mt-0">
+          <ul className="ainara-panel !p-2 sm:!p-3">
+            {routineSteps.map((step) => (
+              <li key={step.id}>
+                <Link href={step.href} className="group flex items-center gap-4 rounded-xl p-3 transition-colors hover:bg-secondary sm:p-4">
+                  <span className={cn("grid size-14 shrink-0 place-items-center rounded-full", step.done ? "bg-[#DDEFE0]" : "bg-secondary")}>
+                    {step.done ? <Check className="size-6 text-success-strong" strokeWidth={2.4} aria-label="Hecho" /> : <Image unoptimized src={`/mitra/${step.art}.webp`} alt="" width={48} height={48} className="size-11 object-contain mix-blend-multiply" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block font-semibold leading-snug">{step.title}</strong>
+                    <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{step.subtitle}</span>
+                    <span className={cn("mt-1 block text-xs font-semibold", step.done ? "text-success-strong" : "text-primary-strong")}>{step.done ? step.doneLabel : step.xpLabel}</span>
+                  </span>
+                  <span className="hidden shrink-0 text-sm font-semibold sm:block">{step.cta}</span>
+                  <ArrowRight size={17} aria-hidden className="shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/rueda-de-la-vida" className="group flex items-center gap-4 rounded-xl p-3 transition-colors hover:bg-secondary sm:p-4">
+                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-secondary"><PieChart className="size-6" strokeWidth={1.7} aria-hidden /></span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block font-semibold leading-snug">Rueda de la vida{focusArea && ` · ${focusArea.label}`}</strong>
+                  <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">
+                    {review
+                      ? `Conviene revisarla el ${review.toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" })}.`
+                      : "Puntúa ocho áreas y elige una prioridad."}
+                    {questData.todayXp?.life_wheel ? ` ${earned("life_wheel")}` : ""}
+                  </span>
+                </span>
+                <span className="hidden shrink-0 text-sm font-semibold sm:block">{review ? "Revisar" : "Empezar"}</span>
+                <ArrowRight size={17} aria-hidden className="shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          </ul>
+          <p className="mt-3 text-sm text-muted-foreground">El día empieza a las 00:00 UTC.</p>
         </TabsContent>
 
-        {/* ── TAB 2: INSIGNIAS REALES ────────────────────────────────── */}
-        <TabsContent value="badges" className="space-y-5 outline-none focus:ring-0">
+        <TabsContent value="badges" className="mt-0 space-y-5">
           {nextBadge && (
-            <Link
-              href={badgeAction}
-              className="block rounded-2xl border border-primary/40 bg-primary/10 p-5 hover:bg-secondary"
-            >
-              <p className="ainara-eyebrow">Siguiente insignia</p>
-              <h2 className="font-display text-2xl">{nextBadge.title}</h2>
-              <p className="mt-1 text-sm">{nextBadge.requirement}</p>
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary-strong">
-                Ir a{" "}
-                {
-                  {
-                    "/library": "Cursos",
-                    "/reflexion": "Diario",
-                    "/taberna": "Comunidad",
-                    "/rueda-de-la-vida": "Rueda de la Vida",
-                  }[badgeAction]
-                }
-                <ArrowRight size={16} aria-hidden />
-              </p>
+            <Link href={badgeAction} className="group flex items-center gap-4 rounded-xl bg-[#FFF6DF] p-5 transition-colors hover:bg-[#FFEFC4] sm:p-6">
+              <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-primary bg-card text-primary-strong"><nextBadge.icon className="size-6" aria-hidden /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm text-muted-foreground">Tu siguiente insignia</span>
+                <strong className="block font-display text-xl font-medium">{nextBadge.title}</strong>
+                <span className="block text-sm">{nextBadge.requirement}</span>
+              </span>
+              <ArrowRight size={18} aria-hidden className="shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
             </Link>
           )}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          >
+          <ul className="ainara-panel grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
             {achievements.map((ach) => (
-              <motion.div key={ach.id} variants={itemVariants} whileHover={{ y: -3 }}>
-                <AchievementCard achievement={ach} />
-              </motion.div>
+              <li key={ach.id}><AchievementCard achievement={ach} /></li>
             ))}
-          </motion.div>
+          </ul>
+        </TabsContent>
+
+        <TabsContent value="garden" className="mt-0">
+          <QuestGarden progress={progress} />
         </TabsContent>
       </Tabs>
     </div>

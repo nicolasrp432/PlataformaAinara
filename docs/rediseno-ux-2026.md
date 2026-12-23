@@ -123,3 +123,17 @@ Problema común: todo se mostraba a la vez y con el mismo peso.
 - **Academia, portada**: clase en marcha a gran formato, después cursos y al final prácticas. Buscador y filtros
   aparecen con más de seis cursos.
 - **Academia, ficha de curso**: cabecera inmersiva con el mismo fondo que el visor; temario y descripción en dos columnas.
+
+## Tercera pasada: la rueda primero, menos texto y administración (23-12-2026)
+
+- **Rueda de la vida**: si ya hay una rueda, es lo primero que se ve, también en móvil; las áreas, el paso y los
+  cambios van debajo. Sin rueda se enseña un ejemplo y «Crea tu primera rueda en dos minutos». Valorar es un modo aparte.
+- **Racha**: una planta que crece con los días y dice cuál es la próxima meta (`components/ui/streak-plant.tsx`).
+- **Vídeos por herramienta**: tarjeta con fotograma, duración y título en vez de un enlace de texto
+  (`components/video/why-video.tsx`). El reproductor no cambia.
+- **Hoy**: tras la primera pantalla quedan tres bloques: el camino de hoy (tres pasos), la semana y lo que se está cuidando.
+- **Progreso**: gráficas propias, sin librería, con etiquetas directas y texto para lector de pantalla.
+- **Perfiles**: misma cabecera en el propio y el público; «Resumen» es la pestaña inicial.
+- **Administración**: el resumen empieza por «Pendiente de ti». Cabeceras, pestañas, estados vacíos y gráficas
+  compartidos en `components/admin/{page-header,empty,charts}.tsx`.
+- **Portadas sin imagen**: ilustración de fieltro sobre un fondo claro, estable por curso.

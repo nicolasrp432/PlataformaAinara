@@ -139,7 +139,7 @@ export function Itinerary({
   return (
     <>
       <header className="space-y-2 rounded-xl bg-gradient-to-br from-[#dfeee0] to-[#f7f4df] p-5 sm:p-6">
-        <p className="flex items-center gap-2 text-sm font-semiboldr">
+        <p className="flex items-center gap-2 text-sm font-semibold">
           <Route size={17} /> Entrenamiento personal
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-4">

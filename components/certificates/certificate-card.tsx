@@ -89,14 +89,14 @@ export function CertificateCard({
       {/* Date and number */}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <div className="text-left">
-          <p className="text-3xsr mb-0.5 text-muted-foreground/60">
+          <p className="text-3xs mb-0.5 text-muted-foreground/60">
             Fecha
           </p>
           <p>{formattedDate}</p>
         </div>
         <CheckCircle2 className="h-5 w-5 text-primary/60" />
         <div className="text-right">
-          <p className="text-3xsr mb-0.5 text-muted-foreground/60">
+          <p className="text-3xs mb-0.5 text-muted-foreground/60">
             Certificado Nº
           </p>
           <p className="font-mono">{certificateNumber}</p>

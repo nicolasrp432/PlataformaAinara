@@ -228,7 +228,7 @@ export default function FormationEditorClientPage({
 
   return (
     <div className="space-y-5 pb-24 [overflow-wrap:anywhere]">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             variant="ghost"
@@ -246,14 +246,14 @@ export default function FormationEditorClientPage({
             <ArrowLeft size={18} />
           </Button>
           <div className="min-w-0">
-            <h1 className="font-display text-3xl">
+            <h1>
               {isNew ? "Nueva formación" : "Editar formación"}
             </h1>
-            {!isNew && <p className="text-sm text-muted-foreground">{formation.title}</p>}
+            {!isNew && <p className="mt-1 text-muted-foreground">{formation.title}</p>}
           </div>
         </div>
         {!isNew && (
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline" className="min-h-11 rounded-full px-5">
             <Link
               href={`/admin/content/formations/${formation.id}/preview`}
               target="_blank"
@@ -266,7 +266,7 @@ export default function FormationEditorClientPage({
         )}
       </header>
       {isNew ? (
-        <ol className="flex flex-wrap gap-3 rounded-xl bg-primary/10 p-4 text-sm">
+        <ol className="flex flex-wrap gap-3 rounded-lg bg-[#FFF6DF] p-4 text-sm text-forest">
           <li className="font-semibold" aria-current="step">
             1 · Guarda el borrador
           </li>
@@ -286,14 +286,14 @@ export default function FormationEditorClientPage({
           setActiveTab(value);
         }}
       >
-        <TabsList className="flex h-auto flex-wrap justify-start gap-1">
-          <TabsTrigger className="min-h-11" value="details">
+        <TabsList>
+          <TabsTrigger value="details">
             Detalles
           </TabsTrigger>
-          <TabsTrigger className="min-h-11" value="content" disabled={isNew}>
+          <TabsTrigger value="content" disabled={isNew}>
             Contenido
           </TabsTrigger>
-          <TabsTrigger className="min-h-11" value="settings">
+          <TabsTrigger value="settings">
             Ajustes
           </TabsTrigger>
         </TabsList>
@@ -406,7 +406,7 @@ export default function FormationEditorClientPage({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="xp_reward">XP Recompensa</Label>
+                  <Label htmlFor="xp_reward">Recompensa (XP)</Label>
                   <Input
                     id="xp_reward"
                     type="number"
@@ -426,7 +426,7 @@ export default function FormationEditorClientPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Imagen de Portada</CardTitle>
+              <CardTitle>Imagen de portada</CardTitle>
               <CardDescription>
                 URL de la imagen de portada (recomendado: 1280x720px)
               </CardDescription>
@@ -439,8 +439,7 @@ export default function FormationEditorClientPage({
                     type="file"
                     accept={ACCEPTED_IMAGE_TYPES}
                     disabled={isUploadingCover}
-                    className="rounded-md"
-                    onChange={async (e) => {
+                                        onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
                       // Permite reintentar con el mismo fichero: sin esto, el
@@ -481,12 +480,11 @@ export default function FormationEditorClientPage({
                   />
                 </div>
                 {formation?.thumbnail_url && (
-                  <div className="relative h-48 border rounded-lg overflow-hidden">
+                  <div className="relative aspect-video max-w-md overflow-hidden rounded-lg border border-hairline">
                     <MediaImage
                       src={formation.thumbnail_url}
                       alt={`Portada de ${formation.title}`}
                       seed={formation.slug || formation.id}
-                      title={formation.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 600px"
                       className="object-cover"
@@ -500,7 +498,7 @@ export default function FormationEditorClientPage({
 
         <TabsContent value="content" className="space-y-6">
           {isNew ? (
-            <p className="rounded-xl border p-6 text-muted-foreground">
+            <p className="rounded-xl border border-hairline bg-card p-6 text-muted-foreground">
               Guarda la formación para empezar a añadir contenido.
             </p>
           ) : (
@@ -523,7 +521,7 @@ export default function FormationEditorClientPage({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
                   <Label htmlFor="premium">Etiqueta premium</Label>
                   <p className="text-sm text-muted-foreground">
@@ -539,7 +537,7 @@ export default function FormationEditorClientPage({
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
                   <Label htmlFor="featured">Destacada</Label>
                   <p className="text-sm text-muted-foreground">
@@ -555,7 +553,7 @@ export default function FormationEditorClientPage({
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
                   <Label htmlFor="published">Publicada</Label>
                   <p className="text-sm text-muted-foreground">
@@ -611,14 +609,14 @@ export default function FormationEditorClientPage({
         </TabsContent>
       </Tabs>
       {!orderChanged && (activeTab !== "content" || dirty) && (
-        <footer className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-end gap-3 border-t bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">
+        <footer className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-end gap-3 border-t border-hairline bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">
           <span role="status" className="text-xs text-muted-foreground">
             {dirty ? "Sin guardar" : isNew ? "Paso 1 de 2" : "Guardado"}
           </span>
           <Button
             onClick={handleSave}
             disabled={isPending || isUploadingCover || (!isNew && !dirty)}
-            className="min-h-11"
+            className="min-h-11 rounded-full px-5"
           >
             {isPending ? (
               <Loader2 className="size-4 animate-spin" />

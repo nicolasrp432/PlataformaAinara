@@ -1,281 +1,237 @@
+import Image from "next/image"
 import Link from "next/link"
-import {
-  ArrowRight,
-  CalendarDays,
-  Bot,
-  Compass,
-  Lock,
-  MessageSquare,
-  NotebookPen,
-  Play,
-  Trophy,
-} from "lucide-react"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
-import { FreeTierBanner } from "@/components/access/free-tier-banner"
-import { getAccessTier, getDashboardData, getLibraryFormations } from "@/lib/data-access"
-import { hasFullAccess } from "@/lib/access"
+import { ArrowRight, Check, Play } from "lucide-react"
+import { buttonVariants } from "@/components/ui/button"
+import { StreakSummary } from "@/components/ui/streak-plant"
+import { UpgradeButton } from "@/components/access/upgrade-button"
+import { lastMoodDays, MoodLine } from "@/components/emotional/mood-line"
+import { WheelChart } from "@/components/life-wheel/wheel-chart"
+import { getDailyReflectionData, getDashboardData, getLibraryFormations } from "@/lib/data-access"
+import type { WeeklyGoal } from "@/lib/emotional/goals"
+import { latestWheel } from "@/lib/emotional/goal-data"
 import { classDuration, playbackTime } from "@/lib/learning"
-import { createClient } from "@/lib/supabase/server"
 import { LIFE_AREAS } from "@/lib/life-wheel"
-import { phraseForDate } from "@/lib/daily-phrases"
+import { practiceURL, skills, type Skill } from "@/lib/practice"
+import { cn } from "@/lib/utils"
 import { OpenLesson } from "../formations/open-lesson"
 
-export async function ContinueLearningSection({ userId }: { userId: string }) {
-  const courses = await getLibraryFormations(userId)
+const cta = buttonVariants({
+  className: "h-auto min-h-12 w-full whitespace-normal rounded-full text-center leading-snug sm:w-auto",
+})
+const quiet =
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-forest underline-offset-4 hover:underline"
+
+/**
+ * Una sola ruta para hoy: clase, ensayo y diario, en ese orden. Solo el primer
+ * paso pendiente se abre con su botón; el resto son filas para adelantarse.
+ */
+export async function TodayPath({
+  userId,
+  practice,
+  review,
+  practicedToday,
+}: {
+  userId: string
+  practice?: Skill
+  review: boolean
+  practicedToday: boolean
+}) {
+  const [courses, journal, { sourcesToday }] = await Promise.all([
+    getLibraryFormations(userId),
+    getDailyReflectionData(userId),
+    getDashboardData(userId),
+  ])
   const course = courses
     .filter((item) => item.nextLesson)
     .sort((a, b) => b.lastActive - a.lastActive)[0]
   const lesson = course?.nextLesson
-  if (!lesson) {
-    const previewFinished = courses.some(
-      (item) => !item.isCompleted && item.unlockedCount < item.lessonsCount
-    )
-    return (
-      <section
-        data-tour="dashboard-continue"
-        className="mitra-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6"
-      >
-        {previewFinished ? (
-          <FreeTierBanner
-            headline="Has completado las clases gratuitas"
-            description="Para seguir, elige entre pago único y acompañamiento mensual."
-          />
-        ) : (
-          <h2 className="font-display text-2xl text-forest">
-            {courses.some((c) => c.isCompleted)
-              ? "Has terminado tus cursos. ¿Quieres repasar?"
-              : "Aún no hay clases disponibles"}
-          </h2>
-        )}
-        <Button asChild variant="outline" className="min-h-11 rounded-full">
-          {courses.length ? (
-            <Link href="/library">
-              Ver cursos <ArrowRight aria-hidden size={16} />
-            </Link>
-          ) : (
-            <Link href="/practicar">
-              Explorar prácticas <ArrowRight aria-hidden size={16} />
-            </Link>
-          )}
-        </Button>
-      </section>
-    )
-  }
-  const classesStarted = course.isEnrolled || course.completedCount > 0
-  const duration = classDuration(Math.max(0, lesson.duration - lesson.position))
-  return (
-    <section
-      data-tour="dashboard-continue"
-      className="mitra-surface rounded-3xl"
-    >
-      <div className="space-y-4 p-5 sm:p-6">
-        <div>
-          <p className="mitra-eyebrow mb-2">{classesStarted ? "Continúa tu curso" : "Para empezar"}</p>
-          <h2 className="font-display text-2xl font-medium leading-tight text-forest">{lesson.title}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {course.title} · Clase {lesson.number} de {course.lessonsCount}
-          </p>
-        </div>
-        {classesStarted && <Progress aria-label="Progreso del curso" value={course.progress} className="h-1" />}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <OpenLesson
-            course={{ id: course.id, slug: course.slug, isEnrolled: course.isEnrolled }}
-            lessonId={lesson.id}
-            className={buttonVariants({
-              className:
-                "min-h-11 h-auto w-full whitespace-normal text-center leading-snug sm:w-auto",
-            })}
-          >
-            <Play size={16} aria-hidden />
-            {lesson.position > 0
-              ? `Continuar en ${playbackTime(lesson.position)}`
-              : classesStarted
-                ? "Continuar"
-                : "Empezar mi primera clase"}
-            {lesson.duration > lesson.position && ` · ${duration}`}
-          </OpenLesson>
-          <Link
-            href={`/formations/${course.slug}`}
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-strong hover:underline"
-          >
-            Ver temario <ArrowRight size={16} aria-hidden />
-          </Link>
-        </div>
-      </div>
-    </section>
-  )
-}
+  const locked = !lesson && courses.some((c) => !c.isCompleted && c.unlockedCount < c.lessonsCount)
 
-export async function PracticeCards({ userId }: { userId: string }) {
-  const client = await createClient()
-  const today = new Date()
-  const [wheel, journal] = await Promise.all([
-    client
-      .from("life_wheel_entries")
-      .select("focus,created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    client
-      .from("daily_reflections")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("entry_date", today.toISOString().slice(0, 10))
-      .maybeSingle(),
-  ])
-  const area = LIFE_AREAS.find((item) => item.key === wheel.data?.focus)
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <section
-        data-tour="dashboard-reflexion"
-        className="flex flex-col items-start rounded-3xl bg-card p-5 sm:p-6"
-      >
-        <p className="ainara-eyebrow">
-          <NotebookPen size={17} aria-hidden /> Diario privado
-        </p>
-        <h2 className="font-display text-2xl text-forest">
-          {journal.data ? "Ya escribiste hoy" : "¿Qué quieres recordar de hoy?"}
-        </h2>
-        <p className="mb-4 mt-2 text-sm italic leading-relaxed text-muted-foreground">
-          «{phraseForDate(today)}»
-        </p>
-        <Button
-          className="mt-auto min-h-11 h-auto whitespace-normal rounded-full py-3"
-          asChild
-          variant="outline"
+  const steps = [
+    {
+      key: "clase",
+      tour: "dashboard-continue",
+      art: 6,
+      done: sourcesToday.some((source) => source.startsWith("lesson")),
+      label: "Aprende",
+      title: lesson?.title ?? (locked ? "Has visto las clases gratuitas" : courses.length ? "Repasa un curso" : "La Academia"),
+      detail: lesson
+        ? `${course.title} · Clase ${lesson.number} de ${course.lessonsCount}`
+        : locked
+          ? "Elige cómo quieres seguir para abrir el resto."
+          : courses.length ? "Has terminado todo lo disponible." : "Aún no hay clases disponibles.",
+      href: course ? `/formations/${course.slug}` : "/library",
+      action: lesson ? (
+        <OpenLesson
+          course={{ id: course.id, slug: course.slug, isEnrolled: course.isEnrolled }}
+          lessonId={lesson.id}
+          className={cta}
         >
-          <Link href="/reflexion">{journal.data ? "Ver mi entrada" : "Escribir en mi diario"}</Link>
-        </Button>
-      </section>
-      <section
-        data-tour="dashboard-wheel"
-        className="flex flex-col items-start rounded-3xl bg-[#fff3d4] p-5 sm:p-6"
-      >
-        <p className="ainara-eyebrow">
-          <Compass size={17} aria-hidden /> Rueda de la vida
-        </p>
-        <h2 className="font-display text-2xl text-forest">
-          {area ? `Tu foco actual · ${area.label}` : "¿Dónde estás hoy?"}
-        </h2>
-        <p className="mb-4 mt-2 text-sm leading-relaxed text-muted-foreground">
-          {area
-            ? "Puedes convertir tu intención en una prioridad para hoy en el diario."
-            : "Revisa ocho áreas de tu vida y elige una prioridad para esta semana."}
-        </p>
-        <Button
-          className="mt-auto min-h-11 h-auto whitespace-normal rounded-full py-3"
-          asChild
-          variant="outline"
-        >
-          <Link href="/rueda-de-la-vida">{area ? "Revisar mi rueda" : "Explorar mi rueda"}</Link>
-        </Button>
-      </section>
-    </div>
-  )
-}
-
-export async function ActivityCard({ userId }: { userId: string }) {
-  const { weeklyXp, currentStreak, totalXp, level, activity } = await getDashboardData(userId)
-  return (
-    <section data-tour="dashboard-stats" className="rounded-3xl bg-card p-5 sm:p-6">
-      <h2 className="font-display text-2xl text-forest">Tu actividad</h2>
-      {!totalXp && !activity.length ? (
-        <p className="mt-2 text-sm text-muted-foreground">
-          Al completar tu primera actividad verás aquí tu progreso.
-        </p>
+          <Play size={16} aria-hidden />
+          {lesson.position > 0
+            ? `Continuar en ${playbackTime(lesson.position)}`
+            : course.isEnrolled || course.completedCount
+              ? "Continuar"
+              : "Empezar mi primera clase"}
+          {lesson.duration > lesson.position && ` · ${classDuration(lesson.duration - lesson.position)}`}
+        </OpenLesson>
+      ) : locked ? (
+        <UpgradeButton size="lg" className="rounded-full sm:w-auto" />
       ) : (
-        <>
-          <div className="my-4 flex flex-wrap gap-x-6 gap-y-2 border-b pb-4 text-sm">
-            <span>
-              Nivel <strong>{level}</strong>
-            </span>
-            <strong>{totalXp} XP</strong>
-            <span>
-              Racha de actividad ·{" "}
-              <strong>
-                {currentStreak} {currentStreak === 1 ? "día" : "días"}
-              </strong>
-            </span>
-          </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            {weeklyXp ? (
-              <div>
-                <h3 className="text-sm font-semibold">
-                  Esta semana · {weeklyXp.reduce((a, b) => a + b, 0)} XP
-                </h3>
-                <ol className="mt-3 grid grid-cols-7 gap-1 text-center text-xs">
-                  {weeklyXp.map((xp, i) => (
-                    <li key={i}>
-                      <div className="mx-auto flex h-14 w-3 items-end rounded-full bg-muted">
-                        <div
-                          className="w-full rounded-full bg-primary"
-                          style={{ height: `${(100 * xp) / Math.max(1, ...weeklyXp)}%` }}
-                        />
-                      </div>
-                      <span className="my-1 block text-muted-foreground">
-                        {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"][i]}
-                      </span>
-                      {xp}
-                      <span className="sr-only"> XP</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ) : (
-              <p className="text-sm">No se pudo cargar el progreso semanal.</p>
-            )}
-            <ul className="space-y-3 text-sm">
-              {activity.map((item, index) => (
-                <li key={index} className="flex justify-between gap-2">
-                  <div>
-                    {item.title}
-                    <span className="block text-xs text-muted-foreground">{item.time}</span>
-                  </div>
-                  <span className="shrink-0 text-success-strong">+{item.xp} XP</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
-      )}
-    </section>
-  )
-}
-
-export async function QuickActions({ userId }: { userId: string }) {
-  const full = hasFullAccess(await getAccessTier(userId))
+        <Link href="/library" className={cta}>Ver la Academia</Link>
+      ),
+    },
+    {
+      key: "ensayo",
+      art: practice ? skills[practice].art : 9,
+      done: practicedToday && !review,
+      label: "Ensaya",
+      title: review ? "¿Cómo te fue?" : practice ? skills[practice].title : "Un ensayo breve",
+      detail: review && practice
+        ? `Retoma «${skills[practice].title}».`
+        : practice
+          ? `${skills[practice].minutes} min · según tu intención`
+          : "Pide tiempo, busca apoyo o celebra algo.",
+      href: practiceURL(review ? "seguimiento" : practice || "jardin") + (review ? "&habilidad=" + practice : ""),
+      action: null,
+    },
+    {
+      key: "diario",
+      tour: "dashboard-reflexion",
+      art: 7,
+      done: Boolean(journal.todayEntry),
+      label: "Escribe",
+      title: journal.todayEntry ? "Ya escribiste hoy" : "Dos líneas en tu diario",
+      detail: journal.todayEntry ? "Puedes volver a tu entrada cuando quieras." : "¿Qué quieres recordar de hoy?",
+      href: "/reflexion",
+      action: null,
+    },
+  ]
+  const next = steps.find((step) => !step.done)
+  const done = steps.filter((step) => step.done).length
   return (
-    <nav
-      data-tour="dashboard-quick-actions"
-      aria-label="Accesos rápidos"
-      className="grid grid-cols-2 gap-3 xl:grid-cols-4"
-    >
-      {[
-        { href: "/mentorship", label: "Mentoría", Icon: CalendarDays },
-        { href: "/taberna", label: "Comunidad", Icon: MessageSquare },
-        { href: "/assistant", label: "Asistente", Icon: Bot },
-        { href: "/quest", label: "Rutina e insignias", Icon: Trophy },
-      ].map(({ href, label, Icon }) => {
-        return (
-          <Link
-            key={href}
-            href={!full ? `/billing?reason=access&from=${encodeURIComponent(href)}` : href}
-            className="flex min-h-14 flex-col items-start gap-2 rounded-2xl bg-card p-3.5 text-sm font-semibold text-forest hover:bg-[#dfeee0] sm:flex-row sm:items-center sm:gap-3"
-          >
-            <Icon className="size-5 shrink-0 text-[#236c58]" aria-hidden />
-            <span>
-              {label}
-              {!full && (
-                <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                  <Lock className="size-3 shrink-0" aria-hidden /> Requiere acceso completo
-                </span>
+    <section aria-labelledby="today-path" className="ainara-panel !p-3 sm:!p-4">
+      <div className="flex items-center justify-between gap-3 px-2 pb-2 pt-1">
+        <h2 id="today-path" className="font-display text-2xl font-medium text-forest">
+          {next ? "Tu camino de hoy" : "Camino completo por hoy"}
+        </h2>
+        <span className="flex items-center gap-1.5 whitespace-nowrap text-sm text-muted-foreground">
+          <span aria-hidden className="hidden gap-1 sm:flex">
+            {steps.map((step, i) => (
+              <span key={step.key} className={cn("h-1.5 w-5 rounded-full", i < done ? "bg-[#7DB58A]" : "bg-muted")} />
+            ))}
+          </span>
+          {done} de {steps.length}
+        </span>
+      </div>
+      <ol className="space-y-1">
+        {steps.map((step) => {
+          const active = step === next
+          const art = (
+            <span className={cn("grid shrink-0 place-items-center rounded-full", active ? "size-14 bg-card" : "size-11", !active && step.done && "bg-[#DDEFE0]")}>
+              {step.done ? (
+                <Check size={20} strokeWidth={2.4} className="text-success-strong" aria-label="Hecho" />
+              ) : (
+                <Image unoptimized src={`/mitra/${step.art}.webp`} width={56} height={56} alt="" className={cn("object-contain mix-blend-multiply", active ? "size-12" : "size-10")} />
               )}
             </span>
-          </Link>
-        )
-      })}
-    </nav>
+          )
+          const text = (
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-semibold text-muted-foreground">{step.label}</span>
+              <span className={cn("block text-balance leading-snug text-forest", active ? "font-display text-xl font-medium" : "font-semibold")}>{step.title}</span>
+              {(active || !step.done) && <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{step.detail}</span>}
+            </span>
+          )
+          return (
+            <li key={step.key} data-tour={step.tour}>
+              {active ? (
+                <div className="rounded-xl bg-[#FFF6DF] p-4">
+                  <div className="flex items-start gap-3.5">{art}{text}</div>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+                    {step.action ?? (
+                      <Link href={step.href} className={cta}>
+                        {step.key === "diario" ? "Escribir en mi diario" : review ? "Contar cómo me fue" : practice ? "Empezar práctica" : "Elegir una práctica"}
+                        <ArrowRight size={17} aria-hidden />
+                      </Link>
+                    )}
+                    {step.key === "clase" && lesson && <Link href={step.href} className={quiet}>Ver temario</Link>}
+                  </div>
+                </div>
+              ) : (
+                <Link href={step.href} className="group flex min-h-16 items-center gap-3.5 rounded-xl px-4 py-2.5 transition-colors hover:bg-secondary">
+                  {art}
+                  {text}
+                  <ArrowRight size={17} aria-hidden className="shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
+                </Link>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+/** Lo que ha pasado estos días y lo que has decidido cuidar. */
+export async function WeekOverview({ userId, goal }: { userId: string; goal?: WeeklyGoal | null }) {
+  const [journal, wheel] = await Promise.all([getDailyReflectionData(userId), latestWheel(userId)])
+  const days = lastMoodDays(journal.recent, journal.today, 7)
+  const written = days.filter((day) => day.mood).length
+  const area = LIFE_AREAS.find((item) => item.key === wheel?.focus)
+  return (
+    <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
+      <section data-tour="dashboard-stats" className="ainara-panel flex flex-col" aria-labelledby="week-mood">
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 id="week-mood" className="font-display text-2xl font-medium text-forest">Tu semana</h2>
+          <Link href="/mi-mapa/evolucion" className={quiet}>Ver evolución <ArrowRight size={15} aria-hidden /></Link>
+        </div>
+        {written ? (
+          <MoodLine days={days} />
+        ) : (
+          <p className="text-muted-foreground">Cada día que escribas dejará aquí una carita. En una semana verás cómo te han ido los días.</p>
+        )}
+        <span className="min-h-5 flex-1" />
+        <StreakSummary days={journal.streak} doneToday={Boolean(journal.todayEntry)} className="border-t border-hairline pt-4" />
+      </section>
+
+      <section data-tour="dashboard-wheel" className="ainara-panel flex flex-col" aria-labelledby="week-focus">
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 id="week-focus" className="font-display text-2xl font-medium text-forest">Lo que estás cuidando</h2>
+          {area && <Link href="/rueda-de-la-vida" className={quiet}>Abrir rueda <ArrowRight size={15} aria-hidden /></Link>}
+        </div>
+        {wheel && area ? (
+          <div className="flex items-center gap-4 sm:gap-6">
+            <WheelChart scores={wheel.scores} active={area.key} labels={false} className="w-32 shrink-0 !mx-0 sm:w-44" />
+            <div className="min-w-0">
+              <p className="font-display text-xl font-medium leading-tight text-forest">{area.label}</p>
+              <p className="mt-1.5 line-clamp-4 text-sm text-muted-foreground">{wheel.intention}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-muted-foreground">
+              {wheel === undefined
+                ? "No hemos podido leer tu rueda. Sigue guardada; prueba de nuevo en un momento."
+                : "Puntúa ocho áreas de tu vida y elige una para esta semana. Se tarda dos minutos."}
+            </p>
+            {wheel === null && (
+              <Link href="/rueda-de-la-vida" className={buttonVariants({ variant: "outline", className: "min-h-11 rounded-full" })}>Crear mi rueda</Link>
+            )}
+          </div>
+        )}
+        <span className="min-h-5 flex-1" />
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-hairline pt-3">
+          <p className="text-sm text-muted-foreground">
+            {goal ? (
+              <><strong className="font-semibold text-forest">{skills[goal.skill].theme}</strong> · {goal.target} {goal.target === 1 ? "día" : "días"} por semana</>
+            ) : (
+              "Todavía no tienes un objetivo semanal."
+            )}
+          </p>
+          <Link href="/acompanamiento" className={quiet}>{goal ? "Ver mi guía" : "Elegir objetivo"} <ArrowRight size={15} aria-hidden /></Link>
+        </div>
+      </section>
+    </div>
   )
 }

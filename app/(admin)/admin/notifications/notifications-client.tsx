@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Send, History, Users } from "lucide-react";
+import { Loader2, Send, Users } from "lucide-react";
 import { sendCampaignAction, previewCampaign } from "./actions";
 
 interface Campaign {
@@ -103,11 +103,11 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
   return (
     <Tabs defaultValue="send">
       <TabsList>
-        <TabsTrigger value="send" className="gap-2">
-          <Send className="h-3.5 w-3.5" /> Enviar
+        <TabsTrigger value="send">
+          Enviar
         </TabsTrigger>
-        <TabsTrigger value="history" className="gap-2">
-          <History className="h-3.5 w-3.5" /> Historial
+        <TabsTrigger value="history">
+          Historial
         </TabsTrigger>
       </TabsList>
 
@@ -115,7 +115,7 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
       <TabsContent value="send">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Nueva notificación</CardTitle>
+            <CardTitle className="text-2xl">Nueva notificación</CardTitle>
             <CardDescription>
               Revisa el mensaje y los destinatarios antes de enviarlo a la campana de avisos.
             </CardDescription>
@@ -239,12 +239,12 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
               )}
 
               </fieldset>
-              {preview && <section role="status" className="space-y-3 rounded-xl bg-muted p-4 [overflow-wrap:anywhere]">
-                <h3 className="font-semibold">Vista previa · {preview.count} destinatarios</h3>
+              {preview && <section role="status" className="space-y-3 rounded-lg bg-secondary p-5 [overflow-wrap:anywhere]">
+                <h3 className="font-display text-xl font-medium text-forest">Vista previa · {preview.count} destinatarios</h3>
                 <p className="text-sm">{audienceType === "formation" ? formations.find(f => f.id === preview.data.get("audienceValue"))?.title :
                   audienceType === "role" ? (preview.data.get("audienceValue") === "student" ? "Estudiantes" : "Mentores") :
                   audienceType === "all" ? "Todos los usuarios" : "Cuentas seleccionadas"}</p>
-                <div className="space-y-2 rounded-xl bg-card p-4">
+                <div className="space-y-2 rounded-lg bg-card p-5">
                   <strong>{String(preview.data.get("title"))}</strong>
                   <p className="whitespace-pre-wrap">{String(preview.data.get("body"))}</p>
                   <p className="text-sm">{String(preview.data.get("link") || "")}</p>
@@ -252,8 +252,8 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
                 <p className="text-sm">El total puede variar si cambia el grupo antes de confirmar.</p>
               </section>}
               <div className="flex flex-wrap justify-end gap-3">
-                {preview && <Button type="button" disabled={isPending} variant="outline" onClick={() => setPreview(null)}>Editar</Button>}
-                <Button type="submit" disabled={isPending || !audienceType} className="gap-2">
+                {preview && <Button type="button" disabled={isPending} variant="outline" className="min-h-11 rounded-full px-5" onClick={() => setPreview(null)}>Editar</Button>}
+                <Button type="submit" disabled={isPending || !audienceType} className="min-h-11 gap-2 rounded-full px-5">
                   {isPending ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" /> {preview ? "Enviando…" : "Comprobando…"}
@@ -274,26 +274,26 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
       <TabsContent value="history">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Historial de envíos</CardTitle>
+            <CardTitle className="text-2xl">Historial de envíos</CardTitle>
             <CardDescription>Últimas 20 campañas enviadas.</CardDescription>
           </CardHeader>
           <CardContent>
             {campaigns.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-6">
-                No hay campañas aún.
+              <p className="text-muted-foreground">
+                Todavía no has enviado ninguna.
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="divide-y divide-hairline">
                 {campaigns.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-lg border border-border/50 p-4 space-y-1"
+                    className="space-y-1 py-4 first:pt-0 last:pb-0"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-semibold leading-snug">
+                      <p className="font-semibold leading-snug text-forest">
                         {c.title}
                       </p>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                      <span className="text-sm text-muted-foreground whitespace-nowrap">
                         {new Date(c.sent_at).toLocaleDateString("es-ES", {
                           day: "2-digit",
                           month: "short",
@@ -302,11 +302,11 @@ export function NotificationsAdminClient({ campaigns, formations }: Props) {
                         })}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
+                    <p className="line-clamp-2 text-forest">
                       {c.body}
                     </p>
                     <div className="flex items-center gap-3 pt-1">
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-sm text-muted-foreground">
                         {formatAudience(c.audience)} · {c.recipient_count}{" "}
                         destinatarios
                       </span>

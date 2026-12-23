@@ -43,7 +43,7 @@ export function TourStepIllustration({
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg border border-border/30 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semiboldr text-muted-foreground">
+                <span className="text-sm font-semibold text-muted-foreground">
                   Racha
                 </span>
                 <Flame className="h-3.5 w-3.5 text-warning-strong" />
@@ -52,7 +52,7 @@ export function TourStepIllustration({
             </div>
             <div className="rounded-lg border border-primary/40 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semiboldr text-muted-foreground">
+                <span className="text-sm font-semibold text-muted-foreground">
                   Nivel
                 </span>
                 <Star className="h-3.5 w-3.5 text-primary-strong" />
@@ -64,7 +64,7 @@ export function TourStepIllustration({
             </div>
             <div className="rounded-lg border border-border/30 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semiboldr text-muted-foreground">
+                <span className="text-sm font-semibold text-muted-foreground">
                   Clases
                 </span>
                 <CheckCircle2 className="h-3.5 w-3.5 text-success-strong" />
@@ -119,7 +119,7 @@ export function TourStepIllustration({
         >
           <div className="rounded-lg border border-border/30 bg-card p-2.5 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-sm font-semiboldr text-primary-strong">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-primary-strong">
                 <NotebookPen className="h-3.5 w-3.5" />
                 Tu pausa de hoy
               </span>

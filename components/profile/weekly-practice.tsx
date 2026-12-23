@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
+import { CompareBars } from "@/components/ui/compare-bars"
 import { GardenLink, PracticeArt } from "@/components/practice/skill-links"
 import { weeklyPractice } from "@/lib/emotional/weekly-practice"
 import type { Sample } from "@/lib/emotional/weeks"
@@ -29,51 +30,20 @@ export function WeeklyPractice({
     <section
       id="practica"
       aria-labelledby="practica-titulo"
-      className="scroll-mt-24 space-y-5 rounded-3xl border border-hairline bg-[#fffdf9] p-4 text-forest [overflow-wrap:anywhere] sm:p-6"
+      className="ainara-panel scroll-mt-24 space-y-5 text-forest [overflow-wrap:anywhere]"
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="practica-titulo" className="font-display text-3xl">
-          Práctica semanal
+        <h2 id="practica-titulo" className="font-display text-2xl font-medium">
+          Lo que has practicado
         </h2>
         <GardenLink />
       </header>
       {hasData ? (
         <div className="space-y-3">
-          <p className="text-sm">
-            Cada seguimiento cuenta en la fecha del ensayo (UTC), aunque respondas después. Tanto
-            «Pude probarlo» como «Me costó» cuentan como intentos fuera de Mitra.
+          <CompareBars rows={measures.map(([metric, label]) => ({ label, now: week[metric], before: before[metric] }))} />
+          <p className="text-sm text-muted-foreground">
+            Cada seguimiento cuenta en la fecha del ensayo. «Pude probarlo» y «Me costó» suman por igual: los dos son intentos.
           </p>
-          <table className="w-full table-fixed text-sm tabular-nums">
-            <caption className="sr-only">Comparación de prácticas por semana</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="w-[44%] py-2 text-left">
-                  Actividad
-                </th>
-                <th scope="col" className="py-2">
-                  Semana anterior
-                </th>
-                <th scope="col" className="rounded-t-xl bg-[#dfeee0] py-2">
-                  Semana elegida
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-forest/10">
-              {measures.map(([metric, label], index) => (
-                <tr key={metric}>
-                  <th scope="row" className="py-2 pr-2 text-left font-medium">
-                    {label}
-                  </th>
-                  <td className="text-center text-base">{before[metric]}</td>
-                  <td
-                    className={`bg-[#dfeee0] text-center text-base font-semibold ${index === measures.length - 1 ? "rounded-b-xl" : ""}`}
-                  >
-                    {week[metric]}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
           {week.pending > 0 && (
             <p className="text-sm">
               En Mi jardín puedes revisar tus ensayos a partir del día siguiente o dejarlos para más
@@ -88,7 +58,7 @@ export function WeeklyPractice({
         </p>
       )}
       <div className="space-y-2">
-        <h3 className="font-display text-2xl">¿Qué te gustaría practicar?</h3>
+        <h3 className="font-display text-xl font-medium">¿Qué te gustaría practicar?</h3>
         <p className="text-sm">
           {week.attempts > 0 && "Aquí ves los ensayos de la semana elegida. "}
           Elige una habilidad para abrir su itinerario.
@@ -99,7 +69,7 @@ export function WeeklyPractice({
               <Link
                 href={gardenLinks(skill).journey}
                 prefetch={false}
-                className="flex h-full items-center gap-2 rounded-2xl border border-[#d8dfd3] p-3 hover:bg-forest-soft sm:gap-3"
+                className="flex h-full items-center gap-2 rounded-lg border border-hairline p-3 transition-colors hover:bg-forest-soft sm:gap-3"
               >
                 <PracticeArt index={skills[skill].art} size={44} />
                 <span className="min-w-0 flex-1">

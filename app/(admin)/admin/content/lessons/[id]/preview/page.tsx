@@ -39,11 +39,11 @@ export default async function LessonPreview({
   }
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+      <div className="rounded-xl bg-[#FFF6DF] p-5 text-sm text-forest">
         <p className="font-semibold">
           Vista previa privada · {lesson.is_published ? "Publicado" : "Borrador"}
         </p>
-        <p className="mt-1 text-muted-foreground">
+        <p className="mt-1">
           Última versión guardada
           {lesson.updated_at &&
             ` · ${new Date(lesson.updated_at).toLocaleString("es-ES", { timeZone: "UTC" })} UTC`}
@@ -51,13 +51,13 @@ export default async function LessonPreview({
         </p>
         <div className="mt-3 flex flex-wrap gap-4">
           <Link
-            className="inline-flex min-h-11 items-center text-primary-strong underline"
+            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
             href={`/admin/content/lessons/${id}`}
           >
             Editar contenido
           </Link>
           <Link
-            className="inline-flex min-h-11 items-center text-primary-strong underline"
+            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
             href={`/admin/content/formations/${lesson.modules.formation_id}/preview`}
           >
             Ver recorrido completo
@@ -72,20 +72,20 @@ export default async function LessonPreview({
             scroll={false}
             prefetch={false}
             aria-current={(size || "auto") === width ? "page" : undefined}
-            className="inline-flex min-h-11 items-center rounded-xl border px-3 text-sm hover:bg-secondary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+            className="inline-flex min-h-11 items-center rounded-full border border-input bg-card px-4 text-sm hover:bg-secondary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
           >
             {width === "auto" ? "Adaptable" : `${width} px`}
           </Link>
         ))}
       </nav>
       <section
-        className="mx-auto rounded-2xl border bg-card p-3 [overflow-wrap:anywhere]"
+        className="mx-auto rounded-xl border border-hairline bg-card p-4 sm:p-6 [overflow-wrap:anywhere]"
         style={{
           maxWidth: size && ["320", "390", "768"].includes(size) ? Number(size) : undefined,
         }}
       >
-        <p className="text-sm font-medium text-primary-strong">{lesson.modules.title}</p>
-        <h1 className="mt-2 font-display text-3xl leading-tight">{lesson.title}</h1>
+        <p className="text-sm text-muted-foreground">{lesson.modules.title}</p>
+        <h1 className="mt-1">{lesson.title}</h1>
         <ContentPreview lesson={lesson} quiz={quiz} />
       </section>
     </div>

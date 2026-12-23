@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/guards";
+import { AdminHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import {
   ADMIN_PAGE_SIZE,
@@ -64,20 +65,13 @@ export default async function AdminUsersPage({
   if (filters.page > pages)
     redirect(adminPageHref("/admin/users", pages, filters));
   return (
-    <div className="space-y-6">
-      <header className="ainara-page-header">
-        <p className="ainara-eyebrow">Personas y accesos</p>
-        <h1>Cuida tu comunidad.</h1>
-        <p>
-          Gestiona cuentas, roles y accesos. Busca en todos los usuarios
-          registrados.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <AdminHeader title="Usuarios" description="Busca a cualquier persona y gestiona su acceso, su rol o su contraseña." />
       {holds.error ? <p role="alert">No se pudo comprobar si hay solicitudes de baja pendientes.</p> :
-        !!holds.data?.length && <details className="rounded-xl border bg-card p-4">
-          <summary className="cursor-pointer font-semibold">Solicitudes de baja pendientes ({holds.count})</summary>
+        !!holds.data?.length && <details className="rounded-xl bg-[#FFF6DF] px-5 py-4 text-forest">
+          <summary className="cursor-pointer font-semibold">{holds.count === 1 ? "1 solicitud de baja por tramitar" : `${holds.count} solicitudes de baja por tramitar`}</summary>
           <p className="my-2 text-sm">Próximos vencimientos. Verifica la identidad y el estado de los pagos antes de tramitar la eliminación.</p>
-          <ul className="divide-y">
+          <ul className="divide-y divide-[#EADFC0]">
             {holds.data.map(hold => {
               const profile = Array.isArray(hold.profiles) ? hold.profiles[0] : hold.profiles
               return <li key={hold.id} className="flex flex-wrap justify-between gap-2 py-2 [overflow-wrap:anywhere]">
@@ -99,19 +93,7 @@ export default async function AdminUsersPage({
             className="w-full"
           />
         </div>
-        <div>
-          <label htmlFor="admin-user-status">Suscripción</label>
-          <select
-            id="admin-user-status"
-            name="status"
-            defaultValue={filters.status}
-          >
-            <option value="all">Todos los estados</option>
-            <option value="approved">Activa</option>
-            <option value="pending">Sin suscripción activa</option>
-            <option value="suspended">Suspendida</option>
-          </select>
-        </div>
+        {filters.status !== "all" && <input type="hidden" name="status" value={filters.status} />}
         <div>
           <label htmlFor="admin-user-role">Rol</label>
           <select id="admin-user-role" name="role" defaultValue={filters.role}>
@@ -121,34 +103,47 @@ export default async function AdminUsersPage({
             <option value="admin">Administradores</option>
           </select>
         </div>
-        <Button type="submit">Buscar</Button>
+        <Button type="submit" className="min-h-11 rounded-full px-5">Buscar</Button>
         {(filters.search ||
           filters.status !== "all" ||
           filters.role !== "all") && (
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" className="min-h-11 rounded-full">
             <Link href="/admin/users">Limpiar filtros</Link>
           </Button>
         )}
       </form>
+      <nav aria-label="Estado de la suscripción" className="scrollbar-hide -mx-4 flex gap-6 overflow-x-auto border-b border-hairline px-4 md:mx-0 md:px-0">
+        {([
+          ["all", "Todas", total.count],
+          ["approved", "Suscritas", approved.count],
+          ["pending", "Sin suscripción", pending.count],
+          ["suspended", "Suspendidas", suspended.count],
+        ] as const).map(([status, label, count]) => (
+          <Link
+            key={status}
+            prefetch={false}
+            scroll={false}
+            href={adminPageHref("/admin/users", 1, { ...filters, status })}
+            aria-current={filters.status === status ? "page" : undefined}
+            className="flex min-h-12 shrink-0 items-center gap-2 border-b-2 border-transparent font-medium text-muted-foreground transition-colors hover:text-forest aria-[current=page]:border-primary aria-[current=page]:text-forest"
+          >
+            {label} <span className="text-sm font-normal tabular-nums">{(count ?? 0).toLocaleString("es-ES")}</span>
+          </Link>
+        ))}
+      </nav>
       <UsersTable
         users={rows.data ?? []}
-        counts={{
-          total: total.count ?? 0,
-          approved: approved.count ?? 0,
-          pending: pending.count ?? 0,
-          suspended: suspended.count ?? 0,
-        }}
       />
       <nav aria-label="Paginación de usuarios" className="admin-pagination">
         <p className="text-sm text-muted-foreground">
           {matched
-            ? `${from + 1}–${Math.min(from + ADMIN_PAGE_SIZE, matched)} de ${matched}`
-            : "0 usuarios"}{" "}
-          · Página {filters.page} de {pages}
+            ? `${from + 1}–${Math.min(from + ADMIN_PAGE_SIZE, matched)} de ${matched} personas`
+            : "0 usuarios"}
+          {pages > 1 && ` · Página ${filters.page} de ${pages}`}
         </p>
         <div className="flex gap-2">
           {filters.page > 1 && (
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="min-h-11 rounded-full">
               <Link
                 href={adminPageHref("/admin/users", filters.page - 1, filters)}
               >
@@ -157,7 +152,7 @@ export default async function AdminUsersPage({
             </Button>
           )}
           {filters.page < pages && (
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="min-h-11 rounded-full">
               <Link
                 href={adminPageHref("/admin/users", filters.page + 1, filters)}
               >

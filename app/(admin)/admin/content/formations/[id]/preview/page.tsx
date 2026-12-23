@@ -52,13 +52,13 @@ export default async function FormationPreview({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 [overflow-wrap:anywhere]">
-      <section className="space-y-3 rounded-2xl border bg-card p-4 text-sm">
+      <section className="space-y-3 rounded-xl bg-[#FFF6DF] p-5 text-sm text-forest">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="">
+          <h1 className="!text-xl">
             Vista previa privada · {data.is_published ? "Publicado" : "Borrador"}
           </h1>
           <Link
-            className="inline-flex min-h-11 items-center text-primary-strong underline"
+            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
             href={`/admin/content/formations/${id}`}
           >
             Volver al editor
@@ -73,13 +73,13 @@ export default async function FormationPreview({
               scroll={false}
               prefetch={false}
               aria-current={tier === key ? "page" : undefined}
-              className="inline-flex min-h-11 items-center rounded-xl border px-3 font-medium hover:bg-secondary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+              className="inline-flex min-h-11 items-center rounded-full border border-input bg-card px-4 font-medium hover:bg-secondary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
             >
               {label}
             </Link>
           ))}
         </nav>
-        <p className="text-muted-foreground">
+        <p>
           {tier === "editor"
             ? "Incluye módulos y clases en borrador."
             : "Simulación al publicar el curso. Solo aparecen los módulos y clases publicados. No genera inscripciones ni progreso."}
@@ -99,11 +99,11 @@ export default async function FormationPreview({
         />
       ) : (
         <>
-          <h2 className="font-display text-3xl">{data.title}</h2>
+          <h2 className="font-display text-4xl font-medium leading-tight text-forest">{data.title}</h2>
           <RichText text={data.long_description || data.description || ""} />
           {all.map((module, index) => (
-            <section key={module.id} className="rounded-xl border bg-card p-4">
-              <h3 className="font-semibold">
+            <section key={module.id} className="ainara-panel">
+              <h3 className="font-display text-2xl font-medium text-forest">
                 {index + 1}. {module.title}
                 {!module.is_published && " · Borrador"}
               </h3>
@@ -112,7 +112,7 @@ export default async function FormationPreview({
                   key={lesson.id}
                   href={`/admin/content/lessons/${lesson.id}/preview`}
                   prefetch={false}
-                  className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b py-3 hover:text-primary-strong"
+                  className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-hairline py-3 last:border-0 hover:underline"
                 >
                   <span>{lesson.title}</span>
                   <span className="text-xs text-muted-foreground">

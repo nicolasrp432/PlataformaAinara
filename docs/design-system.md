@@ -23,6 +23,8 @@ La plataforma debe transmitir:
 
 ---
 
+> Estado aplicado y componentes vigentes: `docs/rediseno-ux-2026.md`. Si se contradicen, manda ese documento.
+
 ## 2. Identidad visual
 
 ### Sensación general

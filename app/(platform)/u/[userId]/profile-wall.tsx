@@ -8,7 +8,7 @@ import { toast } from "sonner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Loader2, Trash2, MessageSquare, Send } from "lucide-react"
+import { Loader2, Trash2, Send } from "lucide-react"
 import { addProfileCommentAction, deleteProfileCommentAction } from "./actions"
 import { getInitials } from "@/lib/utils"
 
@@ -109,15 +109,7 @@ export function ProfileWall({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="h-4 w-4 text-primary-strong" aria-hidden="true" />
-          <h2 className="font-display text-xl font-medium text-foreground">Muro de la comunidad</h2>
-        </div>
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
-          {comments.length}
-        </span>
-      </div>
+      <h2 className="font-display text-2xl font-medium text-forest">Muro</h2>
 
       {/* Formulario rápido */}
       {currentUserId && (
@@ -132,7 +124,7 @@ export function ProfileWall({
             maxLength={1000}
             required
             disabled={isPending}
-            className="min-h-[76px] resize-none rounded-2xl border-border/40 bg-secondary/50 px-3.5 py-2.5 text-base focus-visible:bg-card"
+            className="min-h-[76px] resize-none px-3.5 py-2.5 text-base focus-visible:bg-card"
           />
           <p className="text-xs text-muted-foreground">Quienes visiten este perfil en Comunidad podrán leer tu comentario y ver tu nombre.</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -147,7 +139,7 @@ export function ProfileWall({
               type="submit"
               size="sm"
               disabled={isPending || !text.trim()}
-              className="min-h-11 gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-accent"
+              className="min-h-11 gap-1.5 rounded-full px-5 text-sm"
             >
               {isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -162,8 +154,8 @@ export function ProfileWall({
 
       {/* Lista de comentarios */}
       {comments.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border/40 bg-secondary/30 py-8 text-center text-xs text-muted-foreground">
-          Sé el primero en dejar un mensaje.
+        <p className="text-muted-foreground">
+          Aún no hay mensajes. Puedes dejar el primero.
         </p>
       ) : (
         <div className="space-y-2.5">
@@ -174,7 +166,7 @@ export function ProfileWall({
             return (
               <article
                 key={comment.id}
-                className={`flex gap-3 rounded-2xl border border-border/30 bg-secondary/45 p-3.5 transition-opacity ${
+                className={`flex gap-3 rounded-lg bg-secondary p-4 transition-opacity ${
                   isTemp ? "opacity-65" : ""
                 }`}
               >
@@ -183,9 +175,9 @@ export function ProfileWall({
                   className="shrink-0"
                   aria-label={`Ver perfil de ${authorName}`}
                 >
-                  <Avatar className="h-8 w-8 ring-1 ring-primary/25">
+                  <Avatar className="size-10">
                     <AvatarImage src={comment.profiles?.avatar_url ?? undefined} alt={authorName} />
-                    <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary-strong">
+                    <AvatarFallback className="bg-forest-soft text-sm font-semibold text-forest">
                       {getInitials(authorName)}
                     </AvatarFallback>
                   </Avatar>
@@ -195,12 +187,12 @@ export function ProfileWall({
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       href={`/u/${comment.author_id}`}
-                      className="truncate text-xs font-semibold text-foreground hover:text-primary-strong transition-colors"
+                      className="truncate text-sm font-semibold text-foreground hover:text-primary-strong transition-colors"
                     >
                       {authorName}
                     </Link>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <span className="text-3xs text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {formatDate(comment.created_at)}
                       </span>
                       {currentUserId === comment.author_id && !isTemp && (

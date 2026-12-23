@@ -11,26 +11,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-import {
-  Compass,
-  UserRound,
-  Orbit,
-  BookOpen,
-  MessageSquare,
-  Award,
-  CalendarDays,
-  Settings,
-  CreditCard,
-  ArrowRight,
-  CheckCircle2,
-  Activity,
-  Sprout,
-  Star,
-  Clock,
-  Inbox,
-} from "lucide-react";
+import { ArrowRight, Check, Clock, Settings } from "lucide-react";
 import { computeAchievements } from "@/lib/achievements";
-import { AchievementPill } from "@/components/achievements/achievement-badge";
+import { ProfileHero } from "@/components/profile/profile-hero";
+import { AchievementCard } from "@/components/achievements/achievement-badge";
 import { cn, getInitials } from "@/lib/utils";
 import { getUserMentorshipSessions } from "@/lib/services/mentorship";
 import { getProfileActivity } from "@/lib/services/profile";
@@ -74,12 +58,12 @@ function formatRelative(dateStr: string) {
 }
 
 const tabs = [
-  { id: "info", label: "Mis datos", icon: UserRound },
-  { id: "subscription", label: "Mi acceso", icon: CreditCard },
-  { id: "activity", label: "Actividad", icon: Activity },
-  { id: "mentorship", label: "Sesiones", icon: CalendarDays },
-  { id: "messages", label: "Mensajes", icon: MessageSquare },
-  { id: "chart", label: "Carta natal", icon: Orbit },
+  { id: "activity", label: "Resumen" },
+  { id: "info", label: "Mis datos" },
+  { id: "subscription", label: "Mi acceso" },
+  { id: "mentorship", label: "Sesiones" },
+  { id: "messages", label: "Mensajes" },
+  { id: "chart", label: "Carta natal" },
 ];
 
 export default async function ProfilePage({
@@ -112,60 +96,41 @@ export default async function ProfilePage({
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-8 sm:space-y-5 [overflow-wrap:anywhere]">
-      <header className="grid gap-4 rounded-2xl bg-[#dfeee0] p-4 text-forest sm:rounded-3xl sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <Avatar className="size-14 shrink-0 border-2 border-white bg-card sm:size-16">
-            <AvatarImage alt="" src={userData.avatarUrl || undefined} />
-            <AvatarFallback className="bg-forest font-semibold text-white">
-              {getInitials(userData.full_name)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <p className="text-sm font-semiboldst">Mi perfil</p>
-            <h1 className="font-display text-2xl leading-tight sm:text-3xl">{userData.full_name}</h1>
-            <p className="text-sm text-forest-muted">{userData.email}</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild className="min-h-11 rounded-full bg-forest px-3 text-white hover:bg-[#26574d]">
-            <Link href="/mi-mapa"><Compass size={16} aria-hidden /> Mi mapa</Link>
-          </Button>
-          <Button asChild variant="outline" className="min-h-11 rounded-full border-transparent bg-card px-3">
-            <Link href="/profile/settings">
-              <Settings size={16} aria-hidden /> <span>Ajustes<span className="sr-only sm:not-sr-only"> y privacidad</span></span>
-            </Link>
-          </Button>
-        </div>
-        <dl className="grid grid-cols-3 gap-1 border-t border-forest/15 pt-3 text-center tabular-nums lg:col-span-2">
-          {[
-            { label: "Nivel", value: userData.level, Icon: Sprout },
-            { label: "XP", value: userData.xp.toLocaleString("es-ES"), Icon: Star },
-            { label: "Racha", value: `${userData.streak} ${userData.streak === 1 ? "día" : "días"}`, Icon: CalendarDays },
-          ].map(({ label, value, Icon }) => (
-            <div key={label} className="border-forest/15 not-last:border-r">
-              <dt className="inline-flex items-center gap-1 text-xs font-medium text-forest-muted">
-                <Icon size={14} aria-hidden />{label}
-              </dt>
-              <dd className="font-semibold">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </header>
+    <div className="mx-auto max-w-5xl space-y-5 pb-8 sm:space-y-6 [overflow-wrap:anywhere]">
+      <ProfileHero
+        name={userData.full_name}
+        avatarUrl={userData.avatarUrl}
+        detail={userData.email}
+        bio={profile.bio?.trim() || null}
+        facts={[
+          { label: "Nivel", value: userData.level },
+          { label: "XP", value: userData.xp.toLocaleString("es-ES") },
+          { label: userData.streak === 1 ? "día activo" : "días activos", value: userData.streak },
+        ]}
+        actions={
+          <>
+            <Button asChild variant="outline" className="min-h-11 rounded-full">
+              <Link href={`/u/${user.id}`}>Ver perfil público</Link>
+            </Button>
+            <Button asChild variant="outline" className="min-h-11 rounded-full">
+              <Link href="/profile/settings"><Settings size={16} aria-hidden /> Ajustes</Link>
+            </Button>
+          </>
+        }
+      />
       <nav
         aria-label="Secciones de mi perfil"
-        className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1.5 shadow-sm lg:grid-cols-6"
+        className="scrollbar-hide -mx-4 flex gap-6 overflow-x-auto border-b border-hairline px-4 sm:mx-0 sm:px-0"
       >
-        {tabs.map(({ id, label, icon: Icon }) => (
+        {tabs.map(({ id, label }) => (
           <Link
             key={id}
             prefetch={false}
             scroll={false}
             href={`/profile?tab=${id}`}
             aria-current={active.id === id ? "page" : undefined}
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl p-1 text-center text-xs font-medium text-forest hover:bg-forest-soft aria-[current=page]:bg-forest aria-[current=page]:text-white sm:text-sm"
+            className="flex min-h-12 shrink-0 items-center border-b-2 border-transparent font-medium text-muted-foreground transition-colors hover:text-forest aria-[current=page]:border-primary aria-[current=page]:text-forest"
           >
-            <Icon size={17} aria-hidden />
             {label}
           </Link>
         ))}
@@ -219,39 +184,58 @@ async function ActivityPanel({ userData }: { userData: Identity }) {
       .order("issued_at", { ascending: false }),
   ]);
   if (certError) throw new Error("No pudimos consultar los certificados.")
-  const allAchievements = computeAchievements(questData);
-  const unlockedAchievements = allAchievements.filter((a) => a.unlocked);
+  const achievements = computeAchievements(questData);
+  const unlocked = achievements.filter((a) => a.unlocked);
+  const next = achievements.find((a) => !a.unlocked);
+  const certificates = (userCertificates ?? []) as unknown as DbUserCertificate[];
+  const title = "font-display text-2xl font-medium text-forest";
+  const more = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest underline-offset-4 hover:underline";
 
   return (
-    <section className="space-y-5">
-      <Card className="border-hairline bg-card">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg font-medium">
-            <Award className="w-5 h-5 text-primary" /> Insignias
-            <Badge
-              variant="outline"
-              className="ml-auto text-xs font-normal border-primary/20 text-primary"
-            >
-              {unlockedAchievements.length}/{allAchievements.length}
-            </Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {allAchievements.map((ach) => (
-              <AchievementPill key={ach.id} achievement={ach} />
-            ))}
+    <div className="space-y-5">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="ainara-panel" aria-labelledby="profile-badges">
+          <div className="mb-5 flex items-baseline justify-between gap-3">
+            <h2 id="profile-badges" className={title}>Insignias</h2>
+            <Link href="/quest" className={more}>{unlocked.length} de {achievements.length} <ArrowRight size={15} aria-hidden /></Link>
           </div>
-        </CardContent>
-      </Card>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 min-[420px]:grid-cols-3">
+            {[...unlocked.slice(-5), ...(next ? [next] : [])].map((achievement) => (
+              <li key={achievement.id}><AchievementCard achievement={achievement} /></li>
+            ))}
+          </ul>
+        </section>
+        <section className="ainara-panel" aria-labelledby="profile-lessons">
+          <h2 id="profile-lessons" className={title}>Últimas clases</h2>
+          {activity.recentLessons.length ? (
+            <ul className="-mx-2 mt-3">
+              {activity.recentLessons.map((l) => (
+                <li key={l.id}>
+                  <Link href={`/learn/${l.formation_slug}/${l.id}`} className="group flex min-h-16 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-secondary">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#DDEFE0] text-success-strong"><Check size={18} strokeWidth={2.4} aria-hidden /></span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block font-semibold leading-snug text-forest">{l.title}</strong>
+                      <span className="block text-sm text-muted-foreground">{l.formation_title}</span>
+                    </span>
+                    <ArrowRight size={16} aria-hidden className="shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-2 space-y-3 text-muted-foreground">
+              <p>Aquí verás las clases que vayas terminando.</p>
+              <Link href="/library#cursos" className={more}>Explorar cursos <ArrowRight size={15} aria-hidden /></Link>
+            </div>
+          )}
+        </section>
+      </div>
 
-      {userCertificates && userCertificates.length > 0 && (
-        <div className="space-y-4 pt-4">
-          <h3 className="text-lg font-medium text-foreground flex items-center gap-2">
-            <Award className="w-5 h-5 text-primary" /> Tus Certificados
-          </h3>
-          <div className="grid gap-6 sm:grid-cols-2">
-            {(userCertificates as unknown as DbUserCertificate[]).map((cert) => (
+      {certificates.length > 0 && (
+        <section aria-labelledby="profile-certificates" className="space-y-4">
+          <h2 id="profile-certificates" className={title}>Certificados</h2>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {certificates.map((cert) => (
               <CertificateCard
                 key={cert.id}
                 id={cert.id}
@@ -262,71 +246,28 @@ async function ActivityPanel({ userData }: { userData: Identity }) {
               />
             ))}
           </div>
-        </div>
+        </section>
       )}
-      <Card className="border-hairline bg-card">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-primary" /> Últimas lecciones completadas
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {activity.recentLessons.length === 0 ? (
-            <div className="space-y-1 py-2 text-center text-sm text-muted-foreground">
-              <p>Aún no has completado lecciones.</p>
-              <Link href="/library#cursos" className="inline-flex min-h-11 items-center gap-2 font-semibold text-forest hover:underline">
-                Explorar cursos <ArrowRight size={16} aria-hidden />
-              </Link>
-            </div>
-          ) : (
-            activity.recentLessons.map((l) => (
-              <Link
-                key={l.id}
-                href={`/learn/${l.formation_slug}/${l.id}`}
-                className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border/30 hover:border-primary/30 hover:bg-primary/5 transition-colors group"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">
-                      {l.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">{l.formation_title}</p>
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Link>
-            ))
-          )}
-        </CardContent>
-      </Card>
 
-      <Card className="border-hairline bg-card">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-primary" /> Tus reflexiones recientes
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {activity.recentReflections.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-6">
-              Aún no has publicado reflexiones.
-            </p>
-          ) : (
-            activity.recentReflections.map((r) => (
-              <div key={r.id} className="p-3 rounded-lg border border-border/30 bg-background/40">
-                <p className="text-sm text-foreground line-clamp-2">{r.content}</p>
-                {r.lesson_title && (
-                  <p className="text-xs text-muted-foreground mt-2">
-                    En: <span className="text-foreground">{r.lesson_title}</span>
-                  </p>
-                )}
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
-    </section>
+      <section className="ainara-panel" aria-labelledby="profile-reflections">
+        <h2 id="profile-reflections" className={title}>Lo que has compartido</h2>
+        {activity.recentReflections.length ? (
+          <ul className="mt-2 divide-y divide-hairline">
+            {activity.recentReflections.map((r) => (
+              <li key={r.id} className="py-4 last:pb-0">
+                <p className="line-clamp-3 leading-relaxed text-forest">{r.content}</p>
+                {r.lesson_title && <p className="mt-1 text-sm text-muted-foreground">En {r.lesson_title}</p>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-2 space-y-3 text-muted-foreground">
+            <p>Todavía no has publicado en Círculos. Puedes leer sin participar.</p>
+            <Link href="/taberna" className={more}>Ir a Círculos <ArrowRight size={15} aria-hidden /></Link>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -341,7 +282,7 @@ async function SessionsPanel({ userId, full }: { userId: string; full: boolean }
   };
   return (
     <section className="space-y-4">
-      <h2 className="font-display text-2xl">Tus sesiones</h2>
+      <h2 className="font-display text-2xl font-medium text-forest">Tus sesiones</h2>
       {!mentorshipSessions.length && (
         <p className="text-sm text-muted-foreground">
           {full
@@ -361,13 +302,13 @@ async function SessionsPanel({ userId, full }: { userId: string; full: boolean }
         return (
           <article
             key={session.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-5"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-hairline bg-card p-5 sm:p-6"
           >
             <div className="space-y-2">
               <Badge variant="outline">
                 {expired ? "Reserva caducada" : (labels[session.status] ?? session.status)}
               </Badge>
-              <h3 className="font-medium">
+              <h3 className="font-display text-xl font-medium text-forest">
                 {date.toLocaleString("es-ES", {
                   timeZone: session.timezone,
                   dateStyle: "full",
@@ -398,7 +339,7 @@ async function SessionsPanel({ userId, full }: { userId: string; full: boolean }
           </article>
         );
       })}
-      <Button asChild>
+      <Button asChild className="min-h-11 rounded-full">
         <Link href={full ? "/mentorship" : "/billing?reason=access&from=%2Fmentorship"}>
           {full ? "Explorar mentoría" : "Ver opciones"} <ArrowRight size={16} aria-hidden />
         </Link>
@@ -434,7 +375,7 @@ async function AccessPanel({
     },
     trialing: {
       label: "En prueba",
-      className: "bg-blue-500/15 text-blue-700 border-blue-300/40",
+      className: "bg-forest-soft text-forest border-transparent",
     },
     past_due: {
       label: "Pago pendiente",
@@ -467,7 +408,7 @@ async function AccessPanel({
         )}
         {lifetime && (
           <div>
-            <h2 className="">Acceso de por vida</h2>
+            <h3 className="font-semibold text-forest">Acceso de por vida</h3>
             <p className="text-sm text-muted-foreground">
               Pago único, sin renovaciones. Lo conservas al cancelar el acompañamiento mensual.
             </p>
@@ -477,7 +418,7 @@ async function AccessPanel({
           <p>Acceso gratuito a la primera clase de cada curso y a tu espacio personal.</p>
         )}
         <div className="space-y-3 border-t pt-4">
-          <h2 className="">Acompañamiento mensual</h2>
+          <h3 className="font-semibold text-forest">Acompañamiento mensual</h3>
           {error ? (
             <p>No se pudo consultar la suscripción. Revisa Facturación.</p>
           ) : (
@@ -495,7 +436,7 @@ async function AccessPanel({
               </p>
             )}
         </div>
-        <Button asChild className="min-h-11">
+        <Button asChild className="min-h-11 rounded-full">
           <Link href="/billing">
             Ver facturación <ArrowRight size={16} aria-hidden />
           </Link>
@@ -508,73 +449,49 @@ async function AccessPanel({
 async function MessagesPanel({ userData }: { userData: Identity }) {
   const conversations = await listConversations(userData.id);
   return (
-    <section className="space-y-4">
-      <Button asChild variant="outline">
-        <Link href="/messages">
-          Abrir mensajes <ArrowRight size={16} aria-hidden />
+    <section className="ainara-panel" aria-labelledby="profile-messages">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="profile-messages" className="font-display text-2xl font-medium text-forest">Tus conversaciones</h2>
+        <Link href="/messages" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest underline-offset-4 hover:underline">
+          Abrir mensajes <ArrowRight size={15} aria-hidden />
         </Link>
-      </Button>
-      <Card className="border-hairline bg-card">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-primary" /> Tus conversaciones
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          {conversations.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
-              <Inbox className="h-10 w-10 opacity-30" />
-              <p className="text-sm font-medium">No tienes conversaciones todavía.</p>
-              <p className="text-xs opacity-70">
-                Visita el perfil público de otro usuario para iniciar un chat.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-1">
-              {conversations.map((conv: Conversation) => (
-                <Link
-                  key={conv.conversationId}
-                  href={`/messages/${conv.conversationId}`}
-                  className="flex items-center gap-3 p-3 rounded-xl hover:bg-muted/50 transition-colors border border-transparent hover:border-border/50"
-                >
-                  <Avatar className="h-10 w-10 shrink-0 ring-1 ring-primary/10">
-                    <AvatarImage src={conv.otherUser?.avatar_url ?? undefined} />
-                    <AvatarFallback className="text-xs font-semibold bg-primary/10 text-primary">
-                      {getInitials(conv.otherUser?.full_name ?? "?")}
-                    </AvatarFallback>
-                  </Avatar>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-sm font-semibold truncate text-foreground hover:text-primary transition-colors">
-                        {conv.otherUser?.full_name ?? "Usuario"}
-                      </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {conv.unreadCount > 0 && (
-                          <Badge className="h-5 min-w-5 px-1 text-3xs font-semibold rounded-full bg-primary text-primary-foreground">
-                            {conv.unreadCount}
-                          </Badge>
-                        )}
-                        {conv.lastMessageAt && (
-                          <span className="text-3xs text-muted-foreground">
-                            {formatRelative(conv.lastMessageAt)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    {conv.lastMessage && (
-                      <p className="text-xs text-muted-foreground truncate mt-0.5">
-                        {conv.lastMessage.sender_id === userData.id ? "Tú: " : ""}
-                        {conv.lastMessage.body}
-                      </p>
-                    )}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      </div>
+      {conversations.length === 0 ? (
+        <p className="mt-2 max-w-prose text-muted-foreground">
+          Aún no tienes conversaciones. Puedes empezar una desde el perfil de otra persona, si acepta mensajes.
+        </p>
+      ) : (
+        <ul className="-mx-2 mt-2">
+          {conversations.map((conv: Conversation) => (
+            <li key={conv.conversationId}>
+              <Link href={`/messages/${conv.conversationId}`} className="flex items-center gap-3.5 rounded-lg px-2 py-3 transition-colors hover:bg-secondary">
+                <Avatar className="size-12 shrink-0">
+                  <AvatarImage alt="" src={conv.otherUser?.avatar_url ?? undefined} />
+                  <AvatarFallback className="bg-forest-soft font-semibold text-forest">
+                    {getInitials(conv.otherUser?.full_name ?? "?")}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="min-w-0 flex-1">
+                  <strong className="block truncate font-semibold text-forest">{conv.otherUser?.full_name ?? "Usuario"}</strong>
+                  {conv.lastMessage && (
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {conv.lastMessage.sender_id === userData.id ? "Tú: " : ""}{conv.lastMessage.body}
+                    </span>
+                  )}
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
+                  {conv.lastMessageAt && formatRelative(conv.lastMessageAt)}
+                  {conv.unreadCount > 0 && (
+                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 font-semibold text-primary-foreground">
+                      {conv.unreadCount}<span className="sr-only"> sin leer</span>
+                    </span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

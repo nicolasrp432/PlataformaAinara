@@ -51,7 +51,7 @@ export function PlatformWelcome({
     >
       <DialogContent className="max-h-[96dvh] gap-3 overflow-y-auto overscroll-contain rounded-t-3xl border-0 bg-[#fffdf9] p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-forest [overflow-wrap:anywhere] sm:max-w-xl sm:gap-4 sm:rounded-3xl sm:p-7">
         <header className="space-y-2">
-          <p className="pr-10 text-sm font-semiboldst">
+          <p className="pr-10 text-sm font-semibold">
             Mitra · Hola, {firstName}
           </p>
           <DialogTitle className="font-display text-[1.7rem] font-normal leading-tight sm:text-4xl">

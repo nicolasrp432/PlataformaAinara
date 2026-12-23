@@ -1,24 +1,15 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import {
-  ArrowLeft,
-  BookOpen,
-  Lock,
-  MessageCircle,
-  Pencil,
-  Sparkles,
-  Star,
-} from "lucide-react"
+import { ArrowLeft, Lock, Pencil } from "lucide-react"
 import { z } from "zod"
 import { requireContentAccess } from "@/lib/guards"
 import { createClient } from "@/lib/supabase/server"
 import { getProfileComments } from "@/lib/services/messaging"
 import { getUserProfile } from "@/lib/data-access"
 import { getProfileActivity } from "@/lib/services/profile"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { ProfileHero } from "@/components/profile/profile-hero"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { getInitials } from "@/lib/utils"
 import { ProfileWall } from "./profile-wall"
 import { SendMessageButton } from "./send-message-button"
 
@@ -93,122 +84,63 @@ export default async function PublicProfilePage({
         {isSelf && (
           <Badge
             variant="outline"
-            className="rounded-full border-primary/35 bg-primary/10 px-3 py-1 text-xs font-medium text-primary-strong"
+            className="rounded-full border-transparent bg-forest-soft px-3 py-1.5 text-xs font-semibold text-forest"
           >
             Vista pública de tu perfil
           </Badge>
         )}
       </div>
 
-      {/* Tarjeta principal de identidad y acción directa */}
-      <section className="overflow-hidden rounded-2xl bg-[#dfeee0] text-forest sm:rounded-3xl">
-        <div className="p-4 sm:p-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            {/* Avatar + Identidad + Métricas en una línea */}
-            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-              <Avatar className="h-16 w-16 shrink-0 border-4 border-background ring-2 ring-primary/35 sm:h-22 sm:w-22">
-                <AvatarImage src={profile.avatar_url ?? undefined} alt={displayName} />
-                <AvatarFallback className="bg-primary/15 text-xl font-semibold text-primary-strong">
-                  {getInitials(displayName)}
-                </AvatarFallback>
-              </Avatar>
-
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant="secondary"
-                    className="rounded-full border-0 bg-primary/20 px-2.5 py-0.5 text-xs font-semiboldr text-primary-strong"
-                  >
-                    {roleLabel}
-                  </Badge>
-                </div>
-
-                <h1 className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-3xl break-words">
-                  {displayName}
-                </h1>
-
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border/35 bg-secondary/80 px-3 py-1 text-xs font-semibold text-foreground">
-                    <Sparkles className="h-3.5 w-3.5 text-primary-strong" aria-hidden="true" />
-                    Nivel {profile.level ?? 1}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border/35 bg-secondary/80 px-3 py-1 text-xs font-semibold text-foreground">
-                    <Star className="h-3.5 w-3.5 fill-primary/40 text-primary-strong" aria-hidden="true" />
-                    {(profile.xp ?? 0).toLocaleString("es-ES")} XP
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Acción principal alineada limpiamente */}
-            <div className="w-full shrink-0 sm:w-auto">
-              {isSelf ? (
-                <Button
-                  asChild
-                  variant="outline"
-                  className="min-h-11 w-full gap-2 rounded-full border-border/50 px-5 text-sm font-semibold sm:w-auto"
-                >
-                  <Link href="/profile">
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
-                    Editar perfil
-                  </Link>
-                </Button>
-              ) : profile.allow_direct_messages ? (
-                <SendMessageButton userId={userId} />
-              ) : (
-                <span className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-border/40 bg-secondary px-4 text-xs font-medium text-muted-foreground sm:w-auto">
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  Mensajes desactivados
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Bio solo si existe (o atajo sutil si es el propio usuario) */}
-          {bio ? (
-            <p className="mt-5 border-t border-border/30 pt-5 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-              {bio}
-            </p>
-          ) : isSelf ? (
-            <div className="mt-5 border-t border-border/30 pt-4">
-              <Link
-                href="/profile"
-                className="text-xs font-medium text-primary-strong hover:underline"
-              >
-                + Añadir una breve presentación en tu perfil
+      <ProfileHero
+        name={displayName}
+        avatarUrl={profile.avatar_url}
+        detail={roleLabel}
+        bio={
+          bio ||
+          (isSelf ? (
+            <Link href="/profile?tab=info" className="font-semibold underline-offset-4 hover:underline">
+              Añadir una breve presentación
+            </Link>
+          ) : null)
+        }
+        facts={[
+          { label: "Nivel", value: profile.level ?? 1 },
+          { label: "XP", value: (profile.xp ?? 0).toLocaleString("es-ES") },
+        ]}
+        actions={
+          isSelf ? (
+            <Button asChild variant="outline" className="min-h-11 rounded-full px-5">
+              <Link href="/profile?tab=info">
+                <Pencil className="size-4" aria-hidden /> Editar perfil
               </Link>
-            </div>
-          ) : null}
-        </div>
-      </section>
+            </Button>
+          ) : profile.allow_direct_messages ? (
+            <SendMessageButton userId={userId} />
+          ) : (
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-4 text-sm text-muted-foreground">
+              <Lock className="size-4" aria-hidden /> No acepta mensajes
+            </span>
+          )
+        }
+      />
 
       {/* Actividad y Muro en rejilla equilibrada en escritorio */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Reflexiones compartidas */}
-        <section className="rounded-2xl border border-hairline bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-7">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 text-primary-strong" aria-hidden="true" />
-              <h2 className="font-display text-xl font-medium text-foreground">
-                Reflexiones compartidas
-              </h2>
-            </div>
-            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
-              {sharedReflections.length}
-            </span>
-          </div>
+        <section className="ainara-panel lg:col-span-7">
+          <h2 className="font-display text-2xl font-medium text-forest">Reflexiones compartidas</h2>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-2 divide-y divide-hairline">
             {sharedReflections.length > 0 ? (
               sharedReflections.map((reflection) => (
                 <article
                   key={reflection.id}
-                  className="rounded-2xl border border-border/30 bg-secondary/45 p-4 transition-colors hover:border-primary/35"
+                  className="py-5 last:pb-0"
                 >
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">
+                  <p className="whitespace-pre-wrap break-words leading-relaxed text-forest">
                     {reflection.content}
                   </p>
-                  <p className="mt-2.5 text-xs font-medium text-muted-foreground">
+                  <p className="mt-2 text-sm text-muted-foreground">
                     {new Date(reflection.created_at).toLocaleDateString("es-ES", {
                       day: "numeric",
                       month: "long",
@@ -218,7 +150,7 @@ export default async function PublicProfilePage({
                 </article>
               ))
             ) : (
-              <p className="rounded-2xl border border-dashed border-border/40 bg-secondary/30 py-8 text-center text-xs text-muted-foreground">
+              <p className="py-2 text-muted-foreground">
                 Aún no ha compartido reflexiones públicas.
               </p>
             )}
@@ -226,7 +158,7 @@ export default async function PublicProfilePage({
         </section>
 
         {/* Muro interactivo */}
-        <section className="rounded-2xl border border-hairline bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6 lg:col-span-5">
+        <section className="ainara-panel lg:col-span-5">
           <ProfileWall
             profileId={userId}
             currentUserId={current.id}
@@ -260,19 +192,14 @@ export default async function PublicProfilePage({
 
       {/* Solo visible para el propio usuario si tiene lecciones recientes */}
       {activity && activity.recentLessons.length > 0 && (
-        <section className="rounded-2xl border border-hairline bg-card p-4 shadow-sm sm:rounded-3xl sm:p-6">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-primary-strong" aria-hidden="true" />
-            <h2 className="font-display text-xl font-medium text-foreground">
-              Tu aprendizaje reciente
-            </h2>
-          </div>
+        <section className="ainara-panel">
+          <h2 className="font-display text-2xl font-medium text-forest">Tu aprendizaje reciente</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {activity.recentLessons.map((lesson) => (
               <Link
                 key={lesson.id}
                 href={`/learn/${lesson.formation_slug}/${lesson.id}`}
-                className="rounded-2xl border border-border/30 bg-secondary/45 p-4 transition-colors hover:border-primary/45 hover:bg-primary/5"
+                className="rounded-lg border border-hairline p-4 transition-colors hover:bg-secondary"
               >
                 <p className="truncate text-sm font-semibold text-foreground">
                   {lesson.title}
