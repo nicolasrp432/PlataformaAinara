@@ -7,13 +7,13 @@ import {
   CalendarDays,
   CheckCircle2,
   Compass,
-  Flame,
   Lock,
   Mail,
   MessageSquare,
   NotebookPen,
   Play,
   Sparkles,
+  Sprout,
   Star,
   Trophy,
   Users,
@@ -44,11 +44,11 @@ export function TourStepIllustration({
             <div className="rounded-lg border border-border/30 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-muted-foreground">
-                  Racha
+                  Práctica
                 </span>
-                <Flame className="h-3.5 w-3.5 text-warning-strong" />
+                <Sprout className="h-3.5 w-3.5 text-success-strong" />
               </div>
-              <p className="mt-1 text-sm font-semibold text-foreground">3 días</p>
+              <p className="mt-1 text-sm font-semibold text-foreground">9 días</p>
             </div>
             <div className="rounded-lg border border-primary/40 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">

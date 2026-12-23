@@ -7,7 +7,6 @@ import { createContext, useContext, useReducer, useCallback, useMemo, type React
 interface UserState {
   xp: number
   level: number
-  streakDays: number
   completedLessons: Set<string>
 }
 
@@ -15,7 +14,6 @@ type Action =
   | { type: "HYDRATE"; payload: Omit<UserState, "completedLessons"> & { completedLessons?: string[] } }
   | { type: "ADD_XP"; xp: number; leveledUp: boolean }
   | { type: "MARK_LESSON_COMPLETE"; lessonId: string }
-  | { type: "SET_STREAK"; days: number }
 
 // ── Reducer ────────────────────────────────────────────────────────────────
 
@@ -25,7 +23,6 @@ function reducer(state: UserState, action: Action): UserState {
       return {
         xp: action.payload.xp,
         level: action.payload.level,
-        streakDays: action.payload.streakDays,
         completedLessons:
           action.payload.completedLessons !== undefined
             ? new Set(action.payload.completedLessons)
@@ -42,8 +39,6 @@ function reducer(state: UserState, action: Action): UserState {
       next.add(action.lessonId)
       return { ...state, completedLessons: next }
     }
-    case "SET_STREAK":
-      return { ...state, streakDays: action.days }
     default:
       return state
   }
@@ -52,7 +47,6 @@ function reducer(state: UserState, action: Action): UserState {
 const initialState: UserState = {
   xp: 0,
   level: 1,
-  streakDays: 0,
   completedLessons: new Set(),
 }
 
@@ -60,7 +54,7 @@ const initialState: UserState = {
 
 interface UserStoreContext {
   state: UserState
-  hydrate: (data: { xp: number; level: number; streakDays: number; completedLessons?: string[] }) => void
+  hydrate: (data: { xp: number; level: number; completedLessons?: string[] }) => void
   addXP: (xp: number, leveledUp: boolean) => void
   markLessonComplete: (lessonId: string) => void
   isLessonCompleted: (lessonId: string) => boolean
@@ -72,7 +66,7 @@ export function UserStoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState)
 
   const hydrate = useCallback(
-    (data: { xp: number; level: number; streakDays: number; completedLessons?: string[] }) => {
+    (data: { xp: number; level: number; completedLessons?: string[] }) => {
       dispatch({ type: "HYDRATE", payload: data })
     },
     []

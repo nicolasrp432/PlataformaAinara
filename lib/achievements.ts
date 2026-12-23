@@ -4,12 +4,12 @@ import {
   CalendarCheck,
   Compass,
   Crown,
-  Flame,
   GraduationCap,
   Map,
   MessageSquare,
   PenLine,
   PieChart,
+  Sprout,
   Star,
   TrendingUp,
 } from "lucide-react"
@@ -23,7 +23,8 @@ import {
 export interface QuestStats {
   level: number
   xp: number
-  streakDays: number
+  /** Días distintos con práctica, seguidos o no. */
+  practiceDays: number
   lessonsCount: number
   reflectionsCount: number
   enrollmentsCount: number
@@ -129,13 +130,13 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     requirementLabel: (s) => `5 lecciones (${s.lessonsCount}/5)`,
   },
   {
-    id: "fire_streak",
-    title: "Racha de 7 Días",
-    description: "Siete días consecutivos con actividad real.",
-    icon: Flame,
+    id: "practice_days",
+    title: "Siete Días de Práctica",
+    description: "Practicaste siete días, a tu ritmo.",
+    icon: Sprout,
     tier: "camino",
-    isUnlocked: (s) => s.streakDays >= 7,
-    requirementLabel: (s) => `7 días seguidos (${s.streakDays}/7)`,
+    isUnlocked: (s) => s.practiceDays >= 7,
+    requirementLabel: (s) => `7 días de práctica (${s.practiceDays}/7)`,
   },
   {
     id: "collector",

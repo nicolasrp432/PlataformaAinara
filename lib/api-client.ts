@@ -229,10 +229,6 @@ class ApiClient {
     return this.request("/api/users/progress")
   }
 
-  async getUserStreak(): Promise<ApiResponse<{ streak_days: number; last_activity_date: string | null }>> {
-    return this.request("/api/users/streak")
-  }
-
   // =====================================================
   // Reflections
   // =====================================================

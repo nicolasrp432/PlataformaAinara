@@ -40,7 +40,7 @@ export async function saveLifeWheel(input: unknown, owner: string): Promise<{
       }
     }
 
-    // Recompensa real de XP y racha diaria (idempotente por id de evaluación)
+    // Recompensa real de XP, que también suma día de práctica (idempotente por id de evaluación)
     const xpResult = await awardXP(supabase, "life_wheel", data.id)
 
     revalidatePath("/rueda-de-la-vida")

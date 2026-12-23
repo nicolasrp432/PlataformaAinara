@@ -2,11 +2,11 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Check, Play } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
-import { StreakSummary } from "@/components/ui/streak-plant"
+import { PracticeSummary } from "@/components/ui/practice-month"
 import { UpgradeButton } from "@/components/access/upgrade-button"
 import { lastMoodDays, MoodLine } from "@/components/emotional/mood-line"
 import { WheelChart } from "@/components/life-wheel/wheel-chart"
-import { getDailyReflectionData, getDashboardData, getLibraryFormations } from "@/lib/data-access"
+import { getDailyReflectionData, getDashboardData, getLibraryFormations, getPracticeMonth } from "@/lib/data-access"
 import type { WeeklyGoal } from "@/lib/emotional/goals"
 import { latestWheel } from "@/lib/emotional/goal-data"
 import { classDuration, playbackTime } from "@/lib/learning"
@@ -175,7 +175,11 @@ export async function TodayPath({
 
 /** Lo que ha pasado estos días y lo que has decidido cuidar. */
 export async function WeekOverview({ userId, goal }: { userId: string; goal?: WeeklyGoal | null }) {
-  const [journal, wheel] = await Promise.all([getDailyReflectionData(userId), latestWheel(userId)])
+  const [journal, wheel, monthly] = await Promise.all([
+    getDailyReflectionData(userId),
+    latestWheel(userId),
+    getPracticeMonth(userId),
+  ])
   const days = lastMoodDays(journal.recent, journal.today, 7)
   const written = days.filter((day) => day.mood).length
   const area = LIFE_AREAS.find((item) => item.key === wheel?.focus)
@@ -192,7 +196,7 @@ export async function WeekOverview({ userId, goal }: { userId: string; goal?: We
           <p className="text-muted-foreground">Cada día que escribas dejará aquí una carita. En una semana verás cómo te han ido los días.</p>
         )}
         <span className="min-h-5 flex-1" />
-        <StreakSummary days={journal.streak} doneToday={Boolean(journal.todayEntry)} className="border-t border-hairline pt-4" />
+        <PracticeSummary practice={monthly} className="border-t border-hairline pt-4" />
       </section>
 
       <section data-tour="dashboard-wheel" className="ainara-panel flex flex-col" aria-labelledby="week-focus">

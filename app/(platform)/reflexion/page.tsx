@@ -3,7 +3,7 @@ import {MomentJournal} from "@/components/emotional/journal"
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { hasFullAccess } from "@/lib/access"
-import { getAuthUser, getDailyReflectionData, getAccessTier } from "@/lib/data-access"
+import { getAuthUser, getDailyReflectionData, getAccessTier, getPracticeMonth } from "@/lib/data-access"
 import { createClient } from "@/lib/supabase/server"
 import { LIFE_AREAS } from "@/lib/life-wheel"
 import { ReflexionClient } from "./reflexion-client"
@@ -19,7 +19,7 @@ export default async function ReflexionPage() {
   if (!user) redirect("/login")
 
   const supabase = await createClient()
-  const [moments,data, tier, { data: latestWheel }] = await Promise.all([
+  const [moments,data, tier, { data: latestWheel }, practice] = await Promise.all([
     readEmotionalRecords("moment",200),
     getDailyReflectionData(user.id),
     getAccessTier(user.id),
@@ -30,6 +30,7 @@ export default async function ReflexionPage() {
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    getPracticeMonth(user.id),
   ])
 
   const focusArea = LIFE_AREAS.find((a) => a.key === latestWheel?.focus)
@@ -45,7 +46,7 @@ export default async function ReflexionPage() {
       canShare={hasFullAccess(tier)}
       todayEntry={data.todayEntry}
       recent={data.recent}
-      streak={data.streak}
+      practice={practice}
       today={data.today}
       wheelFocus={wheelFocus}
     />

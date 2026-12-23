@@ -4,7 +4,8 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Check, PieChart } from "lucide-react"
 import { LevelRing, levelProgress } from "@/components/ui/level-ring"
-import { StreakPlant, streakGoal } from "@/components/ui/streak-plant"
+import { PracticeSummary } from "@/components/ui/practice-month"
+import type { PracticeMonth } from "@/lib/practice-days"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WeekColumns } from "@/components/ui/week-columns"
 import { cn } from "@/lib/utils"
@@ -20,15 +21,15 @@ interface QuestClientProps {
   questData: QuestData
   progress: SkillProgress[] | null
   weeklyXp: number[] | null
+  practice: PracticeMonth | null
 }
 
-export function QuestClient({ questData, progress, weeklyXp }: QuestClientProps) {
+export function QuestClient({ questData, progress, weeklyXp, practice }: QuestClientProps) {
   const { state: storeState } = useUserStore()
 
   // Usar el valor más reciente entre servidor y store cliente tras acciones recientes
   const xp = Math.max(questData.xp, storeState.xp)
   const level = Math.max(questData.level, storeState.level)
-  const streakDays = Math.max(questData.streakDays, storeState.streakDays)
 
   const focusArea = questData.latestWheel
     ? (LIFE_AREAS.find((a) => a.key === questData.latestWheel?.focus) ?? null)
@@ -94,7 +95,6 @@ export function QuestClient({ questData, progress, weeklyXp }: QuestClientProps)
     ...questData,
     xp,
     level,
-    streakDays,
   })
   const nextBadge = achievements.find((achievement) => !achievement.unlocked)
   const badgeAction =
@@ -102,7 +102,7 @@ export function QuestClient({ questData, progress, weeklyXp }: QuestClientProps)
       ? "/rueda-de-la-vida"
       : nextBadge?.id === "first_voice"
         ? "/taberna"
-        : nextBadge?.id.includes("journal") || nextBadge?.id === "fire_streak"
+        : nextBadge?.id.includes("journal") || nextBadge?.id === "practice_days"
           ? "/reflexion"
           : "/library"
   const unlockedCount = achievements.filter((a) => a.unlocked).length
@@ -130,15 +130,7 @@ export function QuestClient({ questData, progress, weeklyXp }: QuestClientProps)
               Faltan {levelProgress(xp).left} para el nivel {level + 1}.
             </p>
           </div>
-          <div className="mt-auto flex items-center gap-4 border-t border-hairline pt-4">
-            <StreakPlant days={streakDays} className="size-14" />
-            <p className="text-sm text-muted-foreground">
-              <strong className="block font-display text-lg font-medium text-forest">
-                {streakDays ? `${streakDays} ${streakDays === 1 ? "día activo" : "días activos"}` : "Sin racha todavía"}
-              </strong>
-              {streakDays ? `Próxima meta: ${streakGoal(streakDays).goal} días.` : "Una actividad al día la hace crecer."}
-            </p>
-          </div>
+          <PracticeSummary practice={practice} className="mt-auto border-t border-hairline pt-4" />
         </section>
         <section className="ainara-panel flex flex-col" aria-labelledby="quest-week">
           <div className="flex items-baseline justify-between gap-3">

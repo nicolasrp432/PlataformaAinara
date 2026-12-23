@@ -4,7 +4,8 @@ import * as React from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { ChevronLeft, ChevronRight, Filter } from "lucide-react"
 import { WhyVideo } from "@/components/video/why-video"
-import { StreakSummary } from "@/components/ui/streak-plant"
+import { PracticeSummary } from "@/components/ui/practice-month"
+import type { PracticeMonth } from "@/lib/practice-days"
 import { lastMoodDays, MoodLine } from "@/components/emotional/mood-line"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -29,7 +30,7 @@ interface ReflexionClientProps {
   canShare: boolean
   todayEntry: DailyReflectionEntry | null
   recent: DailyReflectionEntry[]
-  streak: number
+  practice: PracticeMonth | null
   today: string
   wheelFocus?: DailyPriorityContext | null
 }
@@ -63,7 +64,7 @@ export function ReflexionClient({
   canShare,
   todayEntry,
   recent,
-  streak,
+  practice,
   today,
   wheelFocus,
 }: ReflexionClientProps) {
@@ -200,7 +201,7 @@ export function ReflexionClient({
           today={today}
           selected={selected}
           onSelect={handleSelect}
-          footer={<StreakSummary days={streak} doneToday={Boolean(todayEntry)} />}
+          footer={<PracticeSummary practice={practice} />}
         />
       </motion.div>
 

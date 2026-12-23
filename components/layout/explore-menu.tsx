@@ -27,17 +27,18 @@ import { MessagesUnreadBadge } from "@/components/messages/messages-unread-badge
 import { cn, progressToNextLevel } from "@/lib/utils"
 import { activePrimary, EXPLORE_GROUPS, isNavItemActive } from "@/lib/navigation"
 import { PLATFORM_TOUR_OPEN_EVENT } from "@/lib/onboarding"
+import { practiceDaysLabel } from "@/lib/practice-days"
 import { useUserStore } from "@/lib/store/user-store"
 
 type Props = {
   user: { level: number; xp: number; role: string }
   hasFullAccess: boolean
-  streak: number
+  practiceDays: number | null
   mobile?: boolean
   collapsed?: boolean
 }
 
-export function ExploreMenu({ user, hasFullAccess, streak, mobile, collapsed }: Props) {
+export function ExploreMenu({ user, hasFullAccess, practiceDays, mobile, collapsed }: Props) {
   const [open, setOpen] = useState(false)
   const tour = useRef(false)
   const path = usePathname()
@@ -99,7 +100,7 @@ export function ExploreMenu({ user, hasFullAccess, streak, mobile, collapsed }: 
             <div className="flex flex-wrap justify-between gap-2">
               <strong>Nivel {state.level || user.level}</strong>
               <span>
-                {xp.toLocaleString("es-ES")} XP · {streak} {streak === 1 ? "día" : "días"} de racha
+                {xp.toLocaleString("es-ES")} XP{practiceDays !== null && ` · ${practiceDaysLabel(practiceDays)} este mes`}
               </span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">

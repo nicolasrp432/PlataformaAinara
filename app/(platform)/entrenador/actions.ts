@@ -58,5 +58,7 @@ export async function changeChallenge(
   if (!data) return stale
   revalidatePath("/entrenador")
   revalidatePath("/entrenador/mes")
+  // Un reto intentado suma un día de práctica.
+  for (const path of ["/dashboard", "/reflexion", "/quest", "/profile"]) revalidatePath(path)
   return { record: data as Challenge }
 }

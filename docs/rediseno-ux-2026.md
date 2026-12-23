@@ -128,7 +128,11 @@ Problema común: todo se mostraba a la vez y con el mismo peso.
 
 - **Rueda de la vida**: si ya hay una rueda, es lo primero que se ve, también en móvil; las áreas, el paso y los
   cambios van debajo. Sin rueda se enseña un ejemplo y «Crea tu primera rueda en dos minutos». Valorar es un modo aparte.
-- **Racha**: una planta que crece con los días y dice cuál es la próxima meta (`components/ui/streak-plant.tsx`).
+- **Días de práctica al mes** (sustituye a la racha): cuentan los días distintos en que se practicó, sin exigir que sean
+  seguidos, así que saltarse uno no borra nada (`lib/practice-days.ts`, `components/ui/practice-month.tsx`). Suman clases,
+  diario, rueda, Círculos, momentos, ensayos, autoconocimiento y retos intentados; elegir una intención, no. Si una lectura
+  falla no se muestra cifra. La insignia de siete días cuenta desde el principio y no se pierde. `profiles.streak_days`
+  se sigue calculando en la base, pero ya no se enseña.
 - **Vídeos por herramienta**: tarjeta con fotograma, duración y título en vez de un enlace de texto
   (`components/video/why-video.tsx`). El reproductor no cambia.
 - **Hoy**: tras la primera pantalla quedan tres bloques: el camino de hoy (tres pasos), la semana y lo que se está cuidando.

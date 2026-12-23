@@ -13,6 +13,7 @@ import {
   resolveAccessTier,
   type AccessTier,
 } from "@/lib/access"
+import { practiceMonth, practiceWindowStart, uniqueDays } from "@/lib/practice-days"
 import type { ContentType } from "@/types"
 
 // ─── Auth & Profile (deduplicadas por React.cache) ─────────────────────
@@ -64,6 +65,46 @@ export const getAccessTier = cache(
   }
 )
 
+// ─── Días de práctica ──────────────────────────────────────────────────
+
+/**
+ * Fechas en que la persona practicó: todo lo que da XP (clases, diario, rueda,
+ * Círculos) y lo que no lo da pero también es práctica (momentos, ensayos,
+ * autoconocimiento y retos intentados). Elegir una intención no cuenta.
+ * `null` si algo no se pudo leer: es mejor no mostrar nada que contar de menos.
+ */
+async function practiceDates(userId: string, since?: Date) {
+  const supabase = await createClient()
+  const from = (since ?? new Date(0)).toISOString()
+  // Si algún día se llegara al límite, el mes conserva lo último y las insignias lo primero.
+  const order = { ascending: !since }
+  const [awards, journal, records, challenges] = await Promise.all([
+    supabase.from("xp_awards").select("created_at")
+      .eq("user_id", userId).gte("created_at", from).order("created_at", order).limit(1000),
+    supabase.from("daily_reflections").select("entry_date")
+      .eq("user_id", userId).gte("entry_date", from.slice(0, 10)).order("entry_date", order).limit(1000),
+    supabase.from("emotional_records").select("created_at")
+      .eq("user_id", userId).in("kind", ["moment", "practice", "map"])
+      .gte("created_at", from).order("created_at", order).limit(1000),
+    supabase.from("daily_challenges").select("day")
+      .eq("user_id", userId).in("status", ["tried", "difficult"])
+      .gte("day", from.slice(0, 10)).order("day", order).limit(1000),
+  ])
+  if (awards.error || journal.error || records.error || challenges.error) return null
+  return [
+    ...awards.data.map((row) => row.created_at as string),
+    ...journal.data.map((row) => row.entry_date as string),
+    ...records.data.map((row) => row.created_at as string),
+    ...challenges.data.map((row) => row.day as string),
+  ]
+}
+
+export const getPracticeMonth = cache(async (userId: string) => {
+  const now = new Date()
+  const dates = await practiceDates(userId, practiceWindowStart(now)).catch(() => null)
+  return dates && practiceMonth(dates, now)
+})
+
 // ─── Dashboard Data (1 batch en vez de ~8 queries) ─────────────────────
 
 const awardTitles: Record<string, string> = {
@@ -88,7 +129,6 @@ export const getDashboardData = cache(async (userId: string) => {
   ])
   return {
     totalXp: profile?.xp ?? 0,
-    currentStreak: profile?.streak_days ?? 0,
     level: profile?.level || 1,
     weeklyXp: awards.error ? null : weeklyAwards(awards.data, now),
     sourcesToday: (awards.data ?? [])
@@ -492,7 +532,8 @@ export const getLessonPageData = cache(
 export interface QuestData {
   level: number
   xp: number
-  streakDays: number
+  /** Días distintos con práctica desde el principio, para las insignias. */
+  practiceDays: number
   lessonsCount: number
   reflectionsCount: number
   enrollmentsCount: number
@@ -533,6 +574,7 @@ export const getQuestData = cache(async (userId: string, loadRoutine = true): Pr
     { count: todayCommunityCount },
     library,
     awards,
+    practiced,
   ] = await Promise.all([
     getUserProfile(userId),
     supabase
@@ -582,6 +624,7 @@ export const getQuestData = cache(async (userId: string, loadRoutine = true): Pr
     loadRoutine ? getLibraryFormations(userId) : [],
     loadRoutine ? supabase.from("xp_awards").select("source,amount")
       .eq("user_id", userId).gte("created_at", startOfTodayISO) : {data: [], error: null},
+    practiceDates(userId),
   ])
 
   const latestWheelRow = wheelRows?.[0]
@@ -601,7 +644,7 @@ export const getQuestData = cache(async (userId: string, loadRoutine = true): Pr
   return {
     level: profile?.level || 1,
     xp: profile?.xp || 0,
-    streakDays: profile?.streak_days || 0,
+    practiceDays: uniqueDays(practiced ?? []).size,
     lessonsCount: lessonsCount || 0,
     reflectionsCount: reflexCount || 0,
     enrollmentsCount: enrollmentsCount || 0,
@@ -651,18 +694,7 @@ export const getDailyReflectionData = cache(async (userId: string) => {
   const recent = (entries ?? []) as DailyReflectionEntry[]
   const todayEntry = recent.find((e) => e.entry_date === today) ?? null
 
-  // Racha: días consecutivos con entrada, contando desde hoy (o ayer si
-  // hoy aún no se ha escrito).
-  let streak = 0
-  const dates = new Set(recent.map((e) => e.entry_date))
-  const cursor = new Date()
-  if (!dates.has(today)) cursor.setUTCDate(cursor.getUTCDate() - 1)
-  while (dates.has(cursor.toISOString().slice(0, 10))) {
-    streak++
-    cursor.setUTCDate(cursor.getUTCDate() - 1)
-  }
-
-  return { todayEntry, recent, streak, today }
+  return { todayEntry, recent, today }
 })
 
 // ─── Enrollment & Progress Point Queries ───────────────────────────────
