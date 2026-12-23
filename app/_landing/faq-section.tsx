@@ -18,18 +18,17 @@ export function FaqSection() {
     >
       <div className={`${styles.container} ${styles.faqLayout}`}>
         <div className={styles.mirrorSticky} data-gsap="reveal">
-          <p className={styles.eyebrow}>Antes de decidir</p>
-          <h2 id="faq-title" className={`${styles.displayTitle} mt-3`}>
+          <h2 id="faq-title" className={styles.displayTitle}>
             Tus preguntas
             <br />
             <em>tienen espacio.</em>
           </h2>
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-[#4D5E57]">
+          <p className="mt-4 max-w-sm text-base leading-relaxed text-[#535D59]">
             Respuestas claras sobre el acceso, los pagos y lo que puedes esperar de Mitra para que decidas con serenidad y sin prisas.
           </p>
         </div>
 
-        <div className="border-t border-[#123F39]/14" data-gsap="reveal">
+        <div className="border-t border-[#193F38]/14" data-gsap="reveal">
           {FAQ.map((item, index) => {
             const isOpen = openIndex === index
             const panelId = `faq-panel-${index}`
@@ -64,7 +63,7 @@ export function FaqSection() {
                       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="pb-6 pr-8 text-sm leading-relaxed text-[#4D5E57] sm:text-base">
+                      <p className="pb-6 pr-8 text-sm leading-relaxed text-[#535D59] sm:text-base">
                         {item.a}
                       </p>
                     </motion.div>

@@ -9,7 +9,7 @@ import { LandingScroll } from "./landing-scroll"
 import { VslHero } from "./vsl-hero"
 import { ProblemMethodSection } from "./problem-method"
 import { FirstPractice } from "./first-practice"
-import { ExperiencePreview } from "./experience-preview"
+import { ToolTheatre } from "./tool-theatre"
 import { MentorVisual } from "./mentor-visual"
 import { TestimonialPlayer } from "./testimonial-player"
 import { PricingSection } from "./pricing-section"
@@ -58,7 +58,7 @@ export function LandingPage({
     <SignupProvider>
       <LandingScroll />
       <div className={styles.page}>
-        {/* Floating Glass Framer Header */}
+        {/* Cabecera flotante */}
         <header className={styles.headerWrap}>
           <div className={styles.headerPill} data-landing-header="true">
             <Link
@@ -103,7 +103,7 @@ export function LandingPage({
                   ))}
                   <Link
                     href="/register"
-                    className="mt-1 justify-center rounded-full bg-[#123F39] text-center font-semibold !text-white hover:!bg-[#236C58]"
+                    className="mt-1 justify-center rounded-full bg-[#193F38] text-center font-semibold !text-white hover:!bg-[#236C58]"
                   >
                     Empezar gratis
                   </Link>
@@ -114,39 +114,32 @@ export function LandingPage({
         </header>
 
         <main>
-          {/* 1. Cinematic VSL Hero + Trust Bar */}
+          {/* 1. Promesa y vídeo de presentación */}
           <VslHero />
 
-          {/* 2. Problem Mirror + 3-Pillar Method */}
+          {/* 2. Lo que pasa hoy y cómo lo trabaja Mitra (#metodo) */}
           <ProblemMethodSection />
 
           {/* 3. Live Interactive Emotional Rehearsal (#practica) */}
           <FirstPractice />
 
-          {/* 4. Inside Mitra: Interactive Workspace + 4-Service Bento (#dentro) */}
+          {/* 4. Cada herramienta, explicada en un vídeo corto (#dentro) */}
           <section
             id="dentro"
             className={`${styles.section} ${styles.sectionLinen}`}
             aria-labelledby="dentro-title"
           >
             <div className={styles.container}>
-              <div
-                className="mb-10 flex flex-wrap items-end justify-between gap-6"
-                data-gsap="reveal"
-              >
-                <div className="max-w-2xl">
-                  <p className={styles.eyebrow}>Dentro de Mitra</p>
-                  <h2 id="dentro-title" className={`${styles.displayTitle} mt-3`}>
-                    Tu diario, tu mapa
-                    <br />
-                    <em>y tu próxima práctica.</em>
-                  </h2>
-                </div>
-                <p className="max-w-sm text-sm leading-relaxed text-[#4D5E57] sm:text-base">
-                  Explora estas herramientas con datos de ejemplo. En tu cuenta podrás revisar tus patrones semanales, conocer tu mapa y seguir tu progreso real.
+              <div className={styles.sectionHead} data-gsap="reveal">
+                <h2 id="dentro-title" className={styles.displayTitle}>
+                  De dónde sale <em>cada herramienta.</em>
+                </h2>
+                <p>
+                  Siete vídeos de menos de un minuto. Qué se ha estudiado, qué no promete y cómo
+                  la usarás dentro de Mitra.
                 </p>
               </div>
-              <ExperiencePreview />
+              <ToolTheatre />
             </div>
           </section>
 
@@ -157,18 +150,13 @@ export function LandingPage({
             aria-labelledby="formations-title"
           >
             <div className={styles.container}>
-              <div
-                className="mb-10 flex flex-wrap items-end justify-between gap-6"
-                data-gsap="reveal"
-              >
-                <div className="max-w-xl">
-                  <p className={styles.eyebrow}>Tu aprendizaje</p>
-                  <h2 id="formations-title" className={`${styles.displayTitle} mt-3`}>
-                    Elige tu <em>primera clase.</em>
-                  </h2>
-                </div>
-                <p className="max-w-md text-sm leading-relaxed text-[#4D5E57] sm:text-base">
-                  Entra con tu cuenta o crea una gratis para ver la primera lección completa de cada formación. Sin tarjeta ni compromiso.
+              <div className={styles.sectionHead} data-gsap="reveal">
+                <h2 id="formations-title" className={styles.displayTitle}>
+                  Elige tu <em>primera clase.</em>
+                </h2>
+                <p>
+                  La primera lección de cada formación es gratis y se ve completa. Sin tarjeta ni
+                  compromiso.
                 </p>
               </div>
 
@@ -194,14 +182,16 @@ export function LandingPage({
                             sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
                             className="object-cover transition-transform duration-700 ease-out hover:scale-105"
                           />
-                          <span className="absolute right-3.5 top-3.5 rounded-full border border-[#B8902E]/45 bg-[#FAF0CE]/95 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#6B5008] backdrop-blur-sm">
-                            {formation.sample ? "Primera clase gratis" : "Formación"}
-                          </span>
+                          {formation.sample && (
+                            <span className="absolute left-4 top-4 rounded-full bg-[#F6D25C] px-3 py-1 text-xs font-semibold text-[#171717]">
+                              Primera clase gratis
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex flex-1 flex-col justify-between p-6">
                           <div>
-                            <h3 className="font-display text-2xl font-medium tracking-tight text-[#123F39]">
+                            <h3 className="font-display text-2xl font-medium tracking-tight text-[#193F38]">
                               {formation.title}
                             </h3>
                             {formation.sample && (
@@ -213,15 +203,15 @@ export function LandingPage({
                               </p>
                             )}
                             {formation.description && (
-                              <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#4D5E57]">
+                              <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#535D59]">
                                 {formation.description}
                               </p>
                             )}
                           </div>
 
-                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#123F39]/10 pt-4 text-sm">
+                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#193F38]/10 pt-4 text-sm">
                             {formation.duration_minutes ? (
-                              <span className="text-xs font-medium text-[#4D5E57]">
+                              <span className="text-xs font-medium text-[#535D59]">
                                 Curso · {formation.duration_minutes} min
                               </span>
                             ) : (
@@ -241,20 +231,20 @@ export function LandingPage({
                 </div>
               ) : (
                 <div
-                  className="flex flex-col items-start gap-4 rounded-2xl border border-[#123F39]/15 bg-[#FFFDF9] p-8"
+                  className="flex flex-col items-start gap-4 rounded-2xl border border-[#193F38]/15 bg-[#FFFDF9] p-8"
                   data-gsap="reveal"
                 >
                   <BookOpen size={30} className="text-[#236C58]" aria-hidden="true" />
-                  <h3 className="font-display text-2xl text-[#123F39]">
+                  <h3 className="font-display text-2xl text-[#193F38]">
                     {catalogError
                       ? "No hemos podido cargar los cursos ahora mismo."
                       : "Pronto habrá nuevas formaciones disponibles."}
                   </h3>
-                  <p className="max-w-md text-sm text-[#4D5E57]">
+                  <p className="max-w-md text-sm text-[#535D59]">
                     {catalogError ? (
                       <>
                         Puedes volver a consultar el catálogo completo desde{" "}
-                        <Link className="font-semibold text-[#123F39] underline" href="/library">
+                        <Link className="font-semibold text-[#193F38] underline" href="/library">
                           Cursos
                         </Link>
                         .
@@ -285,12 +275,9 @@ export function LandingPage({
               />
 
               <div data-gsap="reveal">
-                <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
-                  Quién te acompaña
-                </p>
                 <h2
                   id="mentor-title"
-                  className={`${styles.displayTitle} ${styles.displayTitleLight} mt-3`}
+                  className={`${styles.displayTitle} ${styles.displayTitleLight}`}
                 >
                   Una persona.
                   <br />
@@ -320,13 +307,10 @@ export function LandingPage({
                   <div className={styles.mentorSpineFill} data-gsap="spine" />
                 </div>
 
-                {MENTOR_PROFILE.approach.map((step, index) => (
+                {MENTOR_PROFILE.approach.map((step) => (
                   <div key={step.title} className={styles.mentorStepNode}>
                     <span className={styles.mentorStepDot} aria-hidden="true" />
-                    <span className="font-display text-sm tracking-wider text-[#F6D25C]">
-                      0{index + 1}
-                    </span>
-                    <h3 className="mt-1 text-lg font-semibold text-white">
+                    <h3 className="text-lg font-semibold text-white">
                       {step.title}
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#DCE5E0]/78">
@@ -350,8 +334,7 @@ export function LandingPage({
             >
               <div className={styles.container}>
                 <div className="mb-10 max-w-2xl" data-gsap="reveal">
-                  <p className={styles.eyebrow}>Experiencias compartidas</p>
-                  <h2 id="testimonials-title" className={`${styles.displayTitle} mt-3`}>
+                  <h2 id="testimonials-title" className={styles.displayTitle}>
                     Lo que cuentan quienes <em>han estado aquí.</em>
                   </h2>
                 </div>
@@ -364,7 +347,7 @@ export function LandingPage({
                     <figure
                       key={testimonial.id}
                       data-gsap="reveal-item"
-                      className="flex h-full flex-col justify-between rounded-2xl border border-[#123F39]/14 bg-[#FFFDF9] p-6 shadow-sm"
+                      className="flex h-full flex-col justify-between rounded-2xl border border-[#193F38]/14 bg-[#FFFDF9] p-6 shadow-sm"
                     >
                       <div>
                         {testimonial.playback_url && (
@@ -375,12 +358,12 @@ export function LandingPage({
                             }
                           />
                         )}
-                        <blockquote className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-[#123F39]">
+                        <blockquote className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-[#193F38]">
                           {testimonial.testimonial_text || testimonial.caption}
                         </blockquote>
                       </div>
                       {testimonial.subject_name && (
-                        <figcaption className="mt-5 border-t border-[#123F39]/10 pt-3.5 text-sm font-semibold text-[#123F39]">
+                        <figcaption className="mt-5 border-t border-[#193F38]/10 pt-3.5 text-sm font-semibold text-[#193F38]">
                           {testimonial.subject_name}
                         </figcaption>
                       )}
@@ -391,17 +374,17 @@ export function LandingPage({
                     <figure
                       key={testimonial.name}
                       data-gsap="reveal-item"
-                      className="flex h-full flex-col justify-between rounded-2xl border border-[#123F39]/14 bg-[#FFFDF9] p-6 shadow-sm"
+                      className="flex h-full flex-col justify-between rounded-2xl border border-[#193F38]/14 bg-[#FFFDF9] p-6 shadow-sm"
                     >
-                      <blockquote className="font-display text-lg leading-relaxed text-[#123F39]">
+                      <blockquote className="font-display text-lg leading-relaxed text-[#193F38]">
                         «{testimonial.quote}»
                       </blockquote>
-                      <figcaption className="mt-5 border-t border-[#123F39]/10 pt-4">
-                        <strong className="block text-sm font-semibold text-[#123F39]">
+                      <figcaption className="mt-5 border-t border-[#193F38]/10 pt-4">
+                        <strong className="block text-sm font-semibold text-[#193F38]">
                           {testimonial.name}
                         </strong>
                         {testimonial.context && (
-                          <p className="text-xs text-[#4D5E57]">
+                          <p className="text-xs text-[#535D59]">
                             {testimonial.context}
                           </p>
                         )}
@@ -426,12 +409,9 @@ export function LandingPage({
               aria-labelledby="final-cta-title"
             >
               <div className={styles.finaleCard} data-gsap="reveal">
-                <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
-                  Tu primera clase
-                </p>
                 <h2
                   id="final-cta-title"
-                  className={`${styles.displayTitle} ${styles.displayTitleLight} mx-auto mt-3 max-w-xl`}
+                  className={`${styles.displayTitle} ${styles.displayTitleLight} mx-auto max-w-xl`}
                 >
                   ¿Qué te gustaría
                   <br />

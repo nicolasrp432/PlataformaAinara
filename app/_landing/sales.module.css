@@ -1,42 +1,12 @@
-/* ==========================================================================
-   MITRA — BOTANICAL EDITORIAL LUXURY LANDING SYSTEM
-   Scoped exclusively to the main sales landing page (app/_landing/*).
-   ========================================================================== */
-
-@property --beam-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes beam-rotate {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.7;
-  }
-  70% {
-    transform: scale(1.28);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.28);
-    opacity: 0;
-  }
-}
+/* Portada de Mitra. Estilos exclusivos de app/_landing. */
 
 .page {
-  --m-ivory: #fbf9f2;
-  --m-linen: #f3efe6;
+  --m-ivory: #f9f8f4;
+  --m-linen: #f1ede2;
   --m-sage-soft: #eef3ea;
   --m-champagne: #f8f3e4;
   --m-surface: #fffdf9;
-  --m-pine: #123f39;
+  --m-pine: #193f38;
   --m-pine-deep: #0e2e2a;
   --m-pine-night: #0a211e;
   --m-jade: #236c58;
@@ -44,7 +14,7 @@
   --m-gold-soft: #ffeca6;
   --m-gold-rich: #b8902e;
   --m-gold-ink: #7a5f0c;
-  --m-muted: #4d5e57;
+  --m-muted: #535d59;
   --m-border: rgba(18, 63, 57, 0.13);
   --m-border-strong: rgba(18, 63, 57, 0.24);
   --m-gold-border: rgba(184, 144, 46, 0.34);
@@ -282,45 +252,6 @@
 }
 
 /* ---- Editorial Typography ---- */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--m-gold-ink);
-}
-
-.eyebrowPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.42rem 0.95rem;
-  border-radius: 999px;
-  border: 1px solid rgba(184, 144, 46, 0.32);
-  background: rgba(255, 250, 235, 0.88);
-  font-size: 0.71rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--m-gold-ink);
-  box-shadow: 0 4px 16px rgba(184, 144, 46, 0.08);
-}
-
-.eyebrowDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--m-gold-rich);
-  box-shadow: 0 0 0 3px rgba(246, 210, 92, 0.4);
-}
-
-.eyebrowLight {
-  color: var(--m-gold);
-}
-
 .displayTitle {
   font-family: var(--font-heading-brand), "Fraunces", Georgia, serif;
   font-weight: 500;
@@ -351,40 +282,6 @@
   padding-top: clamp(2rem, 4vw, 3.6rem);
   padding-bottom: clamp(3rem, 5vw, 4.75rem);
   isolation: isolate;
-}
-
-/* Subtle architectural vertical grid hairlines */
-.heroGridBg {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: linear-gradient(
-    to right,
-    rgba(18, 63, 57, 0.045) 1px,
-    transparent 1px
-  );
-  background-size: 16.666% 100%;
-  mask-image: linear-gradient(to bottom, transparent, black 12%, black 82%, transparent);
-  pointer-events: none;
-}
-
-.heroAura {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: min(56rem, 96vw);
-  height: min(36rem, 70vw);
-  transform: translate(-50%, -45%);
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(246, 210, 92, 0.34) 0%,
-    rgba(232, 197, 68, 0.14) 44%,
-    transparent 74%
-  );
-  filter: blur(46px);
-  z-index: -1;
-  pointer-events: none;
 }
 
 .heroHeader {
@@ -420,270 +317,204 @@
 }
 
 /* ---- 21st.dev BorderBeam Cinema Frame ---- */
+.ctaText {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--m-pine);
+  text-underline-offset: 5px;
+}
+
+.ctaText:hover {
+  text-decoration: underline;
+}
+
 .vslOuter {
-  max-width: 60rem;
-  margin: clamp(1.8rem, 3.2vw, 2.75rem) auto 0;
-}
-
-.borderBeamFrame {
-  position: relative;
-  border-radius: 1.85rem;
-  padding: 2px;
-  background: conic-gradient(
-    from var(--beam-angle),
-    rgba(184, 144, 46, 0.25) 0deg,
-    rgba(246, 210, 92, 0.95) 55deg,
-    rgba(255, 245, 200, 1) 80deg,
-    rgba(184, 144, 46, 0.22) 135deg,
-    rgba(18, 63, 57, 0.28) 230deg,
-    rgba(246, 210, 92, 0.7) 310deg,
-    rgba(184, 144, 46, 0.25) 360deg
-  );
-  animation: beam-rotate 11s linear infinite;
-  box-shadow:
-    0 32px 80px -24px rgba(14, 46, 42, 0.38),
-    0 12px 32px -12px rgba(184, 144, 46, 0.24);
-}
-
-.vslBezel {
-  position: relative;
-  border-radius: calc(1.85rem - 2px);
-  background: var(--m-pine-deep);
-  padding: clamp(0.45rem, 1.1vw, 0.75rem);
-  overflow: hidden;
+  max-width: 66rem;
+  margin: clamp(2rem, 4vw, 3.25rem) auto 0;
 }
 
 .vslStage {
   position: relative;
-  width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 1.3rem;
   overflow: hidden;
-  background: var(--m-pine-night);
-  isolation: isolate;
+  border-radius: clamp(1rem, 2.4vw, 2rem);
+  background: #0e2823;
+  box-shadow: 0 50px 90px -50px rgba(14, 40, 35, 0.6);
 }
 
-.vslPosterBtn {
-  position: relative;
-  display: block;
+.vslPosterBtn,
+.theatrePoster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
-  border: 0;
-  padding: 0;
-  background: transparent;
   cursor: pointer;
-  text-align: left;
 }
 
 .vslPosterImg {
   object-fit: cover;
-  object-position: center 45%;
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .vslPosterBtn:hover .vslPosterImg {
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
 
 .vslVignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 33, 30, 0.22) 0%,
-    rgba(10, 33, 30, 0.12) 40%,
-    rgba(10, 33, 30, 0.72) 100%
-  );
-  pointer-events: none;
-}
-
-.vslTopMeta {
-  position: absolute;
-  top: clamp(0.75rem, 2vw, 1.25rem);
-  inset-inline: clamp(0.75rem, 2vw, 1.25rem);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  pointer-events: none;
-}
-
-.vslGlassBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.38rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(14, 46, 42, 0.68);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #f8f5ef;
+  background: linear-gradient(180deg, transparent 45%, rgba(7, 24, 20, 0.62));
 }
 
 .vslPlayCenter {
   position: absolute;
-  inset: 0;
+  left: clamp(1rem, 3vw, 2.25rem);
+  bottom: clamp(1rem, 3vw, 2.25rem);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
-  padding: 1rem;
-  pointer-events: none;
+  gap: clamp(0.8rem, 1.6vw, 1.25rem);
 }
 
 .vslPlayOrb {
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(3.35rem, 6.5vw, 5.15rem);
-  height: clamp(3.35rem, 6.5vw, 5.15rem);
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ffe79a 0%, #f6d25c 55%, #d6a933 100%);
-  color: var(--m-pine-night);
-  box-shadow: 0 18px 44px rgba(10, 33, 30, 0.45), 0 0 0 8px rgba(246, 210, 92, 0.2);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  width: clamp(3.5rem, 7vw, 5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--m-gold);
+  color: #171717;
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.55);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.vslPlayOrb::before {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: inherit;
-  border: 1.5px solid rgba(246, 210, 92, 0.65);
-  animation: pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.vslPosterBtn:hover .vslPlayOrb {
-  transform: scale(1.07);
-  box-shadow: 0 22px 52px rgba(10, 33, 30, 0.55), 0 0 0 12px rgba(246, 210, 92, 0.26);
+.vslPosterBtn:hover .vslPlayOrb,
+.theatrePoster:hover .vslPlayOrb {
+  transform: scale(1.06);
 }
 
 .vslPlayLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 1.15rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(14, 46, 42, 0.8);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: #ffffff;
-  font-size: 0.88rem;
+  color: #fff;
   font-weight: 600;
-  box-shadow: 0 10px 26px rgba(10, 33, 30, 0.35);
+  text-shadow: 0 1px 16px rgba(4, 16, 13, 0.75);
 }
 
 .vslPlayDuration {
-  color: var(--m-gold);
+  margin-left: 0.6rem;
+  font-weight: 400;
+  opacity: 0.85;
   font-variant-numeric: tabular-nums;
 }
 
 .vslVideo {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  background: var(--m-pine-night);
 }
 
-/* Interactive 6-Chapter Bar inside VSL Bezel */
-.vslChapters {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0.4rem;
-  overflow-x: auto;
-  padding: 0.65rem 0.25rem 0.25rem;
-  scrollbar-width: none;
-}
-
-.vslChapters::-webkit-scrollbar {
-  display: none;
-}
-
-.vslChapterBtn {
-  flex: 1 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.42rem;
-  min-height: 38px;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(248, 245, 239, 0.78);
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.vslChapterBtn:hover {
-  background: rgba(255, 255, 255, 0.11);
-  color: #ffffff;
-}
-
-.vslChapterBtn[data-active="true"] {
-  border-color: rgba(246, 210, 92, 0.68);
-  background: rgba(246, 210, 92, 0.16);
-  color: #fff6d6;
-}
-
-.vslChapterNum {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: var(--m-gold);
-  font-size: 0.72rem;
-}
-
-.vslTranscript {
-  margin-top: 0.85rem;
+.vslError {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: #0e2823;
+  color: #f8f5ef;
   text-align: center;
 }
 
-.vslTranscript summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  cursor: pointer;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--m-muted);
-  list-style: none;
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
+.vslChapters {
+  display: flex;
+  gap: clamp(1rem, 2.2vw, 1.75rem);
+  margin-top: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.vslTranscript summary::-webkit-details-marker {
-  display: none;
-}
-
-.vslTranscript summary:hover {
-  color: var(--m-pine);
-  background: rgba(18, 63, 57, 0.05);
-}
-
-.vslTranscriptGrid {
-  margin-top: 0.85rem;
-  display: grid;
-  gap: 0.75rem;
-  text-align: left;
-  padding: 1.25rem;
-  border-radius: 1.25rem;
-  border: 1px solid var(--m-border);
-  background: var(--m-surface);
-}
-
-@media (min-width: 768px) {
-  .vslTranscriptGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (min-width: 1024px) {
+  .vslChapters {
+    justify-content: space-between;
   }
+}
+
+.vslChapterBtn {
+  min-height: 44px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  font-size: 0.92rem;
+  color: var(--m-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.vslChapterBtn:hover {
+  color: var(--m-pine);
+}
+
+.vslChapterBtn[aria-current="true"] {
+  border-color: var(--m-gold);
+  color: var(--m-pine);
+  font-weight: 600;
+}
+
+.vslTranscript summary,
+.compare summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  color: var(--m-pine);
+}
+
+.vslTranscript summary {
+  font-size: 0.92rem;
+}
+
+.vslTranscript summary::after,
+.compare summary::after {
+  content: none;
+}
+
+.vslTranscript summary svg,
+.compare summary svg {
+  transition: transform 0.2s ease;
+}
+
+.vslTranscript[open] summary svg,
+.compare[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.vslTranscriptText {
+  max-width: 44rem;
+  display: grid;
+  gap: 0.9rem;
+  padding-block: 0.75rem 1rem;
+  line-height: 1.65;
+  color: var(--m-muted);
+}
+
+.vslTranscriptText strong {
+  color: var(--m-pine);
+}
+
+.compare {
+  margin-top: 2.5rem;
+}
+
+.compare summary {
+  margin-inline: auto;
 }
 
 .heroActions {
@@ -693,47 +524,6 @@
   align-items: center;
   justify-content: center;
   gap: 0.85rem 1.1rem;
-}
-
-.heroMicro {
-  margin-top: 0.9rem;
-  text-align: center;
-  font-size: 0.84rem;
-  color: var(--m-muted);
-}
-
-/* ---- Trust Strip ---- */
-.trustStrip {
-  border-block: 1px solid rgba(184, 144, 46, 0.28);
-  background: linear-gradient(90deg, #faf2dc 0%, #f6e7be 50%, #faf3e1 100%);
-  padding-block: 1.15rem;
-}
-
-.trustGrid {
-  display: grid;
-  gap: 0.9rem 1.5rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (min-width: 1024px) {
-  .trustGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.trustItem {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--m-pine);
-}
-
-.trustItem svg {
-  color: var(--m-gold-ink);
-  flex-shrink: 0;
 }
 
 /* ---- Shared Section Rhythm ---- */
@@ -770,69 +560,60 @@
   z-index: -1;
 }
 
-/* ---- 21st.dev Spotlight Card ---- */
-.spotlightCard {
-  position: relative;
-  border-radius: 1.4rem;
-  border: 1px solid var(--m-border);
-  background: var(--m-surface);
-  overflow: hidden;
-  transition: border-color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+.sectionHead {
+  display: grid;
+  gap: 1rem clamp(2rem, 6vw, 6rem);
+  align-items: end;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
 }
 
-.spotlightCard::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(246, 210, 92, 0.16),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.32s ease;
-  pointer-events: none;
+.sectionHead p {
+  max-width: 27rem;
+  line-height: 1.65;
+  color: var(--m-muted);
 }
 
-.spotlightCard:hover {
-  border-color: rgba(184, 144, 46, 0.48);
-  box-shadow: 0 20px 44px -22px rgba(18, 63, 57, 0.18);
-  transform: translateY(-3px);
+@media (min-width: 900px) {
+  .sectionHead {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
 }
 
-.spotlightCard:hover::before {
-  opacity: 1;
-}
-
-.spotlightCardDark {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.spotlightCardDark::before {
-  background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(246, 210, 92, 0.18),
-    transparent 65%
-  );
-}
-
-.spotlightCardDark:hover {
-  border-color: rgba(246, 210, 92, 0.45);
-  box-shadow: 0 24px 54px -20px rgba(0, 0, 0, 0.45);
-}
-
-/* ---- Section 2: Problem Mirror & Method ---- */
+/* ---- Lo que pasa hoy y cómo se trabaja ---- */
 .mirrorSplit {
   display: grid;
-  gap: clamp(2.25rem, 5vw, 4.5rem);
+  gap: clamp(2.25rem, 6vw, 6rem);
   align-items: start;
+}
+
+.signalList > li {
+  padding-block: clamp(1.4rem, 2.6vw, 2.1rem);
+  border-top: 1px solid var(--m-border);
+}
+
+.signalList > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.signalList h3 {
+  font-family: var(--font-heading-brand), "Fraunces", Georgia, serif;
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.signalList p {
+  max-width: 34rem;
+  margin-top: 0.6rem;
+  line-height: 1.65;
+  color: var(--m-muted);
 }
 
 @media (min-width: 1024px) {
   .mirrorSplit {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
   .mirrorSticky {
     position: sticky;
@@ -840,42 +621,116 @@
   }
 }
 
-.mirrorGrid {
-  display: grid;
-  gap: 1.15rem;
-}
-
-@media (min-width: 640px) {
-  .mirrorGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.mirrorNum {
-  font-family: var(--font-heading-brand), "Fraunces", Georgia, serif;
-  font-size: 2rem;
-  line-height: 1;
-  color: rgba(184, 144, 46, 0.52);
-  font-weight: 400;
-}
-
-/* Method 3-Pillar Progress Track */
 .methodBand {
-  margin-top: clamp(3.5rem, 6vw, 5.25rem);
-  padding-top: clamp(3rem, 5vw, 4.5rem);
-  border-top: 1px solid var(--m-border);
+  margin-top: clamp(4.5rem, 9vw, 8rem);
 }
 
 .methodTrack {
-  position: relative;
   display: grid;
-  gap: 1.25rem;
-  margin-top: 2.25rem;
+  gap: 2.75rem clamp(2rem, 4vw, 4rem);
+  margin-top: clamp(2rem, 4vw, 3.25rem);
 }
 
 @media (min-width: 900px) {
   .methodTrack {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- Teatro de herramientas ---- */
+.theatre {
+  display: grid;
+  gap: 1.25rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.theatre .theatreList {
+  display: flex;
+  height: auto;
+  justify-content: flex-start;
+  gap: 0 1.5rem;
+  padding: 0;
+  overflow-x: auto;
+  background: none;
+  border-radius: 0;
+  scrollbar-width: none;
+}
+
+.theatre .theatreTab {
+  flex: none;
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--font-heading-brand), "Fraunces", Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--m-muted);
+  border-bottom: 2px solid transparent;
+}
+
+.theatre .theatreTab[data-state="active"] {
+  color: var(--m-pine);
+  border-color: var(--m-gold);
+}
+
+.theatrePanel {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.theatrePoster {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #0e2823;
+}
+
+.theatreTime {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.9rem;
+  color: #fff;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 10px rgba(4, 16, 13, 0.9);
+}
+
+.theatreCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .theatre {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .theatre .theatreList {
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+  }
+  .theatre .theatreTab {
+    padding-block: 0.7rem;
+    font-size: 1.5rem;
+    border-bottom: 1px solid var(--m-border);
+  }
+  .theatrePanel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .theatreAll {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
   }
 }
 
@@ -957,45 +812,6 @@
   letter-spacing: -0.025em;
   color: #ffffff;
   text-wrap: balance;
-}
-
-/* ---- Section 4: Interactive Platform Window + Bento ---- */
-.workspaceWindow {
-  border-radius: 1.75rem;
-  border: 1px solid rgba(184, 144, 46, 0.34);
-  background: var(--m-surface);
-  box-shadow: 0 24px 68px -28px rgba(18, 63, 57, 0.2);
-  overflow: hidden;
-}
-
-.workspaceChrome {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem;
-  padding: 1.15rem 1.5rem;
-  background: linear-gradient(110deg, #fff6de 0%, #f8edd0 55%, #fbf8f0 100%);
-  border-bottom: 1px solid rgba(184, 144, 46, 0.22);
-}
-
-.bentoGrid {
-  margin-top: 1.75rem;
-  display: grid;
-  gap: 1.15rem;
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 640px) {
-  .bentoGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .bentoGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 /* ---- Section 5: Formations Grid ---- */
@@ -1303,11 +1119,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .borderBeamFrame,
-  .vslPlayOrb::before {
-    animation: none !important;
-  }
-  .spotlightCard:hover,
   .courseCard:hover,
   .priceCardBase[data-highlighted="true"] {
     transform: none !important;
@@ -1321,18 +1132,15 @@
   .headerPill {
     padding: 0.45rem 0.55rem 0.45rem 0.85rem;
   }
-  .trustGrid {
-    grid-template-columns: 1fr;
-    justify-items: start;
-  }
-  .trustItem {
-    justify-content: flex-start;
-  }
   .heroActions {
     flex-direction: column;
     align-items: stretch;
   }
-  .heroActions > * {
+  .heroActions > *,
+  .heroActions .ctaPine {
     width: 100%;
+  }
+  .heroActions .ctaText {
+    justify-content: center;
   }
 }
