@@ -1037,6 +1037,8 @@
 .ainara-hero-copy h1 em { color:var(--color-primary-strong); font-weight:400; }
 .ainara-platform .gold-gradient, .ainara-landing .gold-gradient { background:linear-gradient(110deg,#F6D25C,#B8902E); }
 :focus-visible { outline:2px solid var(--color-primary-strong); outline-offset:4px; }
+/* En un campo de texto el aro va pegado al borde: separado tapaba su etiqueta. */
+:is(input:not([type="checkbox"],[type="radio"],[type="range"]),textarea,select):focus-visible { outline-offset:-1px; }
 @media (max-width:1023px) {
 }
 @media (max-width:767px) {

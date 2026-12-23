@@ -70,19 +70,23 @@ try {
     await page.getByText("Leer lo que dice el vídeo").click()
     await expect(page.getByText(chapters[7].text)).toBeVisible()
 
-    // Registration sheet + focus return
-    const primaryCta = page
-      .locator("main")
-      .getByRole("button", { name: /Empezar gratis/ })
-      .first()
-    await primaryCta.click()
-    await expect(page.getByRole("dialog")).toContainText("Crea tu cuenta")
-    await expect
-      .poll(() => page.getByRole("dialog").evaluate((d) => d.contains(document.activeElement)))
-      .toBe(true)
-    await page.keyboard.press("Escape")
-    await expect(page.getByRole("dialog")).toHaveCount(0)
-    await expect(primaryCta).toBeFocused()
+    // Entrar y crear cuenta, a un toque desde la primera pantalla
+    const signup = page.locator("main").getByRole("link", { name: "Crear cuenta gratis" }).first()
+    await expect(signup).toHaveAttribute("href", "/register")
+    await expect(page.locator("header").getByRole("link", { name: "Entrar", exact: true }).first()).toBeVisible()
+    await signup.click()
+    await page.waitForURL("**/register")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Crea tu cuenta")
+    const submit = page.getByRole("button", { name: "Crear cuenta gratis" })
+    await submit.click() // si algo lo tapara, el clic no llegaría
+    for (const text of ["Escribe tu nombre.", "Escribe tu email.", "Escribe tu contraseña."])
+      await expect(page.getByText(text)).toBeVisible()
+    await expect(page.getByLabel("Nombre")).toBeFocused()
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    await page.getByRole("link", { name: "Ya tengo cuenta" }).click()
+    await page.waitForURL("**/login")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hola de nuevo")
+    await page.goto("/")
 
     // Interactive emotional rehearsal (#practica)
     const practice = page.locator("#practica")

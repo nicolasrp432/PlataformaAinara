@@ -2,10 +2,13 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { Cookie, X } from "lucide-react"
 
 const STORAGE_KEY = "mitra:cookie-notice"
+// En un móvil taparía el botón de entrar o de crear la cuenta. Es solo
+// informativo, así que espera a la página siguiente.
+const QUIET = ["/login", "/register", "/forgot-password", "/reset-password", "/auth/error"]
 
 /**
  * Aviso informativo de cookies, no bloqueante.
@@ -18,6 +21,7 @@ const STORAGE_KEY = "mitra:cookie-notice"
 export function CookieNotice() {
   const [visible, setVisible] = React.useState(false)
   const reduced = useReducedMotion()
+  const quiet = QUIET.includes(usePathname())
 
   React.useEffect(() => {
     try {
@@ -38,7 +42,7 @@ export function CookieNotice() {
 
   return (
     <AnimatePresence>
-      {visible && (
+      {visible && !quiet && (
         <motion.div
           role="region"
           aria-label="Aviso de cookies"
@@ -48,56 +52,20 @@ export function CookieNotice() {
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="mitra-notice pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-6"
         >
-          <div className="pointer-events-auto relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-[#193f38]/15 bg-[#FFFDF9]/95 shadow-[0_22px_54px_-16px_rgba(14,46,42,0.28)] backdrop-blur-xl">
-            <div
-              aria-hidden="true"
-              className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#E8C544]/85 to-transparent"
-            />
-
-            <div className="relative flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
-              <div className="flex min-w-0 flex-1 items-start gap-3.5 pr-9 sm:pr-0">
-                <div
-                  aria-hidden="true"
-                  className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#B8902E]/30 bg-[#FAF3DE] text-[#7A5F0C]"
-                >
-                  <Cookie className="h-5 w-5" />
-                </div>
-
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-sm font-semibold text-[#7A5F0C]">
-                    Privacidad y sesión
-                  </p>
-                  <p className="text-sm leading-relaxed text-[#193f38]">
-                    Solo usamos cookies técnicas esenciales para tu sesión y acceso, sin rastreadores ni publicidad.{" "}
-                    <Link
-                      href="/cookies"
-                      className="font-semibold text-[#193f38] underline decoration-[#B8902E]/70 underline-offset-4 transition-colors hover:text-[#236C58]"
-                    >
-                      Política de cookies
-                    </Link>
-                    .
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 sm:shrink-0">
-                <button
-                  type="button"
-                  onClick={dismiss}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#193f38] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#236C58] sm:w-auto cursor-pointer"
-                >
-                  Entendido
-                </button>
-                <button
-                  type="button"
-                  onClick={dismiss}
-                  aria-label="Cerrar aviso"
-                  className="absolute right-3.5 top-3.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#4D5E57] transition-colors hover:bg-[#193f38]/8 hover:text-[#193f38] sm:static cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
+          <div className="pointer-events-auto mx-auto flex max-w-xl items-center gap-4 rounded-3xl border border-[#193f38]/12 bg-[#FFFDF9]/95 py-3 pl-5 pr-3 shadow-[0_18px_44px_-16px_rgba(14,46,42,0.3)] backdrop-blur-xl">
+            <p className="min-w-0 flex-1 text-sm leading-snug text-[#193f38]">
+              Solo usamos cookies técnicas, sin publicidad.{" "}
+              <Link href="/cookies" className="whitespace-nowrap font-semibold underline underline-offset-4">
+                Saber más
+              </Link>
+            </p>
+            <button
+              type="button"
+              onClick={dismiss}
+              className="min-h-11 shrink-0 cursor-pointer rounded-full bg-[#193f38] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#236C58]"
+            >
+              Entendido
+            </button>
           </div>
         </motion.div>
       )}

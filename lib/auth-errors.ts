@@ -11,6 +11,11 @@ export type AuthErrorKind =
   | "email_taken"
   | "weak_password"
   | "rate_limited"
+  | "invalid_email"
+  | "email_undeliverable"
+  | "signup_closed"
+  | "same_password"
+  | "session_missing"
   | "network"
   | "unknown"
 
@@ -39,7 +44,7 @@ export function describeAuthError(error: {
     return {
       kind: "email_not_confirmed",
       message:
-        "Tu email todavía no está confirmado. Te reenviamos el enlace de confirmación abajo.",
+        "Tu email todavía no está confirmado. Abre el enlace que te enviamos o pide otro enlace aquí.",
     }
   }
 
@@ -55,16 +60,54 @@ export function describeAuthError(error: {
     }
   }
 
+  // Antes que la débil: su texto en inglés también dice «password should be».
+  if (code === "same_password") {
+    return {
+      kind: "same_password",
+      message: "Esa ya es tu contraseña actual. Elige una distinta.",
+    }
+  }
+
   if (code === "weak_password" || raw.includes("password should be")) {
     return {
       kind: "weak_password",
-      message: "Esa contraseña es demasiado débil. Usa al menos 8 caracteres.",
+      message: "Esa contraseña es demasiado fácil de adivinar. Usa al menos 8 caracteres y mezcla letras y números.",
+    }
+  }
+
+  if (code === "email_address_invalid" || raw.includes("invalid format")) {
+    return {
+      kind: "invalid_email",
+      message: "Ese email no parece válido. Revísalo y vuelve a probar.",
+    }
+  }
+
+  // El servidor de correo no ha aceptado el envío. No depende de quien se registra.
+  if (code === "email_address_not_authorized" || raw.includes("error sending")) {
+    return {
+      kind: "email_undeliverable",
+      message: "No hemos podido enviarte el email. Vuelve a probar en unos minutos.",
+    }
+  }
+
+  if (code === "signup_disabled" || code === "email_provider_disabled") {
+    return {
+      kind: "signup_closed",
+      message: "Ahora mismo no se pueden crear cuentas nuevas. Vuelve a probar más tarde.",
+    }
+  }
+
+  if (code === "session_not_found" || raw.includes("session missing")) {
+    return {
+      kind: "session_missing",
+      message: "El enlace ha caducado. Pide uno nuevo para continuar.",
     }
   }
 
   if (
     error.status === 429 ||
     code === "over_email_send_rate_limit" ||
+    code === "over_request_rate_limit" ||
     raw.includes("rate limit") ||
     raw.includes("too many requests")
   ) {
@@ -75,7 +118,8 @@ export function describeAuthError(error: {
     }
   }
 
-  if (raw.includes("fetch") || raw.includes("network")) {
+  // Safari dice "Load failed" donde Chrome dice "Failed to fetch".
+  if (raw.includes("fetch") || raw.includes("network") || raw.includes("load failed")) {
     return {
       kind: "network",
       message:
@@ -85,10 +129,38 @@ export function describeAuthError(error: {
 
   return {
     kind: "unknown",
-    message:
-      error.message ??
-      "Algo no ha salido bien. Inténtalo de nuevo en unos segundos.",
+    message: "Algo no ha salido bien. Inténtalo de nuevo en unos segundos.",
   }
+}
+
+/**
+ * Con la confirmación por email activada, Supabase no devuelve error al
+ * registrar un email que ya existe: responde con una persona sin identidades
+ * y no envía ningún correo. Sin esta comprobación se quedaría esperando un
+ * enlace que no va a llegar.
+ */
+export function isExistingAccount(user: { identities?: unknown[] | null } | null): boolean {
+  return Array.isArray(user?.identities) && user.identities.length === 0
+}
+
+export const MIN_PASSWORD_LENGTH = 8
+
+export type AuthField = "name" | "email" | "password"
+
+/** Revisa el formulario antes de enviarlo, con un mensaje por campo y en español. */
+export function checkAuthFields(values: Partial<Record<AuthField, string>>, creating: boolean) {
+  const errors: Partial<Record<AuthField, string>> = {}
+  if (values.name !== undefined && !values.name.trim()) errors.name = "Escribe tu nombre."
+  if (values.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))
+    errors.email = values.email.trim()
+      ? "Revisa el email: tiene que ser como tu@email.com."
+      : "Escribe tu email."
+  if (values.password !== undefined) {
+    if (!values.password) errors.password = "Escribe tu contraseña."
+    else if (creating && values.password.length < MIN_PASSWORD_LENGTH)
+      errors.password = `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`
+  }
+  return errors
 }
 
 /** Normaliza el email tal y como lo almacena Supabase: sin espacios y en minúsculas. */

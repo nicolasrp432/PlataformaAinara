@@ -5,14 +5,14 @@
  */
 export function AuthFormSkeleton({ fields = 2 }: { fields?: number }) {
   return (
-    <div className="space-y-4" aria-hidden>
+    <div className="space-y-5" aria-hidden>
       {Array.from({ length: fields }).map((_, i) => (
         <div key={i} className="space-y-2">
           <div className="h-4 w-24 rounded shimmer" />
-          <div className="h-10 w-full rounded-lg shimmer" />
+          <div className="h-12 w-full rounded-2xl shimmer" />
         </div>
       ))}
-      <div className="h-10 w-full rounded-lg shimmer" />
+      <div className="h-12 w-full rounded-2xl shimmer" />
     </div>
   )
 }

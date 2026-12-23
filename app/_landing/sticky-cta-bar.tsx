@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { ArrowRight, X } from "lucide-react"
 import { BrandMark } from "@/components/ui/brand"
-import { SignupButton } from "./signup-provider"
+import { SignupLink } from "./signup-link"
 import styles from "./sales.module.css"
 
 /**
@@ -75,13 +75,13 @@ export function StickyCtaBar() {
           >
             Ver precios
           </a>
-          <SignupButton
+          <SignupLink
             size="sm"
             className={`${styles.ctaGold} !min-h-10 !px-4 !py-2 !text-xs`}
           >
-            <span>Empezar gratis</span>
+            <span>Crear cuenta gratis</span>
             <ArrowRight size={14} aria-hidden="true" />
-          </SignupButton>
+          </SignupLink>
           <button
             type="button"
             onClick={() => setDismissed(true)}

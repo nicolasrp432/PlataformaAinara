@@ -129,6 +129,49 @@
   color: var(--m-jade);
 }
 
+/* En los móviles más estrechos no caben los tres: el alta queda en el menú y en la portada. */
+.headerSignup {
+  display: none;
+}
+
+@media (min-width: 375px) {
+  .headerSignup {
+    display: block;
+  }
+}
+
+@media (max-width: 639px) {
+  .headerPill {
+    gap: 0.5rem;
+    padding-left: 0.8rem;
+  }
+  .headerActions {
+    gap: 0.35rem;
+  }
+  .headerSignup .ctaPineSm {
+    min-height: 44px;
+    padding-inline: 0.95rem;
+    box-shadow: none;
+  }
+}
+
+.heroLogin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--m-muted);
+}
+
+.heroLogin strong {
+  font-weight: 600;
+  color: var(--m-pine);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .mobileMenu {
   position: relative;
 }

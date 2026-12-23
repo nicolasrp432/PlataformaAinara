@@ -4,7 +4,7 @@ import { BrandLockup } from "@/components/ui/brand"
 import { MediaImage } from "@/components/media/media-image"
 import { MENTOR_EXPERIENCE_LABEL, MENTOR_PROFILE } from "@/lib/mentor"
 import { TESTIMONIALS } from "@/lib/landing-content"
-import { SignupButton, SignupProvider } from "./signup-provider"
+import { LoginLink, SignupLink } from "./signup-link"
 import { LandingScroll } from "./landing-scroll"
 import { VslHero } from "./vsl-hero"
 import { ProblemMethodSection } from "./problem-method"
@@ -55,7 +55,7 @@ export function LandingPage({
   testimonials?: PublicTestimonial[]
 }) {
   return (
-    <SignupProvider>
+    <>
       <LandingScroll />
       <div className={styles.page}>
         {/* Cabecera flotante */}
@@ -77,17 +77,15 @@ export function LandingPage({
             </nav>
 
             <div className={styles.headerActions}>
-              <Link href="/login" className={styles.loginLink}>
-                Acceder
-              </Link>
-              <div className="hidden sm:block">
+              <LoginLink className={styles.loginLink}>Entrar</LoginLink>
+              <div className={styles.headerSignup}>
                 <Magnetic strength={6}>
-                  <SignupButton
+                  <SignupLink
                     size="sm"
                     className={`${styles.ctaPine} ${styles.ctaPineSm}`}
                   >
-                    Empezar gratis
-                  </SignupButton>
+                    Crear cuenta
+                  </SignupLink>
                 </Magnetic>
               </div>
 
@@ -101,12 +99,8 @@ export function LandingPage({
                       {item.label}
                     </a>
                   ))}
-                  <Link
-                    href="/register"
-                    className="mt-1 justify-center rounded-full bg-[#193F38] text-center font-semibold !text-white hover:!bg-[#236C58]"
-                  >
-                    Empezar gratis
-                  </Link>
+                  <LoginLink>Entrar</LoginLink>
+                  <SignupLink className={`${styles.ctaPine} mt-1 !rounded-full`}>Crear cuenta gratis</SignupLink>
                 </nav>
               </details>
             </div>
@@ -253,9 +247,9 @@ export function LandingPage({
                       "Mientras tanto, puedes crear tu cuenta gratis y empezar hoy con el diario de reflexión y la rueda de la vida."
                     )}
                   </p>
-                  <SignupButton className={styles.ctaPine}>
+                  <SignupLink className={styles.ctaPine}>
                     Crear cuenta gratis
-                  </SignupButton>
+                  </SignupLink>
                 </div>
               )}
             </div>
@@ -423,17 +417,14 @@ export function LandingPage({
 
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                   <Magnetic strength={10}>
-                    <SignupButton className={styles.ctaGold}>
-                      <span>Empezar gratis ahora</span>
+                    <SignupLink className={styles.ctaGold}>
+                      <span>Crear cuenta gratis</span>
                       <ArrowRight size={17} aria-hidden="true" />
-                    </SignupButton>
+                    </SignupLink>
                   </Magnetic>
-                  <Link
-                    href="/login"
-                    className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-[#F8F5EF] underline decoration-[#F6D25C]/50 underline-offset-4 transition-colors hover:text-[#F6D25C]"
-                  >
+                  <LoginLink className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-[#F8F5EF] underline decoration-[#F6D25C]/50 underline-offset-4 transition-colors hover:text-[#F6D25C]">
                     Ya tengo cuenta
-                  </Link>
+                  </LoginLink>
                 </div>
 
                 <p className="mt-5 text-xs text-[#DCE5E0]/65">
@@ -463,7 +454,7 @@ export function LandingPage({
                     { href: "/privacy", label: "Privacidad" },
                     { href: "/cookies", label: "Cookies" },
                     { href: "/terms", label: "Términos" },
-                    { href: "/login", label: "Acceso" },
+                    { href: "/login", label: "Entrar" },
                   ].map((item) => (
                     <Link
                       key={item.href}
@@ -480,6 +471,6 @@ export function LandingPage({
         </main>
         <StickyCtaBar />
       </div>
-    </SignupProvider>
+    </>
   )
 }

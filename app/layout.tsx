@@ -56,13 +56,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Mitra" }],
   creator: "Mitra",
-  icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
-    ],
-    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
-  },
+  // Los iconos salen de app/icon.svg, app/apple-icon.png y app/favicon.ico: Next
+  // añade su huella a la dirección y así nadie se queda con el dibujo anterior.
+  appleWebApp: { title: "Mitra", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "es_ES",
