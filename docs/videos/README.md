@@ -56,6 +56,8 @@ Se carga como borrador con `scripts/014_seed_inteligencia_emocional.sql`, a mano
 
 ### Cómo está hecha
 
+Voces, personajes, peticiones de imagen y coste, en la [receta del estilo](estilo.md).
+
 - **Stop-motion de verdad.** Cada plano son cuatro fotogramas de una misma cámara fija (`recursos/img/e1/`). El motor corta de uno a otro con la voz.
 - **Parpadeo y boca.** Las versiones `b` (ojos cerrados) y `m` (boca cerrada) están retocadas sobre el propio fotograma. La boca sigue las sílabas de cada palabra.
 - **Diálogo.** Cada voz es una toma aparte (`voz` y `quien` en el guion). `mezcla.mjs` nivela frase a frase: la escena puede susurrar sin que se pierda.
