@@ -5,7 +5,7 @@ Dos familias, un mismo mundo visual: fieltro animado, tipografía Fraunces que a
 | | Explicativos | Clases y VSL |
 | --- | --- | --- |
 | Para qué | Quitar la duda «¿por qué hago esto?» justo donde aparece | Enseñar una idea a fondo, o presentar Mitra |
-| Duración | Menos de un minuto | VSL 1:33 · clase 5:30 |
+| Duración | Menos de un minuto | VSL 1:33 · clases 5:30 y 7:07 |
 | Estructura | Gancho, de dónde sale, cómo se usa aquí, qué no promete, una frase | Historia, ideas, ejercicio con silencios reales, recuerdo y práctica |
 
 ## Dónde está cada uno
@@ -21,6 +21,7 @@ Dos familias, un mismo mundo visual: fieltro animado, tipografía Fraunces que a
 | [Academia](academia.md) | `/library` |
 | [Círculos](comunidad.md) | `/taberna` |
 | [Clase 1: Por qué no te ves como crees](conocerte-1.md) | Formación «Conocerte de verdad» (borrador) |
+| [Clase 1: El segundo antes de responder](emocional-1.md) | Formación «Inteligencia emocional en la práctica» (borrador) |
 
 Los siete explicativos se ven también en la portada y juntos en `/como-funciona`. En cada herramienta son un botón discreto, «Por qué esta herramienta»: quien vuelve a diario no tiene que apartarlos.
 
@@ -43,7 +44,23 @@ Los siete explicativos se ven también en la portada y juntos en `/como-funciona
 
 Se carga como borrador con `scripts/013_seed_conocerte.sql`, a mano. Publicarla es una decisión de administración.
 
-La segunda formación sería **Inteligencia emocional en la práctica**: notar, nombrar, regular, pedir y reparar. Comparte personajes y recursos, así que cuesta menos.
+## Formación «Inteligencia emocional en la práctica»
+
+1. **El segundo antes de responder.** Producida. Una discusión que se rebobina, el puente de Dutton y Aron, señal, historia e impulso, y la misma cena con más margen.
+2. **«Estoy mal» no es una emoción.** Encontrar la palabra justa.
+3. **Bajar el volumen, no apagarlo.** Regular sin esconder.
+4. **Pedir sin exigir.** Del reproche a la petición.
+5. **Volver después de una discusión.** Reparar.
+
+Se carga como borrador con `scripts/014_seed_inteligencia_emocional.sql`, a mano. Dani y Álex, la cocina y sus voces sirven para las cinco clases.
+
+### Cómo está hecha
+
+- **Stop-motion de verdad.** Cada plano son cuatro fotogramas de una misma cámara fija (`recursos/img/e1/`). El motor corta de uno a otro con la voz.
+- **Parpadeo y boca.** Las versiones `b` (ojos cerrados) y `m` (boca cerrada) están retocadas sobre el propio fotograma. La boca sigue las sílabas de cada palabra.
+- **Diálogo.** Cada voz es una toma aparte (`voz` y `quien` en el guion). `mezcla.mjs` nivela frase a frase: la escena puede susurrar sin que se pierda.
+- **Barras de cine** en la historia; pantalla completa en la explicación.
+- **`film.musica`** calla la música en el rebobinado, en el instante y en el límite final.
 
 ## Producir o cambiar un vídeo
 

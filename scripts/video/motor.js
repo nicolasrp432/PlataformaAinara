@@ -12,7 +12,7 @@ export const lerp = (a, b, p) => a + (b - a) * p
 
 export class Film {
   constructor(root, line) {
-    this.root = root; this.line = line; this.sounds = []; this.scenes = []; this.plan = []
+    this.root = root; this.line = line; this.sounds = []; this.scenes = []; this.plan = []; this.musica = []; this.cine = []
     this.canvas = document.createElement("canvas"); this.canvas.width = W; this.canvas.height = H
     this.canvas.style.cssText = "position:absolute;inset:0;z-index:900;pointer-events:none"
     root.append(this.canvas); this.ctx = this.canvas.getContext("2d")
@@ -26,7 +26,12 @@ export class Film {
     this.plan.push({ id, plan, start: s.t0, dur: s.dur, text: s.data.text })
     build(s); this.scenes.push(s)
   }
-  sound(name, t, gain = 1) { this.sounds.push({ name, t: Math.max(0, t), gain }) }
+  sound(name, t, gain = 1, len, from) { this.sounds.push({ name, t: Math.max(0, t), gain, len, from }) }
+  // Barras de cine: separan la historia de la explicación. Tramos [desde, hasta] en segundos
+  barras(a, b, h = 84) {
+    if (!this.cine.length) for (const k of ["top", "bottom"]) { const d = document.createElement("div"); d.style.cssText = `position:absolute;left:0;right:0;${k}:0;height:0;z-index:940;background:#050D0B`; this.root.append(d); (this.bar ??= []).push(d) }
+    this.cine.push([a, b, h])
+  }
   done() {
     const ids = this.line.scenes.map(s => s.id), have = this.scenes.map(s => s.data.id)
     const miss = ids.filter(x => !have.includes(x)); if (miss.length) throw new Error("faltan escenas " + miss)
@@ -34,6 +39,7 @@ export class Film {
   seek(t) {
     this.ctx.clearRect(0, 0, W, H)
     for (const s of this.scenes) s.seek(t)
+    if (this.cine.length) { const h = Math.max(...this.cine.map(([a, b, h]) => h * E.io(clamp((t - a) / 0.9)) * (1 - E.io(clamp((t - b) / 0.9))))); for (const d of this.bar) d.style.height = h + "px" }
     const D = this.line.duration
     this.black.style.opacity = Math.max(1 - clamp(t / 0.5), clamp((t - (D - 0.7)) / 0.6))
   }
@@ -44,9 +50,9 @@ class Scene {
     this.film = film; this.data = data; this.i = i; this.opt = opt; this.anims = []; this.loops = []; this.parts = []
     this.t0 = data.start; this.dur = data.dur; const L = film.line.scenes
     this.last = i === L.length - 1; this.end = this.last ? film.line.duration : this.t0 + this.dur
-    this.tr = opt.tr || (i ? "fade" : "cut"); this.td = opt.td ?? (this.tr === "iris" ? 1.1 : 0.7)
+    this.tr = opt.tr || (i ? "fade" : "cut"); this.td = opt.td ?? (this.tr === "iris" ? 1.1 : this.tr === "cut" && i ? 0 : 0.7)
     this.el = document.createElement("div"); this.el.className = "scene"; this.el.style.zIndex = i + 1; film.root.append(this.el)
-    if (i && this.tr !== "hold") film.sound("whoosh", this.t0 - 0.45, opt.quiet ? 0.3 : 0.6)
+    if (i && this.tr !== "hold" && this.tr !== "cut") film.sound("whoosh", this.t0 - 0.45, opt.quiet ? 0.3 : 0.6)
     this.cursor = 0
   }
   // «palabra», «palabra#2», «palabra+0.4» o segundos desde el inicio de la escena
@@ -60,7 +66,7 @@ class Scene {
   }
   anim(fn, at, dur = 0.7, ease = "out") { this.anims.push({ fn, t: typeof at === "object" ? at.abs : this.at(at), dur, ease: E[ease] || ease }); return this }
   loop(fn) { this.loops.push(fn); return this }
-  sfx(name, at, gain) { this.film.sound(name, this.at(at), gain); return this }
+  sfx(name, at, gain, len, from) { this.film.sound(name, this.at(at), gain, len, from); return this }
   el_(html, o = {}, parent = this.el) {
     const d = document.createElement("div"); d.innerHTML = html
     d.style.cssText = `position:absolute;${/inset:/.test(o.css || "") ? "" : `left:${o.x ?? 0}px;top:${o.y ?? 0}px;`}${o.w ? `width:${o.w}px;` : ""}${o.h ? `height:${o.h}px;` : ""}${o.css || ""}`
@@ -93,6 +99,33 @@ class Scene {
     if (o.at != null) { d.style.opacity = 0; this.anim(p => { d.style.opacity = p }, o.at, o.fade ?? 0.8, "sine") }
     d.append(pin); d.pin = pin; return d // pin: capa que se mueve con la imagen
   }
+  // Fotogramas de stop-motion: [imagen, instante, {z, o, habla, tiembla}]. Corta de uno a otro en seco,
+  // como una cámara real; `vivo` dice qué imágenes tienen versión con ojos (b) o boca (m) cerrados.
+  poses(list, o = {}) {
+    const d = this.el_("", { css: "inset:0;overflow:hidden" }), cam = this.el_("", { css: "inset:0;will-change:transform" }, d), ims = {}
+    const vivo = o.vivo || { b: [], m: [] }
+    const load = n => { if (ims[n]) return; const im = document.createElement("img"); im.src = `/recursos/img/${n}.webp`; im.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover"; cam.append(im); ims[n] = im }
+    const P = list.map(([n, at, k = {}]) => { load(n); for (const v of "bm") if (vivo[v].includes(n)) load(n + v); return { n, t: at == null ? -1e9 : typeof at === "object" ? at.abs : this.at(at), k } })
+    const luz = o.luz && this.el_("", { css: `inset:0;mix-blend-mode:screen;background:radial-gradient(${o.luz[2] || 620}px ${(o.luz[2] || 620) * 0.8}px at ${o.luz[0]}px ${o.luz[1]}px,rgba(255,178,84,.34),transparent 72%)` }, cam)
+    const z = o.z || [1.02, 1.08], x = o.x || [0, 0], y = o.y || [0, 0], a = this.t0 - 0.3, b = this.end + 0.3
+    const boca = t => { const w = this.data.words.find(w => w.s <= t && t < w.e); if (!w) return false; const n = (w.w.match(/[aeiouáéíóú]+/gi) || [1]).length; return ((t - w.s) / (w.e - w.s) * n) % 1 < 0.6 }
+    this.loop(t => {
+      let i = 0; while (i < P.length - 1 && t >= P[i + 1].t) i++
+      const { n, t: t1, k } = P[i], q = Math.floor(t * 15 + 1e-6) / 15, u = q - Math.max(t1, this.t0), c = (u + (i * 0.7)) % 2.9
+      let show = n; if (k.habla && ims[n + "m"] && !boca(q + 0.03)) show = n + "m"; if (ims[n + "b"] && u > 0.4 && c > 2.45 && c < 2.6) show = n + "b"
+      for (const m in ims) ims[m].style.visibility = m === show ? "visible" : "hidden"
+      const p = E.sine(clamp((t - a) / (b - a))), g = Math.floor(t * 12), r = Math.sin(g * 12.9898) * 43758.5453 % 1, mano = o.mano ?? 3
+      const v = t - t1, te = k.tiembla ? k.tiembla * Math.max(0, 1 - v / 0.7) : 0
+      const X = lerp(...x, p) + mano * (Math.sin(t * 0.9) + 0.5 * Math.sin(t * 2.3 + 1)) + te * Math.sin(v * 71), Y = lerp(...y, p) + mano * 0.7 * Math.sin(t * 1.3 + 2) + te * Math.cos(v * 59)
+      const s = lerp(...z, p) * (k.z ? lerp(k.z, k.z * 1.035, clamp(v / 3)) : 1)
+      cam.style.transformOrigin = k.o || o.o || "50% 50%"; cam.style.transform = `translate(${X}px,${Y}px) rotate(${(o.vaiven || 0) * Math.sin(t * 1.25)}deg) scale(${s})`
+      if (luz) luz.style.opacity = 0.62 + 0.28 * Math.abs(r)
+    })
+    const g = { l: "linear-gradient(90deg,rgba(5,18,15,.88),rgba(5,18,15,.62) 34%,transparent 62%)", r: "linear-gradient(270deg,rgba(5,18,15,.88),rgba(5,18,15,.6) 34%,transparent 62%)", b: "linear-gradient(0deg,rgba(5,18,15,.88),rgba(5,18,15,.4) 32%,transparent 58%)", f: "rgba(5,18,15,.55)" }[o.velo]
+    if (g) this.el_("", { css: `inset:0;background:${g}` }, d)
+    d.cam = cam; return d
+  }
+  filtro(d, fn, at, dur = 0.8) { this.anim(p => { d.cam.style.filter = p > 0 ? fn(p) : "none" }, at, dur, "sine") } // color que cambia con el tiempo
   plain(kind = "paper") {
     const f = { paper: `radial-gradient(90% 90% at 70% 30%,#FFFDF6,${C.paper} 70%,#E9E2D0)`, forest: `radial-gradient(90% 100% at 65% 35%,#24604E,${C.forest} 45%,#0F2F27)`, night: "radial-gradient(90% 100% at 65% 30%,#1D4A3F,#102F28 55%,#091D18)" }[kind]
     return this.el_("", { css: `inset:0;background:${f}` })
