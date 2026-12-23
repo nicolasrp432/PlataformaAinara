@@ -8,7 +8,7 @@ const root = new URL("../", import.meta.url)
 const seconds = (stamp: string) => stamp.split(":").reduce((total, part) => total * 60 + Number(part), 0)
 
 test("Cada vídeo del catálogo tiene archivo, portada y subtítulos dentro de su duración", () => {
-  for (const { id, seconds: length } of [VSL, ...TOOL_VIDEOS, { id: "conocerte-1", seconds: 330 }]) {
+  for (const { id, seconds: length } of [VSL, ...TOOL_VIDEOS, { id: "conocerte-1", seconds: 330 }, { id: "emocional-1", seconds: 427 }]) {
     const files = videoFiles(id)
     for (const path of Object.values(files)) {
       const file = new URL("public" + path, root)

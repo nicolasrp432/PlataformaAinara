@@ -33,17 +33,17 @@ if (mode && mode !== "--sonido") {
   await b.close()
 } else {
   const t0 = Date.now(), N = Math.round(line.duration * FPS), per = Math.ceil(N / WORKERS), tmp = join(out, "." + id); await mkdir(tmp, { recursive: true })
-  let sounds, plan
+  let sounds, plan, musica
   // --sonido: reutiliza la imagen ya producida y solo rehace la mezcla
-  const segs = mode ? await (async () => { const b = await chromium.launch(), p = await open(b); [sounds, plan] = await p.evaluate(() => [window.film.sounds, window.film.plan]); await b.close(); return [...Array(WORKERS)].map((_, w) => join(tmp, `${w}.mp4`)) })() : await Promise.all([...Array(WORKERS)].map(async (_, w) => {
+  const segs = mode ? await (async () => { const b = await chromium.launch(), p = await open(b); [sounds, plan, musica] = await p.evaluate(() => [window.film.sounds, window.film.plan, window.film.musica]); await b.close(); return [...Array(WORKERS)].map((_, w) => join(tmp, `${w}.mp4`)) })() : await Promise.all([...Array(WORKERS)].map(async (_, w) => {
     const b = await chromium.launch(), p = await open(b), seg = join(tmp, `${w}.mp4`)
-    if (!w) { sounds = await p.evaluate(() => window.film.sounds); plan = await p.evaluate(() => window.film.plan) }
+    if (!w) { sounds = await p.evaluate(() => window.film.sounds); plan = await p.evaluate(() => window.film.plan); musica = await p.evaluate(() => window.film.musica) }
     const ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", FPS, "-i", "-", "-vf", "scale=1920:1080:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", process.env.CRF || "23", "-maxrate", "5M", "-bufsize", "10M", "-g", 60, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", seg], { stdio: ["pipe", "inherit", "inherit"] })
     for (let n = w * per; n < Math.min(N, (w + 1) * per); n++) if (!ff.stdin.write(await shot(p, n / FPS))) await new Promise(r => ff.stdin.once("drain", r))
     ff.stdin.end(); await new Promise((r, j) => ff.on("close", c => c ? j(new Error("ffmpeg " + c)) : r())); await b.close(); return seg
   }))
   await writeFile(join(tmp, "l.txt"), segs.map(s => `file '${s}'`).join("\n"))
-  const wav = join(tmp, "mezcla.wav"); mezclar(line, sounds, wav)
+  const wav = join(tmp, "mezcla.wav"); mezclar(line, sounds, wav, musica)
   const mp4 = join(out, id + ".mp4")
   execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", join(tmp, "l.txt"), "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4])
   await writeFile(join(out, id + ".vtt"), vtt(line)); await writeFile(join(tmp, "plan.json"), JSON.stringify(plan, null, 1))
