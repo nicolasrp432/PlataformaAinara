@@ -9,7 +9,7 @@ import {
   House,
 } from "lucide-react";
 import type { LifeAreaKey } from "@/lib/life-wheel";
-const icons = {
+export const AREA_ICONS = {
   health: HeartPulse,
   relationships: HeartHandshake,
   family: UsersRound,
@@ -28,6 +28,6 @@ export function AreaIcon({
   size?: number;
   className?: string;
 }) {
-  const Icon = icons[area];
+  const Icon = AREA_ICONS[area];
   return <Icon size={size} className={className} aria-hidden="true" />;
 }

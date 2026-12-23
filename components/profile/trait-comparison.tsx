@@ -9,19 +9,19 @@ const sections = {
     title: "Personalidad",
     context: "Tus tendencias en un entorno concreto",
     invitation: "Piensa en casa o en el trabajo. ¿Cómo sueles actuar allí?",
-    color: "bg-[#dfeee0]",
+    color: "bg-forest-soft",
   },
   temperamento: {
     title: "Temperamento",
     context: "Tu reacción al conversar en un lugar ruidoso",
     invitation: "Recuerda una conversación con ruido. ¿Cómo reaccionaste?",
-    color: "bg-[#eee9f9]",
+    color: "bg-[#F3EFFB]",
   },
   cuerpo: {
     title: "Cuerpo",
     context: "Descanso, energía y sensaciones físicas",
     invitation: "Dedica un momento a notar cómo te sientes físicamente.",
-    color: "bg-[#fff0ce]",
+    color: "bg-[#FFF6DF]",
   },
 } satisfies Record<MapSection, Record<string, string>>
 
@@ -73,25 +73,24 @@ function Comparison({ row }: { row: TraitRow }) {
 
 export function TraitComparison({ current, previous }: { current: Sample[]; previous: Sample[] }) {
   return (
-    <section id="observaciones" aria-labelledby="observaciones-title" className="space-y-4">
+    <section id="observaciones" aria-labelledby="observaciones-title" className="ainara-panel space-y-5 text-forest">
       <div className="space-y-2 dark:text-foreground">
-        <h2 id="observaciones-title" className="font-display text-3xl">
+        <h2 id="observaciones-title" className="font-display text-2xl font-medium">
           Lo que he observado
         </h2>
-        <p className="max-w-3xl text-sm">
-          Aquí ves tu última respuesta a cada pregunta en cada semana, con fechas en UTC. Ten en
-          cuenta la situación que recordaste al responder. Tus notas se quedan en cada ejercicio.
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Tu última respuesta a cada pregunta, en cada semana. Tus notas se quedan en cada ejercicio.
         </p>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] items-start gap-4 text-forest [overflow-wrap:anywhere]">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-4 [overflow-wrap:anywhere]">
         {(Object.keys(sections) as MapSection[]).map((section) => {
           const { title, context, invitation, color } = sections[section]
           const [first, ...more] = compareTraits(section, exercises, current, previous)
           return (
-            <section key={section} className={`space-y-4 rounded-3xl p-4 sm:p-5 ${color}`}>
+            <section key={section} className={`flex h-full flex-col gap-4 rounded-xl p-4 sm:p-5 ${color}`}>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-2xl">{title}</h3>
+                  <h3 className="font-display text-xl font-medium">{title}</h3>
                   <p className="mt-1 text-sm">{context}</p>
                 </div>
                 <Image
@@ -105,10 +104,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
               {first ? (
                 <Comparison row={first} />
               ) : (
-                <div className="space-y-2 rounded-2xl bg-[#fffdf9] p-4 text-sm">
-                  <p className="font-semibold">Sin respuestas en estas dos semanas</p>
-                  <p>{invitation}</p>
-                </div>
+                <p className="text-sm">{invitation}</p>
               )}
               {more.length > 0 && (
                 <details className="group">
@@ -126,7 +122,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
               )}
               <Link
                 href={`/mi-mapa?vista=${section}`}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-forest/30 px-3 py-2 text-center text-sm font-semibold hover:bg-white/60"
+                className="mt-auto flex min-h-11 items-center justify-center gap-2 rounded-full bg-white/70 border border-transparent px-3 py-2 text-center text-sm font-semibold hover:bg-white"
               >
                 {section === "cuerpo" ? "Observar mi cuerpo" : `Explorar mi ${section}`}
                 <ArrowRight size={16} aria-hidden className="shrink-0" />

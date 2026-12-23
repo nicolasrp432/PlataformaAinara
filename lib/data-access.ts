@@ -81,7 +81,7 @@ export const getDashboardData = cache(async (userId: string) => {
   monday.setUTCHours(0, 0, 0, 0)
   const [profile, awards, recent] = await Promise.all([
     getUserProfile(userId),
-    supabase.from("xp_awards").select("created_at,amount")
+    supabase.from("xp_awards").select("created_at,amount,source")
       .eq("user_id", userId).gte("created_at", monday.toISOString()),
     supabase.from("xp_awards").select("created_at,source,amount")
       .eq("user_id", userId).order("created_at", { ascending: false }).limit(3),
@@ -91,6 +91,9 @@ export const getDashboardData = cache(async (userId: string) => {
     currentStreak: profile?.streak_days ?? 0,
     level: profile?.level || 1,
     weeklyXp: awards.error ? null : weeklyAwards(awards.data, now),
+    sourcesToday: (awards.data ?? [])
+      .filter(row => row.created_at.startsWith(now.toISOString().slice(0, 10)))
+      .map(row => String(row.source)),
     activity: (recent.data ?? []).map(row => ({
       title: awardTitles[row.source] ?? "Actividad",
       xp: row.amount,

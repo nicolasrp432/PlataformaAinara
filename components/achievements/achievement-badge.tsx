@@ -1,6 +1,5 @@
-import { CheckCircle2, Lock } from "lucide-react"
+import { Lock } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { Badge } from "@/components/ui/badge"
 import { TIER_LABELS, type ComputedAchievement } from "@/lib/achievements"
 
 /**
@@ -10,70 +9,31 @@ import { TIER_LABELS, type ComputedAchievement } from "@/lib/achievements"
  */
 
 const TIER_DISC: Record<ComputedAchievement["tier"], string> = {
-  inicio: "bg-primary/10 text-primary",
-  camino: "bg-primary/15 text-primary ring-1 ring-primary/25",
-  cumbre: "gold-gradient text-primary-foreground shadow-sm",
+  inicio: "bg-[#FFF3D4] text-primary-strong",
+  camino: "bg-[#DDEFE0] text-[#236C58]",
+  cumbre: "bg-primary text-primary-foreground",
 }
 
+/** Medalla redonda: conseguida en color, pendiente con borde de puntos y su requisito. */
 export function AchievementCard({ achievement }: { achievement: ComputedAchievement }) {
   const Icon = achievement.icon
   const { unlocked } = achievement
-
   return (
-    <div
-      className={cn(
-        "relative border rounded-2xl p-4 sm:p-5 transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-300 shadow-sm flex flex-col justify-between overflow-hidden h-full",
-        unlocked
-          ? "bg-card border-border hover:shadow-lg hover:shadow-primary/10 hover:border-primary/30"
-          : "bg-muted/20 border-border/50 opacity-60"
-      )}
-    >
-      {unlocked && (
-        <div className="absolute -top-10 -right-10 w-24 h-24 bg-primary/10 rounded-full blur-xl pointer-events-none" />
-      )}
-
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div
-            className={cn(
-              "w-11 h-11 rounded-full flex items-center justify-center shrink-0",
-              unlocked ? TIER_DISC[achievement.tier] : "bg-muted text-muted-foreground/50"
-            )}
-          >
-            {unlocked ? <Icon className="w-5 h-5" /> : <Lock className="w-4 h-4" />}
-          </div>
-
-          {unlocked ? (
-            <Badge
-              variant="outline"
-              className="text-sm font-semiboldr text-primary border-primary/25 bg-primary/5"
-            >
-              {TIER_LABELS[achievement.tier]}
-            </Badge>
-          ) : (
-            <Badge
-              variant="outline"
-              className="text-3xsr bg-muted/40 text-muted-foreground/70 border-border/50"
-            >
-              Bloqueado
-            </Badge>
-          )}
-        </div>
-
-        <div className="space-y-1">
-          <h3 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-1.5">
-            {achievement.title}
-            {unlocked && <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />}
-          </h3>
-          <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-            {achievement.description}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 pt-3 border-t border-border/40 text-3xs text-muted-foreground/80 font-medium">
-        <span className="block truncate">Requisito: {achievement.requirement}</span>
-      </div>
+    <div className="flex h-full flex-col items-center text-center text-forest">
+      <span
+        className={cn(
+          "relative grid size-20 place-items-center rounded-full",
+          unlocked ? cn(TIER_DISC[achievement.tier], "ring-4 ring-card shadow-[0_6px_18px_#1b2b2918]") : "border-2 border-dashed border-[#CFC8B8] text-[#8A8272]"
+        )}
+      >
+        <Icon className="size-8" strokeWidth={1.6} aria-hidden />
+        {!unlocked && <Lock className="absolute -bottom-1 -right-1 size-6 rounded-full border border-hairline bg-card p-1" aria-hidden />}
+      </span>
+      <h3 className="mt-3 text-sm font-semibold leading-snug">{achievement.title}</h3>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        {unlocked ? TIER_LABELS[achievement.tier] : achievement.requirement}
+        <span className="sr-only">{unlocked ? ". Conseguida." : ". Pendiente."}</span>
+      </p>
     </div>
   )
 }
@@ -88,12 +48,12 @@ export function AchievementPill({ achievement }: { achievement: ComputedAchievem
       className={cn(
         "flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-[transform,background-color,border-color,color,box-shadow,opacity]",
         unlocked
-          ? "bg-primary/10 border-primary/25 text-foreground hover:bg-primary/15"
-          : "bg-muted/30 border-border/50 text-muted-foreground/60"
+          ? "border-transparent bg-[#FFF3D4] text-forest"
+          : "border-dashed border-[#CFC8B8] text-muted-foreground"
       )}
     >
       {unlocked ? (
-        <Icon className="w-3.5 h-3.5 text-primary" />
+        <Icon className="w-3.5 h-3.5 text-primary-strong" />
       ) : (
         <Lock className="w-3 h-3" />
       )}

@@ -177,7 +177,7 @@ export function MomentJournal({
             </div>
           </div>
           <div id="patrones" className="scroll-mt-20 space-y-3 rounded-3xl bg-forest-soft p-5">
-            <p className="flex items-center gap-2 text-sm font-semiboldst">
+            <p className="flex items-center gap-2 text-sm font-semibold">
               <ChartNoAxesCombined size={17} /> Últimos 7 días
             </p>
             <h3 className="font-display text-2xl">

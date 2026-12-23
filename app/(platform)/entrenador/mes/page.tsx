@@ -16,7 +16,10 @@ import { monthPath, monthRange, monthSummary, type MonthRange } from "@/lib/emot
 import { compareMoments } from "@/lib/emotional/patterns"
 import * as vocabulary from "@/lib/emotional/moments"
 import { skillKeys, skills } from "@/lib/practice"
-import { LIFE_AREAS, scoreChange } from "@/lib/life-wheel"
+import { LIFE_AREAS } from "@/lib/life-wheel"
+import { AreaChanges } from "@/components/life-wheel/area-changes"
+import { MoodBars } from "@/components/profile/emotional-patterns"
+import { CompareBars } from "@/components/ui/compare-bars"
 import { WheelChart } from "@/components/life-wheel/wheel-chart"
 import { PracticeArt } from "@/components/practice/skill-links"
 import { MonthReflection } from "@/components/monthly/month-reflection"
@@ -27,7 +30,7 @@ const move =
 const link =
   "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
 const card =
-  "min-w-0 scroll-mt-24 space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6"
+  "ainara-panel min-w-0 scroll-mt-24 space-y-4"
 const date = (v: string) =>
   new Date(v).toLocaleDateString("es-ES", { timeZone: "UTC", day: "numeric", month: "short" })
 export default async function Review({
@@ -55,10 +58,10 @@ export default async function Review({
       <header className="space-y-4 rounded-xl bg-gradient-to-br from-[#dceee6] to-[#e6f0eb] p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="flex items-center gap-2 text-sm font-semiboldr">
+            <p className="flex items-center gap-2 text-sm font-semibold">
               <CalendarDays size={16} aria-hidden /> {period} · UTC
             </p>
-            <h1 className="mt-2 text-balance font-display text-2xl tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-balance font-display text-3xl font-medium tracking-tight sm:text-5xl">
               Mi revisión mensual
             </h1>
           </div>
@@ -98,7 +101,7 @@ export default async function Review({
       </header>
       {data && <Details range={range} data={data} />}
       <MonthReflection owner={user.id} key={user.id + range.start} period={period} />
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fff0ce] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF6DF] p-5">
         <p className="font-display text-2xl">¿Qué quieres probar la próxima semana?</p>
         <a className={link} href="/acompanamiento#objetivo">
           Revisar mi objetivo <ArrowRight size={18} aria-hidden />
@@ -179,28 +182,12 @@ function Balance(props: Props) {
           {range.index === 0 && range.days === range.shared ? "El día de hoy sigue abierto. " : ""}
           Los recuentos reflejan lo que guardaste y pueden cambiar según cuánto anotaste.
         </p>
-        <table className="my-2 w-full table-fixed text-right text-xs tabular-nums sm:text-sm">
-          <thead>
-            <tr>
-              <th className="w-[38%] text-left" scope="col">
-                Actividad
-              </th>
-              <th scope="col">{range.previous}</th>
-              <th scope="col">{range.current}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map(([label, , , a, b]) => (
-              <tr key={label} className="border-t">
-                <th className="py-2 text-left font-medium" scope="row">
-                  {label}
-                </th>
-                <td>{b}</td>
-                <td className="font-semibold">{a}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <CompareBars
+          className="py-4"
+          nowLabel={range.current}
+          beforeLabel={range.previous}
+          rows={items.map(([label, , , now, before]) => ({ label, now, before }))}
+        />
       </details>
       <div className="flex flex-wrap gap-x-5 text-sm">
         <a className={link} href="#rueda">
@@ -233,31 +220,16 @@ function Details(props: Props) {
     <>
       <div className="grid items-start gap-5 md:grid-cols-2">
         <section id="emociones" className={card}>
-          <h2 className="font-display text-2xl sm:text-3xl">Lo que sentí</h2>
+          <h2 className="font-display text-2xl font-medium">Lo que sentí</h2>
           {mood.current ? (
             <>
               <p>
                 Registraste cómo te sentías en {moodDays === 1 ? "un día" : moodDays + " días"} de{" "}
                 {range.current}.
               </p>
-              <ul className="space-y-3">
-                {mood.rows.map((row) => (
-                  <li key={row.label} className="text-sm">
-                    <span className="flex justify-between gap-2">
-                      <strong>{row.label}</strong>
-                      {row.current} de {mood.current}
-                    </span>
-                    <span aria-hidden className="mt-1 block h-2 rounded-full bg-[#edeae3]">
-                      <span
-                        className="block h-full rounded-full bg-[#236451]"
-                        style={{ width: (row.current / mood.current) * 100 + "%" }}
-                      />
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <MoodBars group={mood} />
               {situation || body || repeatedNeed ? (
-                <div className="space-y-2 rounded-2xl bg-[#eee9f9] p-4 text-sm">
+                <div className="space-y-2 rounded-2xl bg-[#F3EFFB] p-4 text-sm">
                   {situation && (
                     <p>
                       Elegiste «{situation.left}» junto con «{situation.right}» en {situation.count}{" "}
@@ -305,7 +277,7 @@ function Details(props: Props) {
           </a>
         </section>
         <section id="retos" className={card}>
-          <h2 className="font-display text-2xl sm:text-3xl">Del ensayo al día a día</h2>
+          <h2 className="font-display text-2xl font-medium">Del ensayo al día a día</h2>
           {practice.some((s) => s.count) ? (
             <ul className="space-y-2">
               {practice
@@ -329,7 +301,7 @@ function Details(props: Props) {
           ) : (
             <p>No hay ensayos guardados para este mes.</p>
           )}
-          <div className="space-y-2 rounded-2xl bg-[#fff0ce] p-4 text-sm">
+          <div className="space-y-2 rounded-2xl bg-[#FFF6DF] p-4 text-sm">
             <h3 className="font-semibold">Retos cotidianos</h3>
             <p>
               Intentados · {attempts}. Incluimos las veces que te costó probarlos (
@@ -373,7 +345,7 @@ function Details(props: Props) {
         </section>
       </div>
       <section id="rueda" className={card}>
-        <h2 className="font-display text-2xl sm:text-3xl">Rueda de la Vida</h2>
+        <h2 className="font-display text-2xl font-medium">Rueda de la Vida</h2>
         {latest === undefined || before === undefined ? (
           <p role="status">No se pudieron leer las ruedas de estos meses.</p>
         ) : latest && focus ? (
@@ -387,7 +359,7 @@ function Details(props: Props) {
               <p>{focus.question}</p>
               <p className="text-sm">
                 {before
-                  ? "La línea discontinua muestra la rueda del " +
+                  ? "Comparada con la rueda del " +
                     date(before.created_at) +
                     ", la última hasta el día " +
                     range.shared +
@@ -396,22 +368,7 @@ function Details(props: Props) {
                     "."
                   : "No hay una rueda para comparar en el periodo anterior."}
               </p>
-              <details>
-                <summary className="cursor-pointer py-3 font-semibold">Ver las ocho áreas</summary>
-                <ul className="divide-y">
-                  {LIFE_AREAS.map((a) => (
-                    <li key={a.key} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
-                      {a.label}
-                      <strong>
-                        {latest.scores[a.key]}/10
-                        {before
-                          ? " · " + scoreChange(latest.scores[a.key], before.scores[a.key])
-                          : ""}
-                      </strong>
-                    </li>
-                  ))}
-                </ul>
-              </details>
+              {before && <AreaChanges before={before.scores} now={latest.scores} focus={latest.focus} />}
             </div>
           </div>
         ) : (

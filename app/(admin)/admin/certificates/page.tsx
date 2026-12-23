@@ -1,12 +1,13 @@
 import { Pagination } from "../pagination"
+import { AdminHeader } from "@/components/admin/page-header"
+import { AdminEmpty } from "@/components/admin/empty"
+import { Button } from "@/components/ui/button"
 import { ADMIN_PAGE_SIZE, parseAdminFilters, type AdminSearchParams } from "@/lib/admin-pagination"
 import { IssueCertificateForm } from "./issue-form";
 import { requireAdmin } from "@/lib/guards";
 import { CertificateDownloadButton } from "@/components/certificates/download-button";
 import { createClient } from "@/lib/supabase/server";
-import { Award, Users } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Award } from "lucide-react";
 
 type CertificateRow = {
   id: string;
@@ -70,55 +71,14 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
     .select("*", { count: "exact", head: true });
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="space-y-5 sm:space-y-6">
+      <AdminHeader title="Certificados" description="Se emiten solos al completar una formación. Aquí puedes consultarlos o recuperar uno que falte." />
+
+      <section className="ainara-panel space-y-5" aria-labelledby="recover-title">
       <div>
-        <h1 className="text-2xl text-foreground">Certificados</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Certificados emitidos automáticamente al completar una formación.
-        </p>
+        <h2 id="recover-title" className="font-display text-2xl font-medium text-forest">Recuperar un certificado</h2>
+        <p className="mt-1 text-muted-foreground">Busca la inscripción terminada y comprobamos si falta. No se duplican los que ya existen.</p>
       </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card className="border-border/50">
-          <CardContent className="flex items-center gap-4 p-5">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-warning-soft">
-              <Award className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-semibold text-foreground">
-                {totalCerts ?? 0}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Certificados emitidos
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-border/50">
-          <CardContent className="flex items-center gap-4 p-5">
-            <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10">
-              <Users className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-2xl font-semibold text-foreground">
-                {
-                  new Set(
-                    ((certificates ?? []) as unknown as CertificateRow[]).map(
-                      (c) => c.user_id,
-                    ),
-                  ).size
-                }
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Personas con certificado en esta página
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
       <form className="admin-toolbar">
         <div className="min-w-0 flex-1">
           <label htmlFor="filter-eligible">Matrículas completadas</label>
@@ -130,57 +90,41 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
             <option value="student">Alumno</option><option value="course">Curso</option>
           </select>
         </div>
-        <button className="min-h-11 rounded-xl bg-primary px-4 text-primary-foreground">Buscar</button>
+        <Button type="submit" className="min-h-11 rounded-full px-5">Buscar</Button>
       </form>
       <Pagination label="Matrículas" path="/admin/certificates" page={page} total={count ?? 0} params={{ q: search, by: byCourse ? "course" : "student", cert: String(certPage) }} />
       <IssueCertificateForm key={JSON.stringify([search, page, byCourse])} enrollments={eligible} />
-      <h2 className="text-xl">Certificados emitidos</h2>
+      </section>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3">
+        <h2 className="font-display text-2xl font-medium text-forest">Emitidos</h2>
       <Pagination label="Certificados" path="/admin/certificates" pageKey="cert" page={certPage} total={totalCerts ?? 0} params={{ q: search, by: byCourse ? "course" : "student", page: String(page) }} />
+      </div>
 
       {/* Table */}
       {!certificates || certificates.length === 0 ? (
-        <Card className="border-dashed border-border/60">
-          <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-            <Award className="h-10 w-10 text-muted-foreground/40 mb-3" />
-            <p className="font-medium text-muted-foreground">
-              No hay certificados todavía
-            </p>
-            <p className="text-sm text-muted-foreground/70 mt-1">
-              Se emitirán automáticamente cuando un usuario complete todas las
-              lecciones de una formación.
-            </p>
-          </CardContent>
-        </Card>
+        <AdminEmpty image={11} title="Todavía no hay certificados">
+          <p>Aparecerán aquí cuando alguien complete todas las clases de una formación.</p>
+        </AdminEmpty>
       ) : (
-        <Card className="border-border/50">
-          <CardHeader>
-            <CardTitle className="text-base">
-              Últimos 100 certificados
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="divide-y divide-border/50">
+        <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-card px-5 sm:px-6">
               {(certificates as unknown as CertificateRow[]).map((cert) => (
-                <div
-                  key={cert.id}
-                  className="flex flex-wrap items-center gap-4 px-5 py-3.5 hover:bg-muted/30 transition-colors"
-                >
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-warning-soft shrink-0">
-                    <Award className="h-4 w-4 text-primary" />
+                <li key={cert.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[#FFF6DF] text-primary-strong">
+                    <Award size={18} aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-foreground text-sm truncate">
+                    <p className="truncate font-semibold text-forest">
                       {cert.profiles?.full_name ?? "Usuario desconocido"}
                     </p>
-                    <p className="text-xs text-muted-foreground truncate">
+                    <p className="truncate text-sm text-muted-foreground">
                       {cert.formations?.title ?? "Formación desconocida"}
                     </p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-xs font-mono text-muted-foreground">
+                  <div className="shrink-0 text-sm text-muted-foreground sm:text-right">
+                    <p className="tabular-nums">
                       {cert.certificate_number}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
+                    <p>
                       {new Date(cert.issued_at).toLocaleDateString("es-ES", {
                         day: "2-digit",
                         month: "short",
@@ -189,17 +133,9 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
                     </p>
                   </div>
                   <CertificateDownloadButton id={cert.id} />
-                  <Badge
-                    variant="outline"
-                    className="text-primary border-primary/30 text-xs shrink-0"
-                  >
-                    Emitido
-                  </Badge>
-                </div>
+                </li>
               ))}
-            </div>
-          </CardContent>
-        </Card>
+        </ul>
       )}
     </div>
   );

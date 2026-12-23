@@ -7,11 +7,8 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
     <div
       ref={ref}
       className={cn(
-        // Cards: rounded-2xl (16px) per refined DS — white bg, warm border
-        "rounded-2xl border border-border/20 bg-card text-card-foreground",
-        "shadow-[var(--shadow-sm)]",
-        "transition-shadow duration-200 ease-out",
-        "focus-within:shadow-[var(--shadow-md)]",
+        // Misma superficie que `ainara-panel`: borde fino y casi sin sombra.
+        "rounded-xl border border-hairline bg-card text-card-foreground shadow-[0_1px_2px_#1b2b290a]",
         className
       )}
       {...props}
@@ -25,7 +22,7 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("flex flex-col space-y-1.5 p-6", className)}
+      className={cn("flex flex-col space-y-1.5 p-5 sm:p-6", className)}
       {...props}
     />
   )
@@ -38,7 +35,7 @@ const CardTitle = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
     <div
       ref={ref}
       className={cn(
-        "text-xl font-semibold leading-tight tracking-tight text-card-foreground",
+        "font-display text-xl font-medium leading-tight tracking-tight text-forest",
         className
       )}
       {...props}
@@ -62,7 +59,7 @@ CardDescription.displayName = "CardDescription"
 // ── Card Content ────────────────────────────────────────────
 const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+    <div ref={ref} className={cn("p-5 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
   )
 )
 CardContent.displayName = "CardContent"
@@ -73,7 +70,7 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     <div
       ref={ref}
       className={cn(
-        "flex items-center p-6 pt-0 border-t border-border mt-0",
+        "flex items-center p-5 pt-0 sm:p-6 sm:pt-0 border-t border-border mt-0",
         className
       )}
       {...props}

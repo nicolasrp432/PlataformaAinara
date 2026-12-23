@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Loader2, ShieldCheck, Bell, Trash2, Eye, MessageCircle, Download } from "lucide-react"
+import { Loader2, Download } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
 import { saveDailyPhrase, changePasswordAction, requestAccountDeactivation, updatePrivacySettings } from "./actions"
@@ -109,19 +109,17 @@ export function SettingsClient({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Privacidad */}
-      <Card className="border-hairline bg-card">
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-forest">
-            <Eye className="w-5 h-5 text-primary-strong" /> Privacidad
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Privacidad
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-forest-soft p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
             <div className="flex items-center gap-3">
-              <Eye className="w-4 h-4 text-muted-foreground shrink-0" />
               <div>
-                <p className="text-sm font-medium">Visibilidad del perfil</p>
-                <p className="text-xs text-muted-foreground">Quién puede ver tu página pública.</p>
+                <p className="font-medium text-forest">Visibilidad del perfil</p>
+                <p className="text-sm text-muted-foreground">Quién puede ver tu página pública.</p>
               </div>
             </div>
             <Select disabled={isUpdatingPrivacy} value={visibility} onValueChange={(v) => setVisibility(v as typeof visibility)}>
@@ -136,19 +134,18 @@ export function SettingsClient({
             </Select>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-forest-soft p-3">
+          <div className="flex items-center justify-between gap-3 border-b border-hairline pb-4">
             <div className="flex items-center gap-3">
-              <MessageCircle className="w-4 h-4 text-muted-foreground" />
               <div>
-                <p className="text-sm font-medium">Mensajes directos</p>
-                <p className="text-xs text-muted-foreground">Permite que otros usuarios te escriban.</p>
+                <p className="font-medium text-forest">Mensajes directos</p>
+                <p className="text-sm text-muted-foreground">Permite que otros usuarios te escriban.</p>
               </div>
             </div>
             <Switch disabled={isUpdatingPrivacy} aria-label="Mensajes directos" checked={allowDMs} onCheckedChange={setAllowDMs} />
           </div>
 
           <div className="flex justify-end">
-            <Button className="min-h-11" onClick={handlePrivacySave} disabled={isUpdatingPrivacy || (visibility === savedPrivacy.visibility && allowDMs === savedPrivacy.allowDMs)}>
+            <Button className="min-h-11 rounded-full" onClick={handlePrivacySave} disabled={isUpdatingPrivacy || (visibility === savedPrivacy.visibility && allowDMs === savedPrivacy.allowDMs)}>
               {isUpdatingPrivacy && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />}
               Guardar privacidad
             </Button>
@@ -157,8 +154,8 @@ export function SettingsClient({
       </Card>
 
       <Card>
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-forest"><Bell size={18} /> Notificaciones</CardTitle>
+        <CardHeader>
+          <CardTitle className="text-2xl">Notificaciones</CardTitle>
         </CardHeader>
         <CardContent>
           <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4">
@@ -184,10 +181,9 @@ export function SettingsClient({
       </Card>
 
       {/* Security */}
-      <Card className="border-hairline bg-card">
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-forest">
-            <ShieldCheck className="w-5 h-5 text-primary-strong" /> Seguridad
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Seguridad
           </CardTitle>
           <CardDescription>
             Tu correo es <span className="font-medium text-foreground break-all">{email}</span>. Cambia tu contraseña cuando lo necesites.
@@ -204,7 +200,7 @@ export function SettingsClient({
                 minLength={8}
                 required
                 autoComplete="new-password"
-                className="min-h-11 min-w-0 border-[#b8c5bd]"
+                className="min-h-11 min-w-0"
               />
             </div>
             <div className="grid gap-2">
@@ -216,11 +212,11 @@ export function SettingsClient({
                 minLength={8}
                 required
                 autoComplete="new-password"
-                className="min-h-11 min-w-0 border-[#b8c5bd]"
+                className="min-h-11 min-w-0"
               />
             </div>
             <div className="flex justify-end">
-              <Button type="submit" className="min-h-11 whitespace-normal" disabled={isChanging}>
+              <Button type="submit" className="min-h-11 whitespace-normal rounded-full" disabled={isChanging}>
                 {isChanging && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                 {isChanging ? "Actualizando..." : "Cambiar contraseña"}
               </Button>
@@ -231,16 +227,15 @@ export function SettingsClient({
 
       {/* Tus datos — derechos RGPD */}
       <Card>
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg text-forest">
-            <Download className="w-5 h-5 text-primary-strong" /> Tus datos
+        <CardHeader>
+          <CardTitle className="text-2xl">Tus datos
           </CardTitle>
           <CardDescription>
             Descarga tu perfil, diario, progreso, conversaciones con la IA, mensajes enviados, mentorías y otras actividades.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Button className="min-h-11 w-full sm:w-auto" variant="outline" onClick={downloadData} disabled={exporting}>
+          <Button className="min-h-11 w-full rounded-full sm:w-auto" variant="outline" onClick={downloadData} disabled={exporting}>
             {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
             {exporting ? "Preparando archivo…" : "Descargar mis datos"}
           </Button>
@@ -256,10 +251,9 @@ export function SettingsClient({
       </Card>
 
       {/* Danger zone */}
-      <Card className="border-destructive/30 bg-destructive/5">
-        <CardHeader className="p-4 sm:p-6">
-          <CardTitle className="text-lg flex items-center gap-2 text-destructive">
-            <Trash2 className="w-5 h-5" /> Zona delicada
+      <Card className="border-danger-border">
+        <CardHeader>
+          <CardTitle className="text-2xl">Eliminar mi cuenta
           </CardTitle>
           <CardDescription>
             Solicitar la baja suspende tu acceso de inmediato y registra la petición
@@ -269,7 +263,7 @@ export function SettingsClient({
         <CardContent>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal border-destructive/40 text-danger-strong hover:bg-destructive/10 hover:text-destructive">
+              <Button variant="outline" className="h-auto min-h-11 max-w-full rounded-full whitespace-normal border-destructive/40 text-danger-strong hover:bg-destructive/10 hover:text-destructive">
                 Solicitar la eliminación de mi cuenta
               </Button>
             </AlertDialogTrigger>

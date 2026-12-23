@@ -7,7 +7,7 @@ export const heading =
   "scroll-mt-24 text-balance font-display text-[1.7rem] leading-[1.15] tracking-tight sm:text-4xl"
 export const subheading =
   "text-balance font-display text-[1.35rem] leading-tight tracking-tight sm:text-2xl"
-export const eyebrow = "text-sm font-semiboldst text-[#416857]"
+export const eyebrow = "text-sm font-semibold text-[#416857]"
 export const primary =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#194d42] px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-[#236c58] disabled:cursor-not-allowed disabled:bg-[#e1ebe6] disabled:text-[#47645a]"
 export const secondary =

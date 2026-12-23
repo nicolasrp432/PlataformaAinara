@@ -490,7 +490,7 @@ export function PlatformOnboardingTour({
                 />
 
                 <div className="space-y-1">
-                  <p className="text-sm font-semiboldst text-primary-strong">
+                  <p className="text-sm font-semibold text-primary-strong">
                     {currentStep.eyebrow}
                   </p>
                   <h3 className="font-display text-lg font-medium leading-snug text-foreground sm:text-xl">

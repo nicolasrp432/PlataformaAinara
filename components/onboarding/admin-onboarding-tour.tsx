@@ -330,7 +330,7 @@ export function AdminOnboardingTour({
             </div>
 
             <div className="space-y-2">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-3 py-1 text-sm font-semiboldst text-primary-strong">
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-3 py-1 text-sm font-semibold text-primary-strong">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Panel de Administración
               </p>
@@ -494,7 +494,7 @@ export function AdminOnboardingTour({
                 <AdminTourStepIllustration icon={currentStep.icon} />
 
                 <div className="space-y-1">
-                  <p className="text-sm font-semiboldst text-primary-strong">
+                  <p className="text-sm font-semibold text-primary-strong">
                     {currentStep.eyebrow}
                   </p>
                   <h3 className="font-display text-lg font-medium leading-snug text-foreground sm:text-xl">

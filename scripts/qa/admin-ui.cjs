@@ -51,18 +51,20 @@ createRoot(document.getElementById('root')).render(<main className="mx-auto max-
       bundle: true,
       platform: "browser",
       jsx: "automatic",
-      define: { "process.env.NODE_ENV": '"production"' },
+      define: { "process.env.NODE_ENV": '"production"', "process.env": "{}" },
       plugins: [
         {
           name: "isolated-server-boundaries",
           setup(build) {
-            build.onResolve({ filter: /next\/(navigation|link)$/ }, (args) => ({
+            build.onResolve({ filter: /next\/(navigation|link|image)$/ }, (args) => ({
               path: args.path,
               namespace: "mock-next",
             }));
             build.onLoad({ filter: /.*/, namespace: "mock-next" }, (args) => ({
               contents: args.path.endsWith("link")
                 ? `import React from 'react';export default function Link({children,...props}){return React.createElement('a',props,children)}`
+                : args.path.endsWith("image")
+                ? `import React from 'react';export default function Image({fill,priority,unoptimized,...props}){return React.createElement('img',props)}`
                 : `export function useRouter(){return {push:(url)=>window.__calls.push({name:'navigate',url}),refresh:()=>{}}}`,
               resolveDir: root,
             }));

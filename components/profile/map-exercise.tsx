@@ -70,7 +70,7 @@ export function MapExercise({ owner, section, history }: {
             <div key={id} className="py-5">
               <fieldset disabled={busy} className="min-w-0">
                 <legend className="mb-3">
-                  <span className="mb-1 block text-sm font-semiboldr">{label}</span>
+                  <span className="mb-1 block text-sm font-semibold">{label}</span>
                   <span className="font-medium">{question}</span>
                 </legend>
                 <div className="flex flex-wrap gap-2">

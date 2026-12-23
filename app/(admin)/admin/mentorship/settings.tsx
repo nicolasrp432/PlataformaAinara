@@ -103,7 +103,7 @@ function ConfigEditor({
           Responsable
           <select
             name="userId"
-            className="min-w-0 max-w-full rounded-lg border bg-background p-2"
+            className="min-w-0 max-w-full"
             defaultValue={mentor?.user_id ?? ""}
           >
             <option value="">Administración</option>
@@ -161,12 +161,12 @@ function ConfigEditor({
         calendario no alteran las reservas ya confirmadas.
       </p>
       <div className="space-y-3">
-        <h4 className="font-medium">Disponibilidad semanal</h4>
+        <h4 className="font-semibold text-forest">Disponibilidad semanal</h4>
         {slots.map((slot, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2">
             <select
               aria-label={`Día de la franja ${i + 1}`}
-              className="rounded-lg border bg-background p-2 text-sm"
+              className="max-w-full"
               value={slot.day}
               onChange={(e) =>
                 setSlots(
@@ -247,11 +247,12 @@ function ConfigEditor({
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <Button disabled={pending} className="h-auto min-h-11 whitespace-normal">
+        <Button disabled={pending} className="h-auto min-h-11 whitespace-normal rounded-full px-5">
           {pending ? "Guardando…" : "Guardar calendario"}
         </Button>
         <Button
           variant="outline"
+          className="min-h-11 rounded-full px-5"
           type="button"
           disabled={pending}
           onClick={onDone}
@@ -273,8 +274,8 @@ export function MentorSettings({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl">Agendas y disponibilidad</h2>
-        <Button variant="outline" onClick={() => setSelected("new")}>
+        <h2 className="font-display text-2xl font-medium text-forest">Agendas y disponibilidad</h2>
+        <Button variant="outline" className="min-h-11 rounded-full px-5" onClick={() => setSelected("new")}>
           <Plus size={16} />
           Nueva agenda
         </Button>
@@ -284,9 +285,9 @@ export function MentorSettings({
           <button
             key={m.id}
             onClick={() => setSelected(m.id)}
-            className="min-w-0 break-words rounded-xl border bg-card p-4 text-left hover:border-primary"
+            className="min-w-0 break-words rounded-xl border border-hairline bg-card p-5 text-left transition-colors hover:bg-secondary"
           >
-            <p className="font-semibold">
+            <p className="font-display text-xl font-medium text-forest">
               {m.name} · {m.is_active ? "Activa" : "Inactiva"}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -296,7 +297,7 @@ export function MentorSettings({
             <p className="mt-1 text-sm text-muted-foreground">
               Responsable · {staff.find(person => person.id === m.user_id)?.full_name ?? "Administración"}
             </p>
-            <p className="mt-2 text-sm font-semibold text-primary-strong">Configurar calendario →</p>
+            <p className="mt-2 text-sm font-semibold text-forest">Configurar calendario →</p>
           </button>
         ))}
       </div>

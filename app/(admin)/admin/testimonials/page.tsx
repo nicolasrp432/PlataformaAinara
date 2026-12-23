@@ -1,10 +1,11 @@
+import { AdminHeader } from "@/components/admin/page-header"
 import { Pagination } from "../pagination"
 import { ADMIN_PAGE_SIZE, parseAdminFilters, type AdminSearchParams } from "@/lib/admin-pagination"
 import { requireAdmin } from "@/lib/guards";
 import { createClient } from "@/lib/supabase/server";
 import { TestimonialUploadForm } from "./testimonial-upload-form";
 import { ModerationList, type TestimonialReview } from "./moderation-list";
-export const metadata = { title: "Testimonios — Admin" };
+export const metadata = { title: "Testimonios — Administración" };
 export default async function AdminTestimonialsPage({ searchParams }: { searchParams: Promise<AdminSearchParams> }) {
   const params = await searchParams;
   const { page } = parseAdminFilters(params);
@@ -24,19 +25,13 @@ export default async function AdminTestimonialsPage({ searchParams }: { searchPa
     .order("id").range(from, from + ADMIN_PAGE_SIZE - 1);
   if (error) throw new Error("No se pudo cargar la bandeja de testimonios");
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
-      <div>
-        <h1 className="text-3xl">Testimonios</h1>
-        <p className="mt-2 text-muted-foreground">
-          Revisa los vídeos, su audiencia autorizada y los reportes antes de
-          publicarlos.
-        </p>
-      </div>
-      <Pagination label="Testimonios" path="/admin/testimonials" page={page} total={count ?? 0} params={{ state: filter }} />
+    <div className="space-y-5 sm:space-y-6">
+      <AdminHeader title="Testimonios" description="Revisa el vídeo, a quién se puede enseñar y los reportes antes de publicar." />
       <ModerationList filter={filter} testimonials={(data ?? []) as TestimonialReview[]} />
-      <details className="rounded-xl border bg-card p-5">
-        <summary className="cursor-pointer text-lg font-semibold">
-          Añadir testimonio audiovisual
+      <Pagination label="Testimonios" path="/admin/testimonials" page={page} total={count ?? 0} params={{ state: filter }} />
+      <details className="ainara-panel">
+        <summary className="cursor-pointer font-display text-2xl font-medium text-forest">
+          Añadir un testimonio en vídeo
         </summary>
         <div className="mt-6">
           <TestimonialUploadForm />

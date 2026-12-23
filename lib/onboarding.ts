@@ -383,7 +383,6 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
     targets: [
       '[data-tour="nav-mentorship"]',
       '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]',
-      '[data-tour="dashboard-quick-actions"]',
     ],
     href: "/mentorship",
     ctaLabel: "Ver Mentoría",
@@ -400,7 +399,6 @@ export const PLATFORM_TOUR_STEPS: readonly PlatformTourStep[] = [
     targets: [
       '[data-tour="nav-assistant"]',
       '[data-tour="nav-profile"]',
-      '[data-tour="dashboard-quick-actions"]',
       '[data-tour="nav-more"]', '[data-tour="mobile-nav-more"]',
     ],
     href: "/assistant",
@@ -436,9 +434,9 @@ export const ADMIN_TOUR_STEPS: readonly AdminTourStep[] = [
     eyebrow: "1 · Resumen",
     title: "El pulso de tu plataforma",
     description:
-      "Consulta en tiempo real usuarios registrados, inscripciones, formaciones publicadas y lecciones completadas.",
-    tip: "Debajo verás las últimas cuentas creadas y el contenido editado recientemente.",
-    targets: ['[data-tour="admin-stats"]', '[data-tour="admin-header"]'],
+      "Empieza por lo que espera tu respuesta: avisos, solicitudes, testimonios y bajas. Al lado, cuántas personas llegan cada semana.",
+    tip: "Debajo verás las cifras generales, las últimas cuentas y el contenido editado recientemente.",
+    targets: ['[data-tour="admin-daily-actions"]', '[data-tour="admin-stats"]', '[data-tour="admin-header"]'],
     href: "/admin",
     ctaLabel: "Quedarme en Resumen",
   },
@@ -446,14 +444,13 @@ export const ADMIN_TOUR_STEPS: readonly AdminTourStep[] = [
     id: "admin-content",
     icon: "content",
     eyebrow: "2 · Contenido",
-    title: "Formaciones, Módulos, Lecciones y Quizzes",
+    title: "Formaciones, módulos, lecciones y cuestionarios",
     description:
-      "Crea programas, reordena lecciones arrastrando, sube vídeos, añade recursos y configura quizzes.",
+      "Crea programas, reordena lecciones arrastrando, sube vídeos, añade recursos y configura cuestionarios.",
     tip: "Usa la vista previa en cada formación o lección antes de publicarla.",
     targets: [
       '[data-tour="admin-nav-formations"]',
       '[data-tour="admin-recent-formations"]',
-      '[data-tour="admin-daily-actions"]',
     ],
     href: "/admin/content/formations",
     ctaLabel: "Ir a Formaciones",
@@ -469,7 +466,6 @@ export const ADMIN_TOUR_STEPS: readonly AdminTourStep[] = [
     targets: [
       '[data-tour="admin-nav-users"]',
       '[data-tour="admin-recent-users"]',
-      '[data-tour="admin-daily-actions"]',
     ],
     href: "/admin/users",
     ctaLabel: "Gestionar usuarios",
@@ -485,7 +481,7 @@ export const ADMIN_TOUR_STEPS: readonly AdminTourStep[] = [
     targets: [
       '[data-tour="admin-nav-mentorship"]',
       '[data-tour="admin-nav-certificates"]',
-      '[data-tour="admin-header"]',
+      '[data-tour="admin-menu"]',
     ],
     href: "/admin/mentorship",
     ctaLabel: "Abrir Agenda de mentoría",
@@ -502,6 +498,7 @@ export const ADMIN_TOUR_STEPS: readonly AdminTourStep[] = [
       '[data-tour="admin-nav-comments"]',
       '[data-tour="admin-nav-notifications"]',
       '[data-tour="admin-nav-testimonials"]',
+      '[data-tour="admin-menu"]',
     ],
     href: "/admin/comments",
     ctaLabel: "Revisar comunidad",
@@ -517,7 +514,7 @@ export const ADMIN_TOUR_STEPS: readonly AdminTourStep[] = [
     targets: [
       '[data-tour="admin-nav-analytics"]',
       '[data-tour="admin-nav-settings"]',
-      '[data-tour="admin-daily-actions"]',
+      '[data-tour="admin-menu"]',
     ],
     href: "/admin/settings",
     ctaLabel: "Ir a Configuración",

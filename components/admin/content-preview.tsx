@@ -64,7 +64,7 @@ export function ContentPreview({
           href={r.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="block text-primary underline"
+          className="block font-semibold text-forest underline underline-offset-4"
         >
           {r.title}
         </a>

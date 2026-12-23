@@ -26,6 +26,7 @@ interface ReflectionCalendarProps {
   today: string
   selected: string
   onSelect: (date: string) => void
+  footer?: React.ReactNode
 }
 
 /**
@@ -39,6 +40,7 @@ export function ReflectionCalendar({
   today,
   selected,
   onSelect,
+  footer,
 }: ReflectionCalendarProps) {
   const byDate = React.useMemo(
     () => new Map(entries.map((e) => [e.entry_date, e])),
@@ -121,11 +123,11 @@ export function ReflectionCalendar({
             }
             setExpanded((e) => !e)
           }}
-          className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold capitalize text-foreground transition-colors hover:bg-muted/50"
+          className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted/50"
           aria-expanded={expanded}
         >
           <CalendarDays className="h-4 w-4 text-primary" />
-          {expanded ? monthLabel : weekCells.includes(today) ? "Esta semana" : "Ver mes"}
+          {expanded ? monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1) : weekCells.includes(today) ? "Esta semana" : "Ver mes"}
         </button>
 
         <button
@@ -203,6 +205,7 @@ export function ReflectionCalendar({
           )
         })}
       </div>
+      {footer && <div className="mt-3 border-t border-hairline px-1 pt-3.5">{footer}</div>}
     </div>
   )
 }

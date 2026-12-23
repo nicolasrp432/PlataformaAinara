@@ -206,7 +206,7 @@ export function VideoUploader({
           setUploadState({
             status: "error",
             progress: 0,
-            error: "Error al subir el video. Por favor intenta de nuevo.",
+            error: "Error al subir el video. Vuelve a intentarlo.",
           })
           onUploadError?.(error)
         },
@@ -307,7 +307,7 @@ export function VideoUploader({
                 <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white/20 flex items-center justify-center">
                   <Play className="h-8 w-8" />
                 </div>
-                <p className="text-sm opacity-80">Video cargado correctamente</p>
+                <p className="text-sm opacity-80">Vídeo cargado correctamente</p>
                 {currentDuration && (
                   <p className="text-xs opacity-60 mt-1">
                     Duración: {formatDuration(currentDuration)}
@@ -317,13 +317,13 @@ export function VideoUploader({
             </div>
           </div>
           
-          <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+          <div className="flex items-center justify-between p-4 rounded-lg bg-secondary">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-success/10">
                 <CheckCircle2 className="h-5 w-5 text-success" />
               </div>
               <div>
-                <p className="font-medium">Video listo</p>
+                <p className="font-medium">Vídeo listo</p>
                 <p className="text-sm text-muted-foreground">
                   {currentDuration ? formatDuration(currentDuration) : "Procesado"}
                 </p>
@@ -345,12 +345,12 @@ export function VideoUploader({
       {uploadState.status === "idle" && (
         <div
           className={cn(
-            "border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors",
+            "rounded-lg border border-dashed p-8 sm:p-12 text-center cursor-pointer transition-colors",
             disabled
               ? "cursor-not-allowed opacity-50"
               : dragActive
                 ? "border-primary bg-primary/5"
-                : "border-border hover:border-primary/50 hover:bg-muted/50"
+                : "border-input hover:bg-secondary"
           )}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
@@ -359,30 +359,30 @@ export function VideoUploader({
           onClick={() => !disabled && fileInputRef.current?.click()}
           aria-disabled={disabled}
         >
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-muted flex items-center justify-center">
-            <Upload className="h-8 w-8 text-muted-foreground" />
+          <div className="mx-auto mb-4 size-14 rounded-full bg-[#FFF6DF] flex items-center justify-center">
+            <Upload className="size-6 text-primary-strong" />
           </div>
-          <h3 className="text-lg font-medium mb-2">Subir Video</h3>
+          <h3 className="mb-1 font-display text-xl font-medium text-forest">Subir vídeo</h3>
           <p className="text-muted-foreground mb-4">
             Arrastra tu vídeo aquí o haz clic para seleccionar
           </p>
           <p className="text-sm text-muted-foreground">
-            MP4, MOV o WebM hasta 5GB
+            MP4, MOV o WebM hasta 5 GB
           </p>
         </div>
       )}
       
       {/* Preparing State */}
       {uploadState.status === "preparing" && (
-        <div className="border rounded-lg p-8">
+        <div className="rounded-lg border border-hairline p-5 sm:p-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-primary/10">
-              <Video className="h-6 w-6 text-primary animate-pulse" />
+            <div className="rounded-full bg-[#FFF6DF] p-3">
+              <Video className="h-6 w-6 text-primary-strong animate-pulse" />
             </div>
             <div className="flex-1">
-              <p className="font-medium">Preparando subida...</p>
+              <p className="font-medium">Preparando subida…</p>
               <p className="text-sm text-muted-foreground">
-                Conectando con el servidor de video
+                Conectando con el servidor de vídeo
               </p>
             </div>
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
@@ -392,15 +392,15 @@ export function VideoUploader({
       
       {/* Uploading State */}
       {uploadState.status === "uploading" && (
-        <div className="border rounded-lg p-8">
+        <div className="rounded-lg border border-hairline p-5 sm:p-6">
           <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 rounded-lg bg-primary/10">
-              <Upload className="h-6 w-6 text-primary" />
+            <div className="rounded-full bg-[#FFF6DF] p-3">
+              <Upload className="h-6 w-6 text-primary-strong" />
             </div>
             <div className="flex-1">
-              <p className="font-medium">Subiendo video...</p>
+              <p className="font-medium">Subiendo vídeo…</p>
               <p className="text-sm text-muted-foreground">
-                Por favor no cierres esta ventana
+                No cierres esta ventana hasta que termine
               </p>
             </div>
             <span className="text-lg font-semibold tabular-nums">
@@ -416,13 +416,13 @@ export function VideoUploader({
       
       {/* Processing State */}
       {uploadState.status === "processing" && (
-        <div className="border rounded-lg p-8">
+        <div className="rounded-lg border border-hairline p-5 sm:p-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-secondary/10">
-              <Video className="h-6 w-6 text-secondary animate-pulse" />
+            <div className="rounded-full bg-[#FFF6DF] p-3">
+              <Video className="h-6 w-6 text-primary-strong animate-pulse" />
             </div>
             <div className="flex-1">
-              <p className="font-medium">Procesando video...</p>
+              <p className="font-medium">Procesando vídeo…</p>
               <p className="text-sm text-muted-foreground">
                 Generando versiones optimizadas para diferentes dispositivos
               </p>
@@ -434,7 +434,7 @@ export function VideoUploader({
       
       {/* Error State */}
       {uploadState.status === "error" && (
-        <div className="border border-destructive rounded-lg p-8">
+        <div className="rounded-lg bg-danger-soft p-5 sm:p-6">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-lg bg-destructive/10">
               <AlertCircle className="h-6 w-6 text-destructive" />
@@ -442,7 +442,7 @@ export function VideoUploader({
             <div className="flex-1">
               <p className="font-medium text-destructive">Error al subir</p>
               <p className="text-sm text-muted-foreground">
-                {uploadState.error || "Ha ocurrido un error. Por favor intenta de nuevo."}
+                {uploadState.error || "Ha ocurrido un error. Vuelve a intentarlo."}
               </p>
             </div>
             <Button variant="outline" onClick={resetUploader}>

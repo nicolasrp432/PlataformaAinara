@@ -1,9 +1,10 @@
+import { AdminHeader } from "@/components/admin/page-header"
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { NotificationsAdminClient } from "./notifications-client"
 import { getNotificationCampaigns, getFormationsForAudience } from "./actions"
 
-export const metadata = { title: "Notificaciones — Admin" }
+export const metadata = { title: "Notificaciones — Administración" }
 
 export default async function AdminNotificationsPage() {
   const supabase = await createClient()
@@ -23,13 +24,8 @@ export default async function AdminNotificationsPage() {
   ])
 
   return (
-    <div className="flex flex-col gap-6 max-w-3xl">
-      <div>
-        <h1 className="text-2xl">Notificaciones</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Envía mensajes in-app a grupos de usuarios o a toda la comunidad.
-        </p>
-      </div>
+    <div className="max-w-3xl space-y-6">
+      <AdminHeader title="Notificaciones" description="Mensajes que llegan a la campana de avisos de un grupo o de toda la comunidad." />
       <NotificationsAdminClient campaigns={campaigns} formations={formations} />
     </div>
   )

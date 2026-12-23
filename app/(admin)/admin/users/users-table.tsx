@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useTransition } from "react"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { getInitials } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -36,7 +38,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Card, CardContent } from "@/components/ui/card"
 import {
   MoreHorizontal,
   CheckCircle2,
@@ -71,31 +72,30 @@ interface UserRow {
 
 interface UsersTableProps {
   users: UserRow[]
-  counts: { total: number; approved: number; pending: number; suspended: number }
 }
 
 const accessStatusConfig = {
   approved: {
     label: "Suscrito",
     icon: CheckCircle2,
-    className: "bg-success-soft text-success-strong border-success-border",
+    className: "border-transparent bg-[#DDEFE0] text-success-strong",
   },
   pending: {
     label: "Sin suscripción",
     icon: Clock,
-    className: "bg-warning-soft text-warning-strong border-warning-border",
+    className: "border-transparent bg-[#FFF6DF] text-primary-strong",
   },
   suspended: {
     label: "Suspendido",
     icon: XCircle,
-    className: "bg-danger-soft text-danger-strong border-danger-border",
+    className: "border-transparent bg-danger-soft text-danger-strong",
   },
 }
 
 const roleConfig = {
-  admin: { label: "Admin", className: "bg-purple-500/10 text-purple-700 border-purple-200" },
-  mentor: { label: "Mentor", className: "bg-blue-500/10 text-blue-700 border-blue-200" },
-  student: { label: "Estudiante", className: "bg-muted text-muted-foreground" },
+  admin: { label: "Admin", className: "bg-forest border-transparent text-white" },
+  mentor: { label: "Mentor", className: "bg-[#F3EFFB] border-transparent text-forest" },
+  student: { label: "Estudiante", className: "border-transparent px-0 font-medium text-muted-foreground" },
 }
 
 function formatDate(dateStr: string | null) {
@@ -139,7 +139,7 @@ function ResetPasswordDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5 text-primary" />
+            
             Restablecer contraseña
           </DialogTitle>
           <DialogDescription>
@@ -266,14 +266,14 @@ function UserActions({ user }: { user: UserRow }) {
               </SheetDescription>
             </SheetHeader>
             <div className="space-y-1">
-              <p className="px-1 pb-1 text-sm font-mediumr text-muted-foreground">Acceso permanente</p>
+              <p className="px-1 pb-1 text-sm font-semibold text-muted-foreground">Acceso permanente</p>
               <Button variant="ghost" className="w-full justify-start h-12 text-success-strong" disabled={user.has_lifetime_access === true} onClick={closeAnd(() => handleLifetime(true))}>
                 <InfinityIcon className="mr-3 h-5 w-5" /> Conceder sin pagar
               </Button>
               <Button variant="ghost" className="w-full justify-start h-12" disabled={user.has_lifetime_access !== true} onClick={closeAnd(() => handleLifetime(false))}>
                 <XCircle className="mr-3 h-5 w-5" /> Retirar acceso permanente
               </Button>
-              <p className="px-1 pt-3 pb-1 text-sm font-mediumr text-muted-foreground">Suscripción</p>
+              <p className="px-1 pt-3 pb-1 text-sm font-semibold text-muted-foreground">Suscripción</p>
               <Button variant="ghost" className="w-full justify-start h-12 text-success-strong" disabled={user.access_status === "approved"} onClick={closeAnd(() => handleAccess("approved"))}>
                 <CheckCircle2 className="mr-3 h-5 w-5" /> Activar (con mentoría)
               </Button>
@@ -283,14 +283,14 @@ function UserActions({ user }: { user: UserRow }) {
               <Button variant="ghost" className="w-full justify-start h-12 text-danger-strong" disabled={user.access_status === "suspended"} onClick={closeAnd(() => handleAccess("suspended"))}>
                 <XCircle className="mr-3 h-5 w-5" /> Suspender acceso
               </Button>
-              <p className="px-1 pt-3 pb-1 text-sm font-mediumr text-muted-foreground">Rol</p>
+              <p className="px-1 pt-3 pb-1 text-sm font-semibold text-muted-foreground">Rol</p>
               <Button variant="ghost" className="w-full justify-start h-12" disabled={user.role === "student"} onClick={closeAnd(() => handleRole("student"))}>
                 <Users className="mr-3 h-5 w-5" /> Estudiante
               </Button>
               <Button variant="ghost" className="w-full justify-start h-12" disabled={user.role === "mentor"} onClick={closeAnd(() => handleRole("mentor"))}>
                 <ShieldAlert className="mr-3 h-5 w-5" /> Mentor
               </Button>
-              <p className="px-1 pt-3 pb-1 text-sm font-mediumr text-muted-foreground">Seguridad</p>
+              <p className="px-1 pt-3 pb-1 text-sm font-semibold text-muted-foreground">Seguridad</p>
               <Button variant="ghost" className="w-full justify-start h-12" onClick={closeAnd(() => setPasswordDialogOpen(true))}>
                 <KeyRound className="mr-3 h-5 w-5" /> Restablecer contraseña
               </Button>
@@ -385,29 +385,9 @@ function UserActions({ user }: { user: UserRow }) {
   )
 }
 
-export function UsersTable({ users, counts }: UsersTableProps) {
+export function UsersTable({ users }: UsersTableProps) {
   return (
-    <div className="space-y-6">
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {[
-          { label: "Total", value: counts.total, color: "text-foreground" },
-          { label: "Suscritos", value: counts.approved, color: "text-success-strong" },
-          { label: "Sin suscripción", value: counts.pending, color: "text-warning-strong" },
-          { label: "Suspendidos", value: counts.suspended, color: "text-danger-strong" },
-        ].map((stat) => (
-          <Card key={stat.label}>
-            <CardContent className="pt-4 pb-3">
-              <p className="text-xs text-muted-foreground">{stat.label}</p>
-              <p className={`text-2xl font-semibold ${stat.color}`}>{stat.value}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Table */}
-      <Card>
-        <CardContent className="overflow-x-auto p-0">
+    <div className="overflow-x-auto rounded-xl border border-hairline bg-card md:px-2">
           <Table className="admin-users-table">
             <TableHeader>
               <TableRow>
@@ -416,14 +396,14 @@ export function UsersTable({ users, counts }: UsersTableProps) {
                 <TableHead>Acceso</TableHead>
                 <TableHead className="hidden sm:table-cell">Nivel / XP</TableHead>
                 <TableHead className="hidden md:table-cell">Registro</TableHead>
-                <TableHead className="w-12" />
+                <TableHead className="w-12"><span className="sr-only">Acciones</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {users.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="py-12 text-center text-muted-foreground">
-                    No se encontraron usuarios
+                    Nadie coincide con esa búsqueda. Prueba con otro nombre o quita los filtros.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -441,19 +421,16 @@ export function UsersTable({ users, counts }: UsersTableProps) {
                     <TableRow key={user.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                            {(user.full_name || user.email || "?")
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")
-                              .slice(0, 2)
-                              .toUpperCase()}
-                          </div>
+                          <Avatar className="size-10 shrink-0">
+                            <AvatarFallback className="bg-forest-soft text-sm font-semibold text-forest">
+                              {getInitials(user.full_name || user.email || "?")}
+                            </AvatarFallback>
+                          </Avatar>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium">
+                            <p className="truncate text-base font-semibold text-forest">
                               {user.full_name || "Sin nombre"}
                             </p>
-                            <p className="truncate text-xs text-muted-foreground">
+                            <p className="truncate text-sm text-muted-foreground">
                               {user.email || "—"}
                             </p>
                           </div>
@@ -478,7 +455,7 @@ export function UsersTable({ users, counts }: UsersTableProps) {
                         {user.has_lifetime_access === true && (
                           <Badge
                             variant="outline"
-                            className="ml-1.5 gap-1 border-primary/30 bg-primary/5 text-primary"
+                            className="mt-1 gap-1 border-transparent bg-[#FFF6DF] text-primary-strong"
                           >
                             <InfinityIcon className="h-3 w-3" />
                             Permanente
@@ -487,7 +464,7 @@ export function UsersTable({ users, counts }: UsersTableProps) {
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
                         <span className="text-sm text-muted-foreground">
-                          Nv. {user.level ?? 1} · {(user.xp ?? 0).toLocaleString()} XP
+                          Nivel {user.level ?? 1} · {(user.xp ?? 0).toLocaleString("es-ES")} XP
                         </span>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
@@ -504,8 +481,6 @@ export function UsersTable({ users, counts }: UsersTableProps) {
               )}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
     </div>
   )
 }

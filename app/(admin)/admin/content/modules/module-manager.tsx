@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { AdminHeader } from "@/components/admin/page-header"
 import { CurriculumEditor, type CurriculumModule } from "@/components/admin/curriculum-editor";
 export function ModuleManager({
   formations,
@@ -11,17 +12,12 @@ export function ModuleManager({
   const [id, setId] = useState(formations[0]?.id ?? "");
   const formation = formations.find((f) => f.id === id);
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl">Módulos y lecciones</h1>
-        <p className="mt-2 text-muted-foreground">
-          Selecciona una formación para organizar su recorrido.
-        </p>
-      </div>
-      <label className="grid max-w-xl gap-2 text-sm">
+    <div className="space-y-5">
+      <AdminHeader title="Módulos" description="Elige una formación y ordena su recorrido." />
+      <label className="grid max-w-xl gap-1.5 text-sm font-semibold text-forest">
         Formación
         <select
-          className="min-w-0 w-full rounded-lg border bg-background p-3"
+          className="min-w-0 w-full font-normal"
           value={id}
           onChange={(e) => {
             if (dirty && !confirm("Hay cambios de orden sin guardar. ¿Descartarlos?")) return;
@@ -40,7 +36,7 @@ export function ModuleManager({
         <>
           <Link
             href={`/admin/content/formations/${formation.id}`}
-            className="inline-block text-sm text-primary-strong underline"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-forest underline-offset-4 hover:underline"
           >
             Editar detalles de la formación
           </Link>
@@ -52,7 +48,7 @@ export function ModuleManager({
           />
         </>
       ) : (
-        <Link href="/admin/content/formations/new" className="text-primary-strong underline">
+        <Link href="/admin/content/formations/new" className="font-semibold text-forest underline underline-offset-4">
           Crear la primera formación
         </Link>
       )}

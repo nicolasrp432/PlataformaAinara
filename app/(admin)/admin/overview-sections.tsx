@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { BookOpen, Users, Video, TrendingUp } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, CalendarDays, Flag, UserMinus, Video } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Facts, WeeksChart } from "@/components/admin/charts";
+import { MediaImage } from "@/components/media/media-image";
+import { weekWindows } from "@/lib/admin-weeks";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/guards";
 import { Badge } from "@/components/ui/badge";
@@ -16,14 +21,81 @@ export function SectionSkeleton({ rows = 4 }: { rows?: number }) {
 }
 export function StatsSkeleton() {
   return (
-    <div className="admin-stat-grid" aria-hidden="true">
+    <div className="ainara-panel grid grid-cols-2 gap-6 lg:grid-cols-4" aria-hidden="true">
       {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="admin-stat">
+        <div key={index} className="space-y-2">
+          <div className="h-9 w-20 rounded shimmer" />
           <div className="h-4 w-24 rounded shimmer" />
-          <div className="mt-5 h-10 w-20 rounded shimmer" />
         </div>
       ))}
     </div>
+  );
+}
+
+/** Todo lo que espera una decisión del equipo, con acceso directo a su pantalla. */
+export async function PendingWork() {
+  await requireAdmin();
+  const supabase = await createClient();
+  const head = { count: "exact", head: true } as const;
+  const [reports, testimonials, requests, deletions] = await Promise.all([
+    supabase.from("reflection_reports").select("reflection_id", head).is("resolved_at", null),
+    supabase.from("community_testimonials").select("id", head).is("deleted_at", null).eq("status", "pending_review"),
+    supabase.from("mentorship_requests").select("id", head).eq("status", "pending"),
+    supabase.from("deletion_requests").select("id", head).eq("status", "pending"),
+  ]);
+  const items = [
+    { label: ["aviso de Círculos por revisar", "avisos de Círculos por revisar"], href: "/admin/comments", icon: Flag, result: reports },
+    { label: ["solicitud de mentoría sin responder", "solicitudes de mentoría sin responder"], href: "/admin/mentorship?tab=requests", icon: CalendarDays, result: requests },
+    { label: ["testimonio por aprobar", "testimonios por aprobar"], href: "/admin/testimonials", icon: Video, result: testimonials },
+    { label: ["solicitud de baja por tramitar", "solicitudes de baja por tramitar"], href: "/admin/users", icon: UserMinus, result: deletions },
+  ];
+  const open = items.filter(({ result }) => !result.error && (result.count ?? 0) > 0);
+  const failed = items.some(({ result }) => result.error);
+  return (
+    <>
+      <h2 className="font-display text-2xl font-medium text-forest">Pendiente de ti</h2>
+      {open.length > 0 ? (
+        <ul className="-mx-2 mt-3">
+          {open.map(({ label, href, icon: Icon, result }) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-16 items-center gap-3 rounded-lg px-2 py-2 text-forest transition-colors hover:bg-secondary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#FFF6DF] text-primary-strong"><Icon size={18} aria-hidden /></span>
+                <span className="min-w-0 flex-1 leading-snug">
+                  <strong className="font-display text-xl font-medium tabular-nums">{result.count}</strong>{" "}
+                  {result.count === 1 ? label[0] : label[1]}
+                </span>
+                <ArrowRight size={16} aria-hidden className="shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : !failed && (
+        <div className="flex flex-col items-center py-4 text-center">
+          <Image unoptimized src="/mitra/0.webp" width={120} height={120} alt="" className="mix-blend-multiply" />
+          <p className="mt-2 font-semibold text-forest">Todo al día</p>
+          <p className="text-muted-foreground">No hay nada esperando respuesta.</p>
+        </div>
+      )}
+      {failed && <p role="alert" className="mt-3 text-sm text-muted-foreground">Falta alguna cifra: no se pudieron comprobar todas las bandejas.</p>}
+    </>
+  );
+}
+
+export async function NewPeople() {
+  await requireAdmin();
+  const supabase = await createClient();
+  const windows = weekWindows(new Date());
+  const counts = await Promise.all(windows.map(({ from, to }) =>
+    supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", from).lt("created_at", to),
+  ));
+  if (counts.some((result) => result.error))
+    return <p role="alert" className="text-muted-foreground">No se pudieron cargar las altas.</p>;
+  return (
+    <WeeksChart
+      title="Personas nuevas"
+      unit={["persona", "personas"]}
+      weeks={windows.map((week, index) => ({ label: week.label, value: counts[index].count ?? 0 }))}
+    />
   );
 }
 
@@ -54,45 +126,17 @@ export async function AdminStats() {
   const [users, enrollments, formations, published, lessons, completed] =
     results;
   return (
-    <div data-tour="admin-stats" className="admin-stat-grid">
-      {[
-        {
-          label: "Usuarios",
-          value: users.count ?? 0,
-          detail: "Cuentas registradas",
-          icon: Users,
-        },
-        {
-          label: "Inscripciones",
-          value: enrollments.count ?? 0,
-          detail: "En todas las formaciones",
-          icon: TrendingUp,
-        },
-        {
-          label: "Formaciones",
-          value: formations.count ?? 0,
-          detail: `${published.count ?? 0} publicadas`,
-          icon: BookOpen,
-        },
-        {
-          label: "Lecciones",
-          value: lessons.count ?? 0,
-          detail: `${(completed.count ?? 0).toLocaleString("es-ES")} completadas por usuarios`,
-          icon: Video,
-        },
-      ].map((stat) => (
-        <div key={stat.label} className="admin-stat">
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span>{stat.label}</span>
-            <stat.icon size={18} className="text-primary-strong" />
-          </div>
-          <p className="admin-stat-value">
-            {stat.value.toLocaleString("es-ES")}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">{stat.detail}</p>
-        </div>
-      ))}
-    </div>
+    <section className="ainara-panel" aria-label="Cifras de la plataforma">
+      <Facts
+        tour="admin-stats"
+        items={[
+          { label: "Usuarios", value: users.count ?? 0, detail: "Cuentas registradas" },
+          { label: "Inscripciones", value: enrollments.count ?? 0, detail: "En todas las formaciones" },
+          { label: "Formaciones", value: published.count ?? 0, detail: `Publicadas, de ${formations.count ?? 0} creadas` },
+          { label: "Clases completadas", value: completed.count ?? 0, detail: `Entre ${lessons.count ?? 0} clases creadas` },
+        ]}
+      />
+    </section>
   );
 }
 function dateLabel(date: string) {
@@ -106,7 +150,7 @@ export async function RecentUsers() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id,full_name,role,created_at")
+    .select("id,full_name,avatar_url,role,created_at")
     .order("created_at", { ascending: false })
     .limit(5);
   if (error)
@@ -126,14 +170,15 @@ export async function RecentUsers() {
       {data.map((user) => (
         <Link href="/admin/users" key={user.id} className="admin-row">
           <span className="flex min-w-0 items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary-strong">
-              {getInitials(user.full_name || "Usuario")}
-            </span>
+            <Avatar className="size-10 shrink-0">
+              <AvatarImage alt="" src={user.avatar_url ?? undefined} />
+              <AvatarFallback className="bg-forest-soft text-sm font-semibold text-forest">{getInitials(user.full_name || "Usuario")}</AvatarFallback>
+            </Avatar>
             <span className="min-w-0">
-              <strong className="block truncate text-sm">
+              <strong className="block truncate font-semibold text-forest">
                 {user.full_name || "Sin nombre"}
               </strong>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {user.role === "admin"
                   ? "Administración"
                   : user.role === "mentor"
@@ -142,7 +187,7 @@ export async function RecentUsers() {
               </span>
             </span>
           </span>
-          <span className="shrink-0 text-xs text-muted-foreground">
+          <span className="shrink-0 text-sm text-muted-foreground">
             {dateLabel(user.created_at)}
           </span>
         </Link>
@@ -155,7 +200,7 @@ export async function RecentFormations() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("formations")
-    .select("id,title,is_published")
+    .select("id,title,slug,thumbnail_url,is_published")
     .order("updated_at", { ascending: false })
     .limit(5);
   if (error)
@@ -179,10 +224,12 @@ export async function RecentFormations() {
           className="admin-row"
         >
           <span className="flex min-w-0 items-center gap-3">
-            <BookOpen size={18} className="shrink-0 text-primary-strong" />
-            <strong className="truncate text-sm">{formation.title}</strong>
+            <span className="relative h-11 w-16 shrink-0 overflow-hidden rounded-[.6rem]">
+              <MediaImage src={formation.thumbnail_url} alt="" seed={formation.slug || formation.id} fill sizes="64px" className="object-cover" />
+            </span>
+            <strong className="line-clamp-2 min-w-0 font-semibold leading-snug text-forest">{formation.title}</strong>
           </span>
-          <Badge variant={formation.is_published ? "default" : "secondary"}>
+          <Badge variant={formation.is_published ? "success" : "secondary"}>
             {formation.is_published ? "Publicada" : "Borrador"}
           </Badge>
         </Link>

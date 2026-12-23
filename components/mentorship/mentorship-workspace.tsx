@@ -59,7 +59,7 @@ function SessionEditor({
   const [reason, setReason] = useState("")
   return (
     <form
-      className="min-w-0 space-y-3 rounded-2xl border border-border/40 bg-card p-4 sm:p-5"
+      className="min-w-0 space-y-3 rounded-xl border border-hairline bg-card p-5 sm:p-6"
       onSubmit={(event) => {
         event.preventDefault();
         if (closure || pending) return;
@@ -84,7 +84,7 @@ function SessionEditor({
       }}
     >
       <div className="flex flex-wrap justify-between gap-2">
-        <h3 className="break-words font-semibold">{session.full_name ?? "Participante"}</h3>
+        <h3 className="break-words font-display text-xl font-medium text-forest">{session.full_name ?? "Participante"}</h3>
         <span className="text-xs text-muted-foreground">
           {statusLabels[session.status] ?? session.status}
         </span>
@@ -98,7 +98,7 @@ function SessionEditor({
         · {session.timezone} · {session.duration_minutes} min
       </p>
       {session.user_notes && (
-        <p className="whitespace-pre-wrap break-words rounded-xl bg-primary/5 p-3 text-sm">
+        <p className="whitespace-pre-wrap break-words rounded-lg bg-[#FFF6DF] p-4 text-sm">
           {session.user_notes}
         </p>
       )}
@@ -130,7 +130,7 @@ function SessionEditor({
           </label>
         )}
       {admin && ["pending", "confirmed"].includes(session.status) && (
-        <div className="space-y-2 border-t pt-3">
+        <div className="space-y-2 border-t border-hairline pt-3">
           <p className="text-xs text-muted-foreground">
             La cancelación libera el horario. Si hubo un cobro, gestiona el
             reembolso desde Stripe.
@@ -158,7 +158,7 @@ function SessionEditor({
             ))}
           </div>
           {!!closure && (
-            <div className="space-y-3 rounded-xl bg-warning-soft p-3">
+            <div className="space-y-3 rounded-lg bg-warning-soft p-4">
               <Label htmlFor={`closure-${session.id}`}>
                 {closure === "cancelled" ? "Motivo de cancelación para el alumno" : "Motivo de la ausencia"}
               </Label>
@@ -202,9 +202,9 @@ function RequestEditor({
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   return (
-    <article className="min-w-0 space-y-3 rounded-2xl border border-border/40 bg-card p-4 sm:p-5">
+    <article className="min-w-0 space-y-3 rounded-xl border border-hairline bg-card p-5 sm:p-6">
       <div className="flex flex-wrap justify-between gap-2">
-        <h3 className="font-semibold">{request.full_name ?? "Participante"}</h3>
+        <h3 className="font-display text-xl font-medium text-forest">{request.full_name ?? "Participante"}</h3>
         <span className="text-xs text-muted-foreground">
           {statusLabels[request.status]}
         </span>
@@ -221,7 +221,7 @@ function RequestEditor({
         <select
           value={request.status}
           disabled={pending}
-          className="rounded-lg border border-input/60 bg-background p-2"
+          className="min-h-11 rounded-lg border border-input bg-card px-3"
           onChange={(event) => {
             const status = event.target.value;
             startTransition(async () => {
@@ -280,18 +280,18 @@ export function MentorshipWorkspace({
     <section className="min-w-0 space-y-4">
       {!admin && <h2 className="font-display text-2xl font-medium text-forest">Tu agenda de mentoría</h2>}
       <Tabs defaultValue={defaultTab} className="space-y-5">
-        <TabsList aria-label="Gestión de mentorías" className="flex h-auto flex-wrap justify-start gap-1">
+        <TabsList aria-label="Gestión de mentorías">
           <TabsTrigger className="min-h-11" value="calendar">Hoy · {groups.today.length}</TabsTrigger>
           <TabsTrigger className="min-h-11" value="requests">Solicitudes · {pending.length}</TabsTrigger>
           {settings && <TabsTrigger className="min-h-11" value="availability">Disponibilidad</TabsTrigger>}
         </TabsList>
         <TabsContent value="calendar" forceMount className="space-y-5 data-[state=inactive]:hidden">
-          <h3 className="text-xl font-semibold">Hoy</h3>
+          <h3 className="font-display text-2xl font-medium text-forest">Hoy</h3>
           {groups.today.length ? renderSessions(groups.today.reverse())
-            : <p className="text-sm text-muted-foreground">No hay encuentros para hoy.</p>}
-          <h3 className="text-xl font-semibold">Próximas citas</h3>
+            : <p className="text-muted-foreground">No hay encuentros para hoy.</p>}
+          <h3 className="font-display text-2xl font-medium text-forest">Próximas citas</h3>
           {groups.upcoming.length ? renderSessions(groups.upcoming.reverse())
-            : <p className="text-sm text-muted-foreground">No hay citas futuras asignadas.</p>}
+            : <p className="text-muted-foreground">No hay citas futuras asignadas.</p>}
           {groups.archive.length > 0 && (
             <details className="space-y-3">
               <summary className="cursor-pointer py-3 font-semibold">Historial de sesiones</summary>
@@ -300,14 +300,14 @@ export function MentorshipWorkspace({
           )}
         </TabsContent>
         <TabsContent value="requests" className="space-y-4">
-          <h3 className="text-xl font-semibold">Solicitudes</h3>
+          <h3 className="font-display text-2xl font-medium text-forest">Solicitudes</h3>
           {data.requests.length ? (
             <div className="grid items-start gap-4 lg:grid-cols-2">
               {[...pending, ...data.requests.filter(item => item.status !== "pending")].map(request =>
                 <RequestEditor key={request.id} request={request} />
               )}
             </div>
-          ) : <p className="text-sm text-muted-foreground">Todavía no hay solicitudes asignadas.</p>}
+          ) : <p className="text-muted-foreground">Todavía no hay solicitudes asignadas.</p>}
         </TabsContent>
         {settings && (
           <TabsContent value="availability" forceMount className="space-y-5 data-[state=inactive]:hidden">

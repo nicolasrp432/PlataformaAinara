@@ -2,8 +2,10 @@
 
 import * as React from "react"
 import { motion, useReducedMotion } from "framer-motion"
-import { Flame, NotebookPen, ChevronLeft, ChevronRight, Filter } from "lucide-react"
+import { ChevronLeft, ChevronRight, Filter } from "lucide-react"
 import { WhyVideo } from "@/components/video/why-video"
+import { StreakSummary } from "@/components/ui/streak-plant"
+import { lastMoodDays, MoodLine } from "@/components/emotional/mood-line"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Sheet,
@@ -165,7 +167,7 @@ export function ReflexionClient({
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.15 }}
-        className="ainara-page-header flex items-center justify-between gap-2 pb-5"
+        className="flex items-center justify-between gap-2"
       >
         <div className="min-w-0">
           <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight text-forest sm:text-5xl">
@@ -174,17 +176,6 @@ export function ReflexionClient({
           <p className="mt-1 font-display text-sm first-letter:uppercase text-muted-foreground sm:text-base">
             {dateLabel}
           </p>
-          <WhyVideo id="diario" className="mt-1" />
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-primary/25 bg-primary/10 px-2.5 py-2">
-          <Flame className="h-4.5 w-4.5 text-primary-strong" aria-hidden="true" />
-          <div className="leading-none">
-            <span className="text-base font-semibold text-foreground"><span className="block text-xs font-medium text-muted-foreground">Racha del diario</span>{streak}</span>
-            <span className="ml-1 text-xs text-muted-foreground">
-              {streak === 1 ? "día" : "días"}
-            </span>
-          </div>
         </div>
       </motion.div>
 
@@ -209,6 +200,7 @@ export function ReflexionClient({
           today={today}
           selected={selected}
           onSelect={handleSelect}
+          footer={<StreakSummary days={streak} doneToday={Boolean(todayEntry)} />}
         />
       </motion.div>
 
@@ -269,6 +261,8 @@ export function ReflexionClient({
         </Card>
       </motion.div>
 
+      <WhyVideo id="diario" className="max-w-none" />
+
         </TabsContent>
 
         <TabsContent value="momentos" forceMount className="mt-0 data-[state=inactive]:hidden">
@@ -278,11 +272,14 @@ export function ReflexionClient({
         <TabsContent value="historial" className="mt-0 space-y-5">
           {recent.length > 0 ? (
           <>
+          <section className="ainara-panel" aria-labelledby="mood-history">
+            <h2 id="mood-history" className="mb-4 font-display text-2xl font-medium text-forest">Tus últimos 28 días</h2>
+            <MoodLine days={lastMoodDays(recent, today, 28)} />
+          </section>
           <MoodSummary entries={recent} />
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 className="label-luxury flex items-center gap-2">
-              <NotebookPen className="h-3.5 w-3.5 text-primary" />
-              Tus últimas entradas ({filteredRecent.length})
+            <h2 className="font-display text-2xl font-medium text-forest">
+              Tus entradas <span className="font-sans text-base text-muted-foreground">{filteredRecent.length}</span>
             </h2>
 
             {/* Filtro por emoción */}

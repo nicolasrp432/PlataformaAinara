@@ -1,13 +1,11 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowRight, Check, ChevronDown, History, Sprout } from "lucide-react"
+import { Check, ChevronDown, Sprout } from "lucide-react"
 import { type EmotionalRecord, field } from "@/lib/emotional/records"
 import { saveEmotionalRecord } from "@/lib/emotional/actions"
-import { goalBySkill, planFrom } from "@/lib/itinerary"
-import { isSkill, skills, practiceURL } from "@/lib/practice"
+import { goalBySkill } from "@/lib/itinerary"
 
 const goals = Object.values(goalBySkill)
 function TodayDate() {
@@ -30,13 +28,11 @@ export function FocusCard({
   name,
   owner,
   latest,
-  due,
   children,
 }: {
   name: string
   owner: string
   latest: EmotionalRecord | null | undefined
-  due?: unknown
   children: ReactNode
 }) {
   const trigger = useRef<HTMLButtonElement>(null)
@@ -45,10 +41,6 @@ export function FocusCard({
   const [error, setError] = useState("")
   const [current, setCurrent] = useState(latest)
   const goal = current ? field(current.payload, "text") : ""
-  const type = planFrom(current?.payload).skill
-  const review = isSkill(due)
-  const practice = review ? due : type
-  const destination = review ? "seguimiento" : practice || "jardin"
   async function save(text: string) {
     if (pending) return
     setError("")
@@ -155,49 +147,6 @@ export function FocusCard({
         )}
       </div>
       {children}
-      <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 sm:p-6 lg:col-span-2 lg:flex-row lg:items-center lg:gap-6">
-        <Image
-          unoptimized
-          src={"/mitra/" + (practice ? skills[practice].art : 9) + ".webp"}
-          width={96}
-          height={96}
-          alt=""
-          className="hidden shrink-0 lg:block"
-        />
-        <div className="min-w-0 grow">
-          <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-[#45685a]">
-            <History size={16} aria-hidden />
-            {review ? "Para retomar" : "Tu próxima práctica"}
-          </div>
-          <h2 className="font-display text-2xl text-forest sm:text-3xl">
-            {review ? "¿Cómo te fue?" : practice ? skills[practice].title : "Ensaya a tu ritmo"}
-          </h2>
-          <p className="mt-1 text-sm leading-relaxed text-[#416857]">
-            {review
-              ? "Retoma «" + skills[due].title + "». Puedes pasar si no se dio la ocasión."
-              : practice
-                ? "Dedica " +
-                  skills[practice].minutes +
-                  " min a probar tu intención en una situación cotidiana."
-                : "Pide tiempo para decidir, busca apoyo o aprende a disfrutar de algo que salió bien."}
-          </p>
-        </div>
-        <div className="flex flex-col items-center gap-1 text-sm sm:flex-row sm:gap-5 lg:shrink-0 lg:flex-col lg:gap-1">
-          <Link
-            href={practiceURL(destination) + (review ? "&habilidad=" + due : "")}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f6d25c] px-5 py-3 font-semibold hover:bg-[#f6d25c] sm:w-auto lg:w-full"
-          >
-            {review ? "Contar cómo me fue" : practice ? "Empezar práctica" : "Explorar mi jardín"}
-            <ArrowRight size={17} aria-hidden />
-          </Link>
-          <Link
-            href="/itinerario"
-            className="flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
-          >
-            {type ? "Ver mi itinerario" : "Personalizar mi itinerario"}
-          </Link>
-        </div>
-      </section>
     </div>
   )
 }

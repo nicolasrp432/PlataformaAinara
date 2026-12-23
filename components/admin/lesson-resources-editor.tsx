@@ -44,9 +44,9 @@ export function LessonResourcesEditor({
           {value.map((resource, index) => (
             <li
               key={`${resource.url}-${index}`}
-              className="flex min-w-0 items-start gap-3 rounded-xl border border-border p-4"
+              className="flex min-w-0 items-start gap-3 rounded-lg border border-hairline p-4"
             >
-              <Paperclip className="mt-1 h-4 w-4 shrink-0 text-primary" />
+              <Paperclip className="mt-1 h-4 w-4 shrink-0 text-primary-strong" />
               <div className="min-w-0 flex-1">
                 <p className="break-words text-sm font-semibold">
                   {resource.title}
@@ -73,11 +73,11 @@ export function LessonResourcesEditor({
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg bg-secondary p-4 text-sm text-muted-foreground">
           Añade el primer material de esta lección.
         </p>
       )}
-      <div className="grid gap-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
+      <div className="grid gap-4 rounded-lg bg-secondary p-5">
         <div className="grid gap-2">
           <Label htmlFor="resource-title">Nombre del recurso</Label>
           <Input
@@ -106,7 +106,7 @@ export function LessonResourcesEditor({
         )}
         <Button
           type="button"
-          className="justify-self-start"
+          className="min-h-11 justify-self-start rounded-full px-5"
           onClick={addResource}
           disabled={!title.trim() || !url.trim() || value.length >= 50}
         >

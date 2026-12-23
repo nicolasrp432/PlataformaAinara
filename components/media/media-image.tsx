@@ -5,13 +5,11 @@ import Image, { type ImageProps } from "next/image"
 import { FormationCover } from "./formation-cover"
 import { resolveFormationCover } from "@/lib/formation-covers"
 
-type MediaImageProps = Omit<ImageProps, "src" | "alt" | "onError"> & {
+type MediaImageProps = Omit<ImageProps, "src" | "alt" | "onError" | "title"> & {
   src: string | null | undefined
   alt: string
   /** Semilla estable de la portada generada (slug o id). */
   seed: string
-  /** Texto sobre la portada generada cuando no hay imagen. */
-  title?: string | null
 }
 
 /**
@@ -23,7 +21,7 @@ type MediaImageProps = Omit<ImageProps, "src" | "alt" | "onError"> & {
  * aparece". Aquí cualquier fallo (host no permitido, 404, Storage caído) cae a
  * `FormationCover`, así que nunca se ve un hueco.
  */
-export function MediaImage({ src, alt, seed, title, ...imageProps }: MediaImageProps) {
+export function MediaImage({ src, alt, seed, ...imageProps }: MediaImageProps) {
   const [failed, setFailed] = React.useState(false)
 
   // `seed` es el slug de la formación, así que sirve para recuperar la portada
@@ -36,7 +34,7 @@ export function MediaImage({ src, alt, seed, title, ...imageProps }: MediaImageP
   }, [resolved])
 
   if (!resolved || failed) {
-    return <FormationCover seed={seed} title={title} />
+    return <FormationCover seed={seed} />
   }
 
   return (

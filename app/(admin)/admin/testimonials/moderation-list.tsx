@@ -2,9 +2,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { VideoPlayer } from "@/components/video/video-player";
+import { AdminEmpty } from "@/components/admin/empty";
 import { moderateTestimonial } from "./actions";
 export interface TestimonialReview {
   id: string;
@@ -48,18 +50,16 @@ function Review({ item }: { item: TestimonialReview }) {
       }
     });
   return (
-    <article className="space-y-4 rounded-xl border bg-card p-5">
+    <article className="ainara-panel space-y-4">
       <div className="flex flex-wrap justify-between gap-2">
-        <h3 className="font-semibold">
+        <h3 className="font-display text-2xl font-medium text-forest">
           {item.subject_name || "Testimonio de la comunidad"}
         </h3>
-        <span className="text-sm text-muted-foreground">
-          {labels[item.status]}
-        </span>
+        <Badge variant={item.status === "published" ? "success" : "secondary"}>{labels[item.status]}</Badge>
       </div>
       {item.playback_url && (
         <details>
-          <summary className="cursor-pointer text-sm text-primary">
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-forest">
             Ver vídeo
           </summary>
           <div className="mt-3 max-w-md">
@@ -70,10 +70,10 @@ function Review({ item }: { item: TestimonialReview }) {
           </div>
         </details>
       )}
-      <p className="whitespace-pre-wrap text-sm">
+      <p className="whitespace-pre-wrap leading-relaxed text-forest">
         {item.testimonial_text || item.caption}
       </p>
-      <div className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+      <div className="rounded-lg bg-secondary p-4 text-sm text-muted-foreground">
         <p>
           Audiencia:{" "}
           {item.audience === "public_web"
@@ -96,9 +96,9 @@ function Review({ item }: { item: TestimonialReview }) {
         )}
       </div>
       {item.community_testimonial_reports.length > 0 && (
-        <div className="rounded-lg border border-destructive/30 p-3 text-sm">
+        <div className="rounded-lg bg-danger-soft p-4 text-sm text-danger-strong">
           <p className="font-semibold">
-            {item.community_testimonial_reports.length} reportes
+            {item.community_testimonial_reports.length} {item.community_testimonial_reports.length === 1 ? "reporte" : "reportes"}
           </p>
           {item.community_testimonial_reports.map((r) => (
             <p key={r.id} className="mt-2">
@@ -116,6 +116,7 @@ function Review({ item }: { item: TestimonialReview }) {
       />
       <div className="flex flex-wrap gap-2">
         <Button
+          className="min-h-11 rounded-full px-5"
           disabled={
             pending ||
             item.status === "published" ||
@@ -129,6 +130,7 @@ function Review({ item }: { item: TestimonialReview }) {
         </Button>
         <Button
           variant="outline"
+          className="min-h-11 rounded-full px-5"
           disabled={pending || !reason.trim()}
           onClick={() => change("rejected")}
         >
@@ -136,6 +138,7 @@ function Review({ item }: { item: TestimonialReview }) {
         </Button>
         <Button
           variant="outline"
+          className="min-h-11 rounded-full px-5"
           disabled={pending || item.status === "archived"}
           onClick={() => change("archived")}
         >
@@ -155,12 +158,11 @@ export function ModerationList({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl">Bandeja de moderación</h2>
+        <h2 className="font-display text-2xl font-medium text-forest">Por estado</h2>
         <select
           aria-label="Filtrar por estado"
           value={filter}
           onChange={(e) => router.push(`/admin/testimonials?state=${e.target.value}`)}
-          className="rounded-lg border bg-background p-2 text-sm"
         >
           <option value="all">Todos</option>
           <option value="reports">Con reportes</option>
@@ -171,7 +173,7 @@ export function ModerationList({
           ))}
         </select>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         La publicación respeta la audiencia del
         consentimiento original.
       </p>
@@ -179,9 +181,7 @@ export function ModerationList({
         <Review key={`${t.id}-${t.status}`} item={t} />
       ))}
       {!testimonials.length && (
-        <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
-          No hay testimonios en este estado.
-        </p>
+        <AdminEmpty image={8} title="Nada en este estado"><p>Cambia el filtro para ver el resto de testimonios.</p></AdminEmpty>
       )}
     </section>
   );

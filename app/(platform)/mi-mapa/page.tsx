@@ -94,7 +94,7 @@ async function MapHome({ owner }: { owner: string }) {
         <p className="mitra-eyebrow">Autoconocimiento</p>
         <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">Mi mapa</h1>
         <p className="text-muted-foreground">Hay muchas formas de conocerte. Elige la que te sirva hoy.</p>
-        <WhyVideo id="mapa" />
+        <WhyVideo id="mapa" className="!mt-5" />
       </header>
       {/* La rueda es el mapa de verdad: se enseña, no se enlaza en una lista. */}
       <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">

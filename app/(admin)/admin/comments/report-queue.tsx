@@ -25,16 +25,16 @@ export async function ReportQueue() {
   if (!data?.length) return null
 
   return (
-    <section className="space-y-3 rounded-3xl border bg-card p-5" aria-labelledby="queue-title">
-      <h2 id="queue-title" className="font-display text-2xl">Avisos de Círculos ({count ?? data.length})</h2>
+    <section className="ainara-panel space-y-3" aria-labelledby="queue-title">
+      <h2 id="queue-title" className="font-display text-2xl font-medium text-forest">Avisos de Círculos · {count ?? data.length}</h2>
       <p className="text-sm text-muted-foreground">Se muestran primero los avisos más antiguos, hasta 20 a la vez. Cerrar un aviso conserva el texto.</p>
       {(data as unknown as OpenReport[]).map(({ reflection_id: id, created_at: date, reason, reflections: item }, index) => (
-        <article className="space-y-3 border-t pt-4" key={`${id}-${date}-${index}`}>
-          <h3 className="font-medium">{REPORT_LABELS[reason]}</h3>
+        <article className="space-y-3 border-t border-hairline pt-4" key={`${id}-${date}-${index}`}>
+          <h3 className="font-semibold text-forest">{REPORT_LABELS[reason]}</h3>
           <time className="block text-xs text-muted-foreground" dateTime={date}>{new Date(date).toLocaleString("es-ES", { timeZone: "UTC" })} UTC</time>
           {item ? <>
-            <p className="max-h-56 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]" tabIndex={0}>{item.content}</p>
-            <Link href={`/taberna?post=${item.parent_id ?? id}`} className="inline-flex min-h-11 items-center text-sm underline">
+            <p className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg bg-[#FFF6DF] p-4 leading-relaxed text-forest [overflow-wrap:anywhere]" tabIndex={0}>{item.content}</p>
+            <Link href={`/taberna?post=${item.parent_id ?? id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-forest underline-offset-4 hover:underline">
               Ver conversación
             </Link>
           </> : <p className="text-sm">El contenido ya no está disponible.</p>}
