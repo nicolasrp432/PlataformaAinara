@@ -1,17 +1,10 @@
+import { practiceDaysLabel, type PracticeMonth } from "@/lib/practice-days"
 import { cn } from "@/lib/utils"
-
-const GOALS = [3, 7, 14, 30, 60, 100, 200, 365]
-
-/** Próxima meta y días que faltan. Pasado el año, la meta es el siguiente aniversario. */
-export function streakGoal(days: number) {
-  const goal = GOALS.find((g) => g > days) ?? (Math.floor(days / 365) + 1) * 365
-  return { goal, left: goal - days, progress: days / goal }
-}
 
 const LEAF = "M0 0C-3-9-14-13-24-10C-20-1-10 4 0 0Z"
 
-/** Una planta que crece con la constancia: semilla, brote, hojas y flor. */
-export function StreakPlant({ days, className }: { days: number; className?: string }) {
+/** Una planta que crece con los días de práctica del mes: semilla, brote, hojas y flor. */
+export function PracticePlant({ days, className }: { days: number; className?: string }) {
   const stage = days >= 14 ? 4 : days >= 7 ? 3 : days >= 3 ? 2 : days >= 1 ? 1 : 0
   const top = [0, 52, 40, 30, 30][stage]
   return (
@@ -54,36 +47,37 @@ export function StreakPlant({ days, className }: { days: number; className?: str
   )
 }
 
-/** Racha sin culpa: qué llevas, qué viene después y qué hacer hoy. */
-export function StreakSummary({
-  days,
-  doneToday,
-  className,
-}: {
-  days: number
-  doneToday: boolean
-  className?: string
-}) {
-  const { goal, left, progress } = streakGoal(days)
+const MARKS = {
+  done: "bg-[#5FA777]",
+  today: "bg-card ring-2 ring-inset ring-[#5FA777]",
+  // Los días sin práctica se ven igual que los que faltan por llegar: no se señalan.
+  open: "bg-[#EBE6DA]",
+  future: "bg-[#EBE6DA]",
+}
+
+/** Lo practicado este mes. Suma días; saltarse uno no borra nada. */
+export function PracticeSummary({ practice, className }: { practice: PracticeMonth | null; className?: string }) {
+  if (!practice) return null
+  const { days, doneToday, month, marks, previous } = practice
   return (
     <div className={cn("flex items-center gap-4", className)}>
-      <StreakPlant days={days} />
+      <PracticePlant days={days} />
       <div className="min-w-0 flex-1">
         <p className="font-display text-xl font-medium leading-tight text-forest">
-          {days ? `${days} ${days === 1 ? "día" : "días"} ${days === 1 ? "plantado" : "seguidos"}` : "Tu racha está por plantar"}
+          {days ? practiceDaysLabel(days) : "Días de práctica"}
         </p>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          {days === 0
-            ? "Escribe hoy y verás salir el primer brote."
-            : doneToday
-              ? `Hoy ya está. ${left === 1 ? "Falta 1 día" : `Faltan ${left} días`} para llegar a ${goal}.`
-              : `Escribe hoy para seguir. Tu próxima meta: ${goal} días.`}
+          {days
+            ? `En ${month}. ${doneToday ? "Hoy ya cuenta." : "Cualquier práctica de hoy suma uno."}`
+            : previous.days
+              ? `En ${previous.month} practicaste ${previous.days} ${previous.days === 1 ? "día" : "días"}. Aquí irán los de ${month}.`
+              : "Una práctica breve y verás salir el primer brote."}
         </p>
-        {days > 0 && (
-          <span aria-hidden className="mt-2.5 block h-1.5 overflow-hidden rounded-full bg-muted">
-            <span className="block h-full rounded-full bg-[#7DB58A]" style={{ width: `${Math.max(6, progress * 100)}%` }} />
-          </span>
-        )}
+        <span aria-hidden className="mt-2.5 grid max-w-56 grid-cols-16 gap-1">
+          {marks.map((mark, index) => (
+            <span key={index} className={cn("aspect-square rounded-full", MARKS[mark])} />
+          ))}
+        </span>
       </div>
     </div>
   )

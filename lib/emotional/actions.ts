@@ -19,7 +19,7 @@ async function session(owner: string) {
 }
 function refresh() {
   revalidatePath("/entrenador", "layout")
-  for (const path of ["/dashboard", "/reflexion", "/practicar", "/mi-mapa", "/mi-mapa/evolucion", "/acompanamiento", "/itinerario", "/quest", "/library"]) revalidatePath(path)
+  for (const path of ["/dashboard", "/reflexion", "/practicar", "/mi-mapa", "/mi-mapa/evolucion", "/acompanamiento", "/itinerario", "/quest", "/library", "/profile"]) revalidatePath(path)
 }
 const expired = { error: "La sesión cambió. Vuelve a entrar con tu cuenta." }
 const changed = {

@@ -102,7 +102,7 @@ export const METHOD_PILLARS = [
   {
     step: "03",
     title: "Constancia que se sostiene",
-    body: "Diario de reflexión diaria, rachas y una comunidad privada. Lo que sostiene un cambio no es la motivación: es no estar solo cuando se va.",
+    body: "Diario de reflexión diaria, días de práctica que suman y una comunidad privada. Lo que sostiene un cambio no es la motivación: es no estar solo cuando se va.",
   },
 ] as const
 
@@ -129,7 +129,7 @@ export const LIFETIME_INCLUDES = [
   },
   {
     title: "Asistente y seguimiento",
-    body: "Resuelve dudas al momento y lleva la cuenta de tu progreso, tus rachas y tus logros.",
+    body: "Resuelve dudas al momento y lleva la cuenta de tu progreso, tus días de práctica y tus logros.",
   },
   {
     title: "Certificados verificables",

@@ -17,7 +17,7 @@ interface MobileBottomNavProps {
     level: number
     xp: number
   }
-  streak: number
+  practiceDays: number | null
 }
 
 export function MobileBottomNav(props: MobileBottomNavProps) {

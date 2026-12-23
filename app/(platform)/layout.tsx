@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import { PlatformSidebar } from "@/components/layout/platform-sidebar"
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav"
-import { getAuthUser, getUserProfile, getAccessTier } from "@/lib/data-access"
+import { getAuthUser, getUserProfile, getPracticeMonth, getAccessTier } from "@/lib/data-access"
 import { hasFullAccess } from "@/lib/access"
 import { UserStoreProvider } from "@/lib/store/user-store"
 import { HydrateStore } from "@/lib/store/hydrate-store"
@@ -43,10 +43,11 @@ export default async function PlatformLayout({
   }
 
   // Consultas independientes en paralelo y deduplicadas por React.cache / unstable_cache.
-  const [profile, tier, welcomeMessage] = await Promise.all([
+  const [profile, tier, welcomeMessage, practice] = await Promise.all([
     getUserProfile(user.id),
     getAccessTier(user.id),
     getPlatformWelcomeMessage(),
+    getPracticeMonth(user.id),
   ])
 
   const isMember = hasFullAccess(tier)
@@ -79,8 +80,6 @@ export default async function PlatformLayout({
     user.email?.split("@")[0] ||
     "viajero"
 
-  const streak = profile?.streak_days || 0
-
   return (
     <UserStoreProvider key={user.id}>
       <PrivateDrafts userId={user.id} />
@@ -88,15 +87,14 @@ export default async function PlatformLayout({
       <HydrateStore
         xp={profile?.xp ?? 0}
         level={profile?.level ?? 1}
-        streakDays={streak}
       />
       {/* Una sola suscripción Realtime a `notifications` para todo el layout:
           la campana y el badge de Mensajes se renderizan por duplicado entre
           sidebar y navegación móvil. */}
       <NotificationsProvider userId={user.id}>
         <div className="ainara-platform min-h-screen bg-background">
-          <PlatformSidebar user={userData} streak={streak} hasFullAccess={isMember} />
-          <MobileBottomNav user={userData} streak={streak} hasFullAccess={isMember} />
+          <PlatformSidebar user={userData} practiceDays={practice?.days ?? null} hasFullAccess={isMember} />
+          <MobileBottomNav user={userData} practiceDays={practice?.days ?? null} hasFullAccess={isMember} />
           {/* --sidebar-w lo escribe el sidebar al colapsar; en móvil siempre 0 */}
           <main className="transition-[padding] duration-300 md:pl-[var(--sidebar-w,16rem)]">
             <div className="mx-auto w-full max-w-7xl px-4 pb-28 pt-6 md:px-8 md:pb-12 md:pt-10 lg:px-10">

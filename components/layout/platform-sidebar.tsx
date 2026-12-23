@@ -3,6 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { practiceDaysLabel } from "@/lib/practice-days"
 import { useUserStore } from "@/lib/store/user-store"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -47,14 +48,14 @@ interface SidebarUser {
 
 interface PlatformSidebarProps {
   user: SidebarUser
-  streak: number
+  practiceDays: number | null
   /** false → plan gratuito: las secciones de pago se marcan con candado. */
   hasFullAccess: boolean
 }
 
 const SIDEBAR_COLLAPSED_KEY = "sendero:sidebar:collapsed"
 
-export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebarProps) {
+export function PlatformSidebar({ user, practiceDays, hasFullAccess }: PlatformSidebarProps) {
   const pathname = usePathname()
   const { state: storeState } = useUserStore()
   // Use live store values if available (updated optimistically on lesson completion)
@@ -162,7 +163,7 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
             <ExploreMenu
               user={user}
               hasFullAccess={hasFullAccess}
-              streak={streak}
+              practiceDays={practiceDays}
               collapsed={isCollapsed}
             />
           </nav>
@@ -178,9 +179,11 @@ export function PlatformSidebar({ user, streak, hasFullAccess }: PlatformSidebar
                   style={{ width: progress + "%" }}
                 />
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {streak} {streak === 1 ? "día" : "días"} de racha
-              </p>
+              {practiceDays !== null && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {practiceDaysLabel(practiceDays)} este mes
+                </p>
+              )}
             </div>
           )}
         </div>

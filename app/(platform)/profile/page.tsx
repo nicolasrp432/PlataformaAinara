@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getAuthUser, getUserProfile, getQuestData } from "@/lib/data-access";
+import { getAuthUser, getUserProfile, getPracticeMonth, getQuestData } from "@/lib/data-access";
 import { Suspense } from "react";
 import { hasFullAccess, resolveAccessTier } from "@/lib/access";
 import { ChartPanel } from "@/components/profile/chart-panel";
@@ -73,7 +73,7 @@ export default async function ProfilePage({
 }) {
   const [user, params] = await Promise.all([getAuthUser(), searchParams]);
   if (!user) redirect("/login");
-  const profile = await getUserProfile(user.id);
+  const [profile, practice] = await Promise.all([getUserProfile(user.id), getPracticeMonth(user.id)]);
   if (!profile) throw new Error("No se pudo consultar el perfil.");
   const active = tabs.find((tab) => tab.id === params.tab) ?? tabs[0];
   const tier = resolveAccessTier({
@@ -89,7 +89,6 @@ export default async function ProfilePage({
     role: profile?.role || "student",
     level: profile?.level || 1,
     xp: profile?.xp ?? 0,
-    streak: profile?.streak_days || 0,
     birth_date: profile?.birth_date || null,
     birth_time: profile?.birth_time || null,
     birth_city: profile?.birth_city || null,
@@ -105,7 +104,9 @@ export default async function ProfilePage({
         facts={[
           { label: "Nivel", value: userData.level },
           { label: "XP", value: userData.xp.toLocaleString("es-ES") },
-          { label: userData.streak === 1 ? "día activo" : "días activos", value: userData.streak },
+          ...(practice
+            ? [{ label: `${practice.days === 1 ? "día" : "días"} de práctica este mes`, value: practice.days }]
+            : []),
         ]}
         actions={
           <>

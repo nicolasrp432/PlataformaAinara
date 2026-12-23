@@ -7,7 +7,7 @@ test("new user only unlocks the welcome achievement", () => {
   const results = computeAchievements({
     level: 1,
     xp: 0,
-    streakDays: 0,
+    practiceDays: 0,
     lessonsCount: 0,
     reflectionsCount: 0,
     enrollmentsCount: 0,
@@ -18,11 +18,11 @@ test("new user only unlocks the welcome achievement", () => {
   assert.deepEqual(unlocked, ["awakening"])
 })
 
-test("unlocks real diary, life wheel, lesson, community and streak achievements", () => {
+test("unlocks real diary, life wheel, lesson, community and practice achievements", () => {
   const results = computeAchievements({
     level: 5,
     xp: 1200,
-    streakDays: 7,
+    practiceDays: 7,
     lessonsCount: 5,
     reflectionsCount: 1,
     enrollmentsCount: 2,
@@ -39,7 +39,7 @@ test("unlocks real diary, life wheel, lesson, community and streak achievements"
     "first_voice",
     "explorer",
     "apprentice",
-    "fire_streak",
+    "practice_days",
     "collector",
     "level5",
   ]) {
@@ -52,7 +52,7 @@ test("remains backward compatible when optional diary and wheel counts are omitt
   const results = computeAchievements({
     level: 10,
     xp: 5000,
-    streakDays: 14,
+    practiceDays: 14,
     lessonsCount: 12,
     reflectionsCount: 4,
     enrollmentsCount: 3,
