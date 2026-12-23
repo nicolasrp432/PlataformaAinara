@@ -39,7 +39,7 @@ export function MonthReflection({ owner, period }: { owner: string; period: stri
     }
   }
   return (
-    <section id="revision" className="scroll-mt-24 space-y-4 rounded-xl bg-[#eee8fa] p-5 sm:p-7">
+    <section id="revision" className="scroll-mt-24 space-y-4 rounded-xl bg-[#eee9f9] p-5 sm:p-7">
       <h2 className="flex items-center gap-2 font-display text-2xl sm:text-3xl">
         <PenLine size={22} aria-hidden />
         Mi reflexión mensual
@@ -50,14 +50,14 @@ export function MonthReflection({ owner, period }: { owner: string; period: stri
       </p>
       {saved ? (
         <div className="space-y-3">
-          <p role="status" className="flex items-center gap-2 font-bold">
+          <p role="status" className="flex items-center gap-2 font-semibold">
             <Check size={18} aria-hidden />
             Reflexión mensual guardada.
           </p>
           <div className="flex flex-wrap gap-3">
             <a
               href="/reflexion#momentos"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#194d42] px-4 font-bold text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#194d42] px-4 font-semibold text-white"
             >
               Ver mi diario <ArrowRight size={17} aria-hidden />
             </a>
@@ -83,7 +83,7 @@ export function MonthReflection({ owner, period }: { owner: string; period: stri
                   choose(i)
                   warn("")
                 }}
-                className="min-h-11 rounded-[18px] bg-white px-2 py-2 text-sm font-bold sm:px-4 aria-pressed:bg-[#194d42] aria-pressed:text-white"
+                className="min-h-11 rounded-[18px] bg-white px-2 py-2 text-sm font-semibold sm:px-4 aria-pressed:bg-[#194d42] aria-pressed:text-white"
               >
                 {title}
                 {drafts[i]?.trim() ? " · borrador" : ""}
@@ -107,7 +107,7 @@ export function MonthReflection({ owner, period }: { owner: string; period: stri
               type="button"
               disabled={saving || !text.trim()}
               onClick={save}
-              className="min-h-12 w-full rounded-full bg-[#194d42] px-4 py-2 text-sm font-bold sm:w-auto text-white disabled:opacity-60"
+              className="min-h-12 w-full rounded-full bg-[#194d42] px-4 py-2 text-sm font-semibold sm:w-auto text-white disabled:opacity-60"
             >
               {saving ? "Guardando…" : "Guardar reflexión en el diario"}
             </button>

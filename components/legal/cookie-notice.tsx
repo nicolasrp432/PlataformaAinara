@@ -48,7 +48,7 @@ export function CookieNotice() {
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="mitra-notice pointer-events-none fixed inset-x-0 bottom-0 z-50 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-6"
         >
-          <div className="pointer-events-auto relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-[#123F39]/15 bg-[#FFFDF9]/95 shadow-[0_22px_54px_-16px_rgba(14,46,42,0.28)] backdrop-blur-xl">
+          <div className="pointer-events-auto relative mx-auto max-w-2xl overflow-hidden rounded-2xl border border-[#193f38]/15 bg-[#FFFDF9]/95 shadow-[0_22px_54px_-16px_rgba(14,46,42,0.28)] backdrop-blur-xl">
             <div
               aria-hidden="true"
               className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#E8C544]/85 to-transparent"
@@ -64,14 +64,14 @@ export function CookieNotice() {
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A5F0C]">
+                  <p className="text-sm font-semibold text-[#7A5F0C]">
                     Privacidad y sesión
                   </p>
-                  <p className="text-sm leading-relaxed text-[#123F39]">
+                  <p className="text-sm leading-relaxed text-[#193f38]">
                     Solo usamos cookies técnicas esenciales para tu sesión y acceso, sin rastreadores ni publicidad.{" "}
                     <Link
                       href="/cookies"
-                      className="font-semibold text-[#123F39] underline decoration-[#B8902E]/70 underline-offset-4 transition-colors hover:text-[#236C58]"
+                      className="font-semibold text-[#193f38] underline decoration-[#B8902E]/70 underline-offset-4 transition-colors hover:text-[#236C58]"
                     >
                       Política de cookies
                     </Link>
@@ -84,7 +84,7 @@ export function CookieNotice() {
                 <button
                   type="button"
                   onClick={dismiss}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#123F39] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#236C58] sm:w-auto cursor-pointer"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#193f38] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#236C58] sm:w-auto cursor-pointer"
                 >
                   Entendido
                 </button>
@@ -92,7 +92,7 @@ export function CookieNotice() {
                   type="button"
                   onClick={dismiss}
                   aria-label="Cerrar aviso"
-                  className="absolute right-3.5 top-3.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#4D5E57] transition-colors hover:bg-[#123F39]/8 hover:text-[#123F39] sm:static cursor-pointer"
+                  className="absolute right-3.5 top-3.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#4D5E57] transition-colors hover:bg-[#193f38]/8 hover:text-[#193f38] sm:static cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>

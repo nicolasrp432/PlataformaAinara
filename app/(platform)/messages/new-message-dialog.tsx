@@ -102,7 +102,7 @@ export function NewMessageDialog({ currentUserId }: { currentUserId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="min-h-11 gap-2 rounded-full bg-[#ffdc68] shadow-none">
+        <Button size="sm" className="min-h-11 gap-2 rounded-full bg-[#f6d25c] shadow-none">
           <PenSquare className="h-3.5 w-3.5" />
           Nuevo mensaje
         </Button>

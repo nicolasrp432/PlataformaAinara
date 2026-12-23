@@ -224,7 +224,7 @@ export function EntryEditor({
               <p className="truncate text-xs font-medium capitalize text-muted-foreground">
                 {dateLabel}
               </p>
-              <p className="text-base font-bold text-foreground">
+              <p className="text-base font-semibold text-foreground">
                 {MOOD_LABELS[entry.mood] ?? entry.mood}
               </p>
             </div>
@@ -270,7 +270,7 @@ export function EntryEditor({
             <div className="space-y-2.5">
               {savedParts.priority && (
                 <div className="rounded-2xl border border-border/35 bg-card p-4">
-                  <p className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-primary-strong">
+                  <p className="flex items-center gap-1.5 text-sm font-semiboldr text-primary-strong">
                     <Target className="h-3.5 w-3.5" />
                     Prioridad de hoy
                   </p>
@@ -281,7 +281,7 @@ export function EntryEditor({
               )}
               {savedParts.gratitude && (
                 <div className="rounded-2xl border border-border/35 bg-card p-4">
-                  <p className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-primary-strong">
+                  <p className="flex items-center gap-1.5 text-sm font-semiboldr text-primary-strong">
                     <Heart className="h-3.5 w-3.5" />
                     Agradezco
                   </p>
@@ -292,7 +292,7 @@ export function EntryEditor({
               )}
               {savedParts.note && (
                 <div className="rounded-2xl border border-border/35 bg-card p-4">
-                  <p className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="flex items-center gap-1.5 text-sm font-semiboldr text-muted-foreground">
                     <Feather className="h-3.5 w-3.5" />
                     Nota personal
                   </p>
@@ -331,7 +331,7 @@ export function EntryEditor({
                 </DialogHeader>
                 <textarea
                   rows={6}
-                  className="w-full rounded-xl border border-border p-3 text-base"
+                  className="w-full rounded-xl border border-input/60 p-3 text-base"
                   aria-label="Texto para Comunidad"
                   value={sharePreview ?? ""}
                   onChange={event => setSharePreview(event.target.value)}

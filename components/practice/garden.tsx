@@ -28,7 +28,7 @@ export function GardenBadges({ progress }: { progress: SkillProgress[] }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={subheading}>Distintivos privados</h2>
-        <span className="flex items-center gap-1.5 text-sm font-bold">
+        <span className="flex items-center gap-1.5 text-sm font-semibold">
           <LockKeyhole size={15} aria-hidden /> {badges.filter((item) => item.earned).length} de{" "}
           {badges.length}
         </span>
@@ -41,7 +41,7 @@ export function GardenBadges({ progress }: { progress: SkillProgress[] }) {
               <span
                 className={`relative grid size-12 shrink-0 place-items-center rounded-full ${
                   earned
-                    ? "bg-[#ffda64] shadow-sm ring-2 ring-white"
+                    ? "bg-[#f6d25c] shadow-sm ring-2 ring-white"
                     : "border border-dashed border-[#786992] bg-white/70"
                 }`}
               >
@@ -141,7 +141,7 @@ export function GardenPlant({
       </ul>
       <div className="grow space-y-2">
         {attempts > 0 && (
-          <p className="text-sm font-bold">
+          <p className="text-sm font-semibold">
             {attempts} {attempts === 1 ? "ensayo" : "ensayos"} · {tried}{" "}
             {tried === 1 ? "intento real" : "intentos reales"}
           </p>

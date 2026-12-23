@@ -163,7 +163,7 @@ function StatCard({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-2xl font-semibold">{value}</div>
         {description && (
           <p className="mt-1 text-xs text-muted-foreground">{description}</p>
         )}
@@ -187,7 +187,7 @@ async function AnalyticsContent() {
     <div className="space-y-8">
       {/* Users section */}
       <div>
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="mb-4 text-sm font-semiboldr text-muted-foreground">
           Usuarios
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -221,7 +221,7 @@ async function AnalyticsContent() {
 
       {/* Content section */}
       <div>
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="mb-4 text-sm font-semiboldr text-muted-foreground">
           Contenido
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -249,7 +249,7 @@ async function AnalyticsContent() {
 
       {/* Engagement section */}
       <div>
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="mb-4 text-sm font-semiboldr text-muted-foreground">
           Aprendizaje · Histórico
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -355,7 +355,7 @@ export default function AdminAnalyticsPage() {
   return (
     <div className="space-y-8">
       <header className="ainara-page-header">
-        <p className="ainara-eyebrow">ACTIVIDAD / APRENDIZAJE</p>
+        <p className="ainara-eyebrow">Actividad y aprendizaje</p>
         <h1>Una mirada a lo que sucede.</h1>
         <p>Usuarios, inscripciones y progreso registrado en la plataforma.</p>
       </header>

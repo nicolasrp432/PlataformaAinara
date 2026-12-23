@@ -143,7 +143,7 @@ export function ReflectionCalendar({
         {WEEKDAYS.map((d, i) => (
           <span
             key={`${d}-${i}`}
-            className="pb-1 text-center text-2xs font-medium uppercase tracking-wide text-muted-foreground/60"
+            className="pb-1 text-center text-sm font-medium text-muted-foreground/60"
           >
             {d}
           </span>
@@ -194,7 +194,7 @@ export function ReflectionCalendar({
               <span
                 className={cn(
                   "text-3xs leading-none",
-                  isToday ? "font-bold text-primary-strong" : "text-muted-foreground"
+                  isToday ? "font-semibold text-primary-strong" : "text-muted-foreground"
                 )}
               >
                 {dayNum}

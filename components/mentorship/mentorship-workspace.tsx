@@ -221,7 +221,7 @@ function RequestEditor({
         <select
           value={request.status}
           disabled={pending}
-          className="rounded-lg border border-border bg-background p-2"
+          className="rounded-lg border border-input/60 bg-background p-2"
           onChange={(event) => {
             const status = event.target.value;
             startTransition(async () => {

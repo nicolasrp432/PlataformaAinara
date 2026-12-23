@@ -132,7 +132,7 @@ export function NatalChartSection({
         </div>}
         {withoutTime || needsTime ? <>
           <div className="space-y-2 rounded-2xl bg-[#dfeee0] p-4 text-forest" role="status">
-            <h3 className="font-serif text-xl">Explorar sin hora</h3>
+            <h3 className="font-display text-xl">Explorar sin hora</h3>
             <p className="text-sm">Sin una hora precisa, algunas posiciones pueden variar a lo largo del día. Aquí puedes usar las preguntas como símbolos, sin calcular posiciones, ascendente ni casas. No se envían datos al servicio de cálculo.</p>
             {chart && <p className="text-sm">Tu carta guardada se conserva. Esta opción solo cambia lo que ves ahora.</p>}
           </div>
@@ -147,7 +147,7 @@ export function NatalChartSection({
           </div>
           <div className="space-y-2 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-lg font-bold text-foreground">{sunSign ? `Signo solar${sun ? "" : " estimado"} · ${sunSign}` : "Tu carta personal"}</h3>
+              <h3 className="text-lg font-semibold text-foreground">{sunSign ? `Signo solar${sun ? "" : " estimado"} · ${sunSign}` : "Tu carta personal"}</h3>
               {element && (
                 <Badge variant="outline" className="border-primary/20 text-primary-strong text-xs">
                   {element}
@@ -204,7 +204,7 @@ export function NatalChartSection({
 
                 {/* Planetas */}
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-2">
+                  <p className="text-sm font-mediumr text-muted-foreground mb-2">
                     Posiciones planetarias
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -312,7 +312,7 @@ function AngleBox({
   return (
     <div className="rounded-lg border border-border/40 bg-background/40 px-4 py-3">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-2xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
+        <span className="text-sm font-mediumr text-muted-foreground">{label}</span>
         <span className="text-lg text-primary-strong leading-none">{getSignSymbol(sign)}</span>
       </div>
       <p className="text-sm font-semibold text-foreground">{sign ?? "—"}</p>

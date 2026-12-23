@@ -279,7 +279,7 @@ export function ConversationsInbox({
                     </AvatarFallback>
                   </Avatar>
                   {conv.unreadCount > 0 && (
-                    <span aria-label={`${conv.unreadCount} mensajes sin leer`} className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground shadow-xs ring-2 ring-background">
+                    <span aria-label={`${conv.unreadCount} mensajes sin leer`} className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground shadow-xs ring-2 ring-background">
                       {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
                     </span>
                   )}
@@ -292,7 +292,7 @@ export function ConversationsInbox({
                       className={cn(
                         "text-sm truncate leading-tight",
                         isSelected || conv.unreadCount > 0
-                          ? "font-bold text-foreground"
+                          ? "font-semibold text-foreground"
                           : "font-semibold text-foreground/90"
                       )}
                     >

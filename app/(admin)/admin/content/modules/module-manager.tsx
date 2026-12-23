@@ -13,7 +13,7 @@ export function ModuleManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Módulos y lecciones</h1>
+        <h1 className="text-3xl">Módulos y lecciones</h1>
         <p className="mt-2 text-muted-foreground">
           Selecciona una formación para organizar su recorrido.
         </p>

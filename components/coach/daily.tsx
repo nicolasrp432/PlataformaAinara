@@ -12,9 +12,9 @@ import {
 import { skills, type Skill } from "@/lib/practice"
 
 const control =
-  "min-h-11 rounded-full bg-white px-4 py-2 text-sm font-bold ring-1 ring-[#194d42]/20 hover:bg-[#ffedaa] disabled:opacity-60"
+  "min-h-11 rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-[#194d42]/20 hover:bg-[#ffedaa] disabled:opacity-60"
 const primary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#194d42] px-5 py-3 font-semibold text-white hover:bg-[#236553] disabled:opacity-60"
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#194d42] px-5 py-3 font-semibold text-white hover:bg-[#236c58] disabled:opacity-60"
 type Change = Parameters<typeof changeChallenge>[1]
 
 export function DailyChallenge({
@@ -59,7 +59,7 @@ export function DailyChallenge({
   }
   return (
     <div className="space-y-4">
-      <p className="text-sm font-bold">
+      <p className="text-sm font-semibold">
         {skills[plan.skill].theme} · {plan.brief ? "Paso pequeño" : "Paso completo"}
       </p>
       <p className="text-lg leading-relaxed">{challengeText(plan)}</p>
@@ -86,7 +86,7 @@ export function DailyChallenge({
       ) : (
         <>
           {review && (
-            <p role="status" className="flex items-center gap-2 text-sm font-bold">
+            <p role="status" className="flex items-center gap-2 text-sm font-semibold">
               <Check size={18} aria-hidden />
               {outcomes[record.status]} · Respuesta guardada
             </p>
@@ -111,13 +111,13 @@ export function DailyChallenge({
             <>
               {(!review || editing) && (
                 <fieldset disabled={pending} className="min-w-0 space-y-3">
-                  <legend className="font-bold">¿Cómo te fue fuera de Mitra?</legend>
+                  <legend className="font-semibold">¿Cómo te fue fuera de Mitra?</legend>
                   <div className="flex flex-wrap gap-2">
                     {(["tried", "difficult", "skipped"] as ChallengeStatus[]).map((status) => (
                       <button
                         key={status}
                         aria-pressed={status === record.status}
-                        className={control + " aria-pressed:bg-[#ffdc68]"}
+                        className={control + " aria-pressed:bg-[#f6d25c]"}
                         onClick={() => submit({ op: "update", version: record, status })}
                       >
                         {outcomes[status]}
@@ -129,7 +129,7 @@ export function DailyChallenge({
               <div className="flex flex-wrap items-center gap-x-4 text-sm">
                 {review && (
                   <button
-                    className="min-h-11 font-bold underline"
+                    className="min-h-11 font-semibold underline"
                     disabled={pending}
                     onClick={() => edit(!editing)}
                   >

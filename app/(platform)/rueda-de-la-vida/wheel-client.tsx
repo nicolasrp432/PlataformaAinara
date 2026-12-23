@@ -1,5 +1,6 @@
 "use client"
 
+import { WhyVideo } from "@/components/video/why-video"
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react"
 import Link from "next/link"
 import {
@@ -244,6 +245,7 @@ export function LifeWheelClient({
             <p className="mt-1.5 text-sm text-muted-foreground">
               Valora 8 áreas del 1 al 10 y elige un paso para esta semana.
             </p>
+            <WhyVideo id="rueda" />
           </div>
         </div>
 
@@ -342,7 +344,7 @@ export function LifeWheelClient({
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-foreground">{area.label}</p>
-                    <p className="text-xs font-bold tabular-nums text-foreground">
+                    <p className="text-xs font-semibold tabular-nums text-foreground">
                       {baseline.scores[area.key]} → {latest.scores[area.key]}
                       <span className="ml-1 text-[11px] font-normal text-muted-foreground">
                         ({scoreChange(latest.scores[area.key], baseline.scores[area.key])})
@@ -369,7 +371,7 @@ export function LifeWheelClient({
           aria-label="Tu mapa actual"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-sm font-semiboldr text-muted-foreground">
               Tu mapa en vivo
             </span>
             {complete && (
@@ -414,7 +416,7 @@ export function LifeWheelClient({
 
           {highlights && (
             <div className="space-y-2 rounded-2xl border border-hairline bg-secondary p-4 text-sm text-forest">
-              <p className="font-bold">Al observar tu rueda</p>
+              <p className="font-semibold">Al observar tu rueda</p>
               {highlights.lowest.length === LIFE_AREAS.length ? (
                 <p>Has dado la misma puntuación a todas las áreas. ¿Cuál te gustaría cuidar primero?</p>
               ) : (
@@ -524,7 +526,7 @@ export function LifeWheelClient({
                       aria-pressed={isCurrent}
                       onClick={() => update(active.key, num)}
                       className={cn(
-                        "flex min-h-11 items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-all active:scale-95",
+                        "flex min-h-11 items-center justify-center rounded-xl border text-sm font-semibold tabular-nums transition-all active:scale-95",
                         isCurrent
                           ? "border-primary-strong bg-primary text-primary-foreground shadow-xs"
                           : "border-border/35 bg-card text-foreground hover:border-primary/60 hover:bg-primary/10"
@@ -660,7 +662,7 @@ export function LifeWheelClient({
                       type="button"
                       disabled={pending || customDraft}
                       onClick={() => writeStep(plan.step)}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#ffdc68] px-3 text-sm font-semibold text-forest hover:bg-[#ffce37] disabled:opacity-60"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#f6d25c] px-3 text-sm font-semibold text-forest hover:bg-[#f6d25c] disabled:opacity-60"
                     >
                       <Sparkles size={14} aria-hidden /> Usar sugerencia
                     </button>

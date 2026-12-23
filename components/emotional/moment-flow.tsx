@@ -35,9 +35,9 @@ const points = [
   [101, 243],
 ]
 const primary =
-  "flex w-full min-h-12 items-center justify-center gap-2 rounded-full bg-[#ffdc68] px-4 py-3 font-bold text-forest hover:bg-[#ffce37] disabled:opacity-60"
+  "flex w-full min-h-12 items-center justify-center gap-2 rounded-full bg-[#f6d25c] px-4 py-3 font-semibold text-forest hover:bg-[#f6d25c] disabled:opacity-60"
 const moodTints = [
-  "bg-[#eaf4e9]",
+  "bg-[#dfeee0]",
   "bg-[#fff3ce]",
   "bg-[#ffebe9]",
   "bg-[#e9f2fc]",
@@ -171,7 +171,7 @@ export function MomentFlow({
       className={
         step
           ? "scroll-mt-32 font-display text-2xl text-forest outline-none sm:text-3xl"
-          : "scroll-mt-24 text-lg font-bold text-forest outline-none sm:text-xl"
+          : "scroll-mt-24 text-lg font-semibold text-forest outline-none sm:text-xl"
       }
     >
       {quick && step === 3 ? "¿Quieres añadir algo?" : titles[step]}
@@ -246,7 +246,7 @@ export function MomentFlow({
               {skills[skill].title} · {skills[skill].minutes} min <ArrowRight size={17} />
             </Link>
           )}
-          <div className="flex flex-wrap justify-between gap-3 font-bold">
+          <div className="flex flex-wrap justify-between gap-3 font-semibold">
             <a className="py-3 underline" href="/reflexion#momentos">
               Ver mi diario
             </a>
@@ -257,7 +257,7 @@ export function MomentFlow({
         </div>
       ) : (
         <fieldset disabled={pending} className={panel + " min-w-0"}>
-          <div className="flex flex-wrap items-center justify-between text-sm font-bold">
+          <div className="flex flex-wrap items-center justify-between text-sm font-semibold">
             <button
               type="button"
               className="flex min-h-11 items-center gap-1"
@@ -276,7 +276,7 @@ export function MomentFlow({
                 <span
                   key={n}
                   className={
-                    "h-1 grow rounded-full " + (n <= step ? "bg-[#337765]" : "bg-[#e3ece7]")
+                    "h-1 grow rounded-full " + (n <= step ? "bg-[#236c58]" : "bg-[#e3ece7]")
                   }
                 />
               ))}
@@ -294,7 +294,7 @@ export function MomentFlow({
                   height={78}
                   className="mix-blend-multiply"
                 />
-                <p className="font-bold">{moods[mood]}</p>
+                <p className="font-semibold">{moods[mood]}</p>
               </div>
               <Choices
                 items={nuances[mood]}

@@ -49,7 +49,7 @@ export function TestimonialUploadForm() {
     return (
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-6">
         <CheckCircle2 className="mb-3 h-7 w-7 text-emerald-600" />
-        <h2 className="font-semibold">Testimonio guardado para revisión</h2>
+        <h2 className="">Testimonio guardado para revisión</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           No se publicará automáticamente. Solicita revisión jurídica antes de aprobarlo,
           especialmente si menciona salud mental, diagnósticos, tratamientos o resultados personales.

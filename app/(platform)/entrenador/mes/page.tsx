@@ -23,9 +23,9 @@ import { MonthReflection } from "@/components/monthly/month-reflection"
 
 export const metadata = { title: "Mi revisión mensual", robots: { index: false, follow: false } }
 const move =
-  "inline-flex min-h-11 px-2.5 items-center justify-center gap-1 rounded-full bg-white text-xs font-bold hover:bg-[#ffdc68] sm:px-4 sm:text-sm"
+  "inline-flex min-h-11 px-2.5 items-center justify-center gap-1 rounded-full bg-white text-xs font-semibold hover:bg-[#f6d25c] sm:px-4 sm:text-sm"
 const link =
-  "inline-flex min-h-11 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
+  "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
 const card =
   "min-w-0 scroll-mt-24 space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6"
 const date = (v: string) =>
@@ -42,7 +42,7 @@ export default async function Review({
   const data = await readMonth(user.id, range)
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-10 text-forest [overflow-wrap:anywhere]">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold dark:text-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold dark:text-foreground">
         <a href="/entrenador" className={link}>
           <ArrowLeft size={17} aria-hidden />
           Entrenador
@@ -55,7 +55,7 @@ export default async function Review({
       <header className="space-y-4 rounded-xl bg-gradient-to-br from-[#dceee6] to-[#e6f0eb] p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+            <p className="flex items-center gap-2 text-sm font-semiboldr">
               <CalendarDays size={16} aria-hidden /> {period} · UTC
             </p>
             <h1 className="mt-2 text-balance font-display text-2xl tracking-tight sm:text-4xl">
@@ -78,7 +78,7 @@ export default async function Review({
             {index > 1 && (
               <a
                 href={monthPath(0)}
-                className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-bold hover:bg-[#ffdc68]"
+                className="inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-semibold hover:bg-[#f6d25c]"
               >
                 Este mes
               </a>
@@ -196,7 +196,7 @@ function Balance(props: Props) {
                   {label}
                 </th>
                 <td>{b}</td>
-                <td className="font-bold">{a}</td>
+                <td className="font-semibold">{a}</td>
               </tr>
             ))}
           </tbody>
@@ -257,7 +257,7 @@ function Details(props: Props) {
                 ))}
               </ul>
               {situation || body || repeatedNeed ? (
-                <div className="space-y-2 rounded-2xl bg-[#eee8fa] p-4 text-sm">
+                <div className="space-y-2 rounded-2xl bg-[#eee9f9] p-4 text-sm">
                   {situation && (
                     <p>
                       Elegiste «{situation.left}» junto con «{situation.right}» en {situation.count}{" "}
@@ -330,7 +330,7 @@ function Details(props: Props) {
             <p>No hay ensayos guardados para este mes.</p>
           )}
           <div className="space-y-2 rounded-2xl bg-[#fff0ce] p-4 text-sm">
-            <h3 className="font-bold">Retos cotidianos</h3>
+            <h3 className="font-semibold">Retos cotidianos</h3>
             <p>
               Intentados · {attempts}. Incluimos las veces que te costó probarlos (
               {status.difficult}).

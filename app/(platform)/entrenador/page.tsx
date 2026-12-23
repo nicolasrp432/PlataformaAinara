@@ -1,3 +1,4 @@
+import { WhyVideo } from "@/components/video/why-video"
 import Image from "next/image"
 import {
   ArrowRight,
@@ -28,7 +29,7 @@ import { PracticeShortcuts } from "@/components/practice/shortcuts"
 export const metadata = { title: "Entrenador emocional", robots: { index: false, follow: false } }
 const box = "min-w-0 space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6"
 const link =
-  "inline-flex min-h-11 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
+  "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
 async function previous(owner: string, day: string, offset: number) {
   const db = await createClient()
   const { data, error } = await db
@@ -65,7 +66,7 @@ export default async function CoachPage({
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-8 sm:space-y-5 text-forest [overflow-wrap:anywhere]">
       <header className="space-y-2 dark:text-foreground">
-        <div className="flex items-center justify-between gap-2 text-sm font-bold">
+        <div className="flex items-center justify-between gap-2 text-sm font-semibold">
           <a
             className="inline-flex min-h-11 items-center gap-2 hover:underline"
             href="/acompanamiento"
@@ -81,6 +82,7 @@ export default async function CoachPage({
         <h1 className="pb-2 font-display text-[clamp(1.45rem,7vw,2rem)] tracking-tight sm:text-4xl">
           Entrenador emocional
         </h1>
+        <WhyVideo id="entrenador" className="-mt-3" />
         <PracticeShortcuts
           name="Entrenador"
           items={[
@@ -115,7 +117,7 @@ export default async function CoachPage({
       )}
       <section
         id="sesion"
-        className="relative isolate scroll-mt-24 overflow-hidden rounded-xl bg-[#fff1d5]"
+        className="relative isolate scroll-mt-24 overflow-hidden rounded-xl bg-[#fff0ce]"
       >
         <div className="absolute right-0 top-0 -z-10 h-24 w-[47%] md:h-full md:w-[46%]">
           <Image
@@ -126,11 +128,11 @@ export default async function CoachPage({
             sizes="(max-width: 767px) 52vw, 460px"
             className="object-cover object-[72%_center]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#fff1d5] via-[#fff1d5]/40 to-transparent md:via-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#fff1d5] via-[#fff1d5]/45 to-transparent md:hidden" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#fff0ce] via-[#fff0ce]/40 to-transparent md:via-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#fff0ce] via-[#fff0ce]/45 to-transparent md:hidden" />
         </div>
         <div className="space-y-3 p-4 sm:p-6 md:w-[60%] lg:p-7">
-          <div className="flex max-w-[60%] items-center gap-2 text-xs font-bold uppercase tracking-wider">
+          <div className="flex max-w-[60%] items-center gap-2 text-sm font-semiboldr">
             <Sun size={18} aria-hidden />
             {pace.label}
           </div>
@@ -148,7 +150,7 @@ export default async function CoachPage({
           )}
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-1 sm:justify-start">
             <a
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#194d42] px-4 py-3 text-center text-sm font-bold sm:w-auto text-white hover:bg-[#236553]"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#194d42] px-4 py-3 text-center text-sm font-semibold sm:w-auto text-white hover:bg-[#236c58]"
               href={exercise + (pace.brief ? "breve" : "completo")}
             >
               {pace.brief ? "Empezar ensayo breve" : "Ensayar con un obstáculo"}
@@ -214,9 +216,9 @@ export default async function CoachPage({
                         className={
                           "inline-flex aspect-square w-full max-w-10 items-center justify-center rounded-full " +
                           (row?.status === "tried" || row?.status === "difficult"
-                            ? "bg-[#194d42] font-bold text-white"
+                            ? "bg-[#194d42] font-semibold text-white"
                             : row
-                              ? "bg-[#ffdc68]"
+                              ? "bg-[#f6d25c]"
                               : "bg-[#f5f1e7]")
                         }
                       >
@@ -238,12 +240,12 @@ export default async function CoachPage({
                   Lo probé o me costó
                 </li>
                 <li className="inline-flex items-center gap-2">
-                  <span className="size-2.5 rounded-full bg-[#ffdc68]" aria-hidden />
+                  <span className="size-2.5 rounded-full bg-[#f6d25c]" aria-hidden />
                   Pendiente o sin ocasión
                 </li>
               </ul>
             )}
-            <h3 className="font-bold">Retos anteriores</h3>
+            <h3 className="font-semibold">Retos anteriores</h3>
             {past === null ? (
               <p>No se pudo consultar el historial.</p>
             ) : past.length ? (
@@ -268,7 +270,7 @@ export default async function CoachPage({
           </section>
         </div>
         <div className="min-w-0 space-y-5">
-          <section className="space-y-3 rounded-xl bg-[#eee8fa] p-5 sm:p-6">
+          <section className="space-y-3 rounded-xl bg-[#eee9f9] p-5 sm:p-6">
             <h2 className="flex items-center gap-2 font-display text-2xl sm:text-3xl">
               <CalendarDays size={23} aria-hidden />
               Mi mes de {month}

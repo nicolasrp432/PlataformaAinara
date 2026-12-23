@@ -210,7 +210,7 @@ export function PracticeSession({
         {Array.from({ length: total + 1 }, (_, index) => (
           <span
             key={index}
-            className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-[#32745c]" : "bg-[#d6e0d6]"}`}
+            className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-[#236c58]" : "bg-[#d6e0d6]"}`}
           />
         ))}
       </div>
@@ -220,7 +220,7 @@ export function PracticeSession({
             {title}
           </h1>
           {challenge && step === 0 && (
-            <div className="space-y-2 rounded-2xl bg-[#fff0bf] p-4">
+            <div className="space-y-2 rounded-2xl bg-[#fff0ce] p-4">
               <p className={eyebrow}>Reto opcional</p>
               <p>{challenges[type]}</p>
               <p className="text-sm">Puedes ajustarlo al final o salir sin guardar.</p>
@@ -301,7 +301,7 @@ export function PracticeSession({
                 />
                 Preguntarme cómo me fue en Mitra a partir de mañana
               </label>
-              <p className="text-sm text-[#49695e]">
+              <p className="text-sm text-[#416857]">
                 <LockKeyhole className="mr-1 inline" aria-hidden size={15} /> Solo tú verás tu
                 intención y tu respuesta en el jardín.
               </p>
@@ -380,7 +380,7 @@ export function PracticeSession({
                     type="button"
                     key={answer}
                     aria-pressed={reply === i}
-                    className={`${secondary} w-full justify-start rounded-2xl px-4 py-3 text-left aria-pressed:border-[#225a4d] aria-pressed:bg-[#dfeee0]`}
+                    className={`${secondary} w-full justify-start rounded-2xl px-4 py-3 text-left aria-pressed:border-[#236c58] aria-pressed:bg-[#dfeee0]`}
                     onClick={() => setReply(i)}
                   >
                     {answer}
@@ -389,7 +389,7 @@ export function PracticeSession({
               </fieldset>
               <div role="status">
                 {reply !== -1 && (
-                  <p className="rounded-2xl bg-[#fff0bf] p-4">{scene.answers[reply][1]}</p>
+                  <p className="rounded-2xl bg-[#fff0ce] p-4">{scene.answers[reply][1]}</p>
                 )}
               </div>
               <button type="button" className={`${primary} w-full`} onClick={next}>

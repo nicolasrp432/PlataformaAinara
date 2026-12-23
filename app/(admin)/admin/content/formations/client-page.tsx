@@ -100,7 +100,7 @@ export default function FormationsClientPage({ initialData }: { initialData: For
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/30 pb-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Formaciones</h1>
+          <h1 className="text-3xl tracking-tight">Formaciones</h1>
           <p className="text-muted-foreground text-sm">Gestiona las formaciones de la plataforma</p>
         </div>
         <Button
@@ -171,7 +171,7 @@ export default function FormationsClientPage({ initialData }: { initialData: For
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="font-semibold">
+                            <h2 className="">
                               <Link
                                 className="hover:underline"
                                 href={`/admin/content/formations/${formation.id}`}

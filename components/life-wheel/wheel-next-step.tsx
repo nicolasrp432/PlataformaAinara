@@ -49,7 +49,7 @@ export function WheelNextStep({
           </label>
           <div className="space-y-2" aria-live="polite">
             <p className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#fffdf9] px-3 py-1 font-bold">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#fffdf9] px-3 py-1 font-semibold">
                 <AreaIcon area={area} size={16} /> {entry.scores[area]}/10
               </span>
               {baseline && baseline.id !== entry.id && (
@@ -64,7 +64,7 @@ export function WheelNextStep({
         </div>
         <div className="flex min-w-0 flex-col gap-3 rounded-2xl bg-[#fffdf9] p-4">
           <div className="grow space-y-2" aria-live="polite">
-            <p className="text-sm font-bold">
+            <p className="text-sm font-semibold">
               {area === entry.focus ? "Mi paso guardado" : "Una idea"} · {selected.label}
             </p>
             <p className="whitespace-pre-wrap">{area === entry.focus ? entry.intention : plan.step}</p>
@@ -72,7 +72,7 @@ export function WheelNextStep({
           </div>
           <a
             href={wheelGoalHref(area)}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ffdc68] px-3 text-center font-bold hover:bg-[#ffce37]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f6d25c] px-3 text-center font-semibold hover:bg-[#f6d25c]"
           >
             Preparar mi objetivo <ArrowRight className="shrink-0" size={17} aria-hidden />
           </a>

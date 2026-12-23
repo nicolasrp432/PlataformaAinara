@@ -103,7 +103,7 @@ export function FormationDetail({
           {nextLesson ? (
             <div className="space-y-4">
               <p className="font-medium">
-                <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.12em] text-primary-soft">
+                <span className="mb-1 block text-sm font-semibold text-primary-soft">
                   {nextLesson.position > 0 ? "En curso" : "Siguiente clase"}
                 </span>
                 {nextLesson.title}

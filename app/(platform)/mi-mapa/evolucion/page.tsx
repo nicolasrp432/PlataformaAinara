@@ -28,7 +28,7 @@ import { WeekReflection } from "@/components/profile/week-reflection"
 
 export const metadata = { title: "Mi evolución", robots: { index: false, follow: false } }
 const move =
-  "inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-[#fffdf9] px-3 text-sm font-semibold text-forest hover:bg-[#ffdc68]"
+  "inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-[#fffdf9] px-3 text-sm font-semibold text-forest hover:bg-[#f6d25c]"
 export default async function Evolution({
   searchParams,
 }: {
@@ -63,7 +63,7 @@ export default async function Evolution({
       <header className="space-y-3 rounded-3xl bg-[#dfeee0] p-4 sm:space-y-5 sm:p-7">
         <div className="grid items-center gap-2 sm:gap-4 md:grid-cols-[1fr_auto]">
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-[.15em]">
+            <p className="text-sm font-semibold">
               {index ? "Historial" : "Últimos 7 días"} · UTC
             </p>
             <h1 className="font-display text-4xl sm:text-5xl">Mi evolución</h1>

@@ -41,7 +41,7 @@ const buttonVariants = cva(
         // El texto usa el oro oscuro: el de marca sobre marfil daba
         // 1.30:1. El borde sí puede llevar el oro claro.
         outline:
-          "border border-border bg-transparent text-primary-strong hover:bg-secondary hover:border-primary/50",
+          "border border-input/60 bg-transparent text-primary-strong hover:bg-secondary hover:border-primary/50",
 
         // Gray secondary
         secondary:

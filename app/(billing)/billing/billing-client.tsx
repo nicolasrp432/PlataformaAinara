@@ -72,7 +72,7 @@ export function BillingClient({
         Volver a {canReturn && destinations[section] ? destination : "mi espacio"}
       </Link>
       <header className="max-w-2xl space-y-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary-strong">Mitra · Acceso y pagos</p>
+        <p className="text-sm font-semiboldst text-primary-strong">Mitra · Acceso y pagos</p>
         <h1 className="text-balance font-display text-3xl tracking-tight sm:text-4xl">
           {reason && !included && !unavailable && !hasLifetimeAccess && !active
             ? `Elige cómo acceder a ${destination}`

@@ -35,7 +35,7 @@ export function LegalDoc({
       )}
     >
       <header className="mb-8">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-display text-3xl tracking-tight text-foreground sm:text-4xl">
           {title}
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">

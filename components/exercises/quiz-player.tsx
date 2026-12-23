@@ -245,7 +245,7 @@ export function QuizPlayer({
             >
               Cuestionario
             </Badge>
-            <h2 className="text-xl font-semibold text-foreground">
+            <h2 className="text-xl text-foreground">
               {quiz.title}
             </h2>
           </div>
@@ -263,7 +263,7 @@ export function QuizPlayer({
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <Card className="mitra-surface shadow-none text-center p-3 sm:p-4">
-            <p className="text-xl sm:text-2xl font-bold text-foreground">
+            <p className="text-xl sm:text-2xl font-semibold text-foreground">
               {quiz.questions.length}
             </p>
             <p className="text-2xs sm:text-xs text-muted-foreground mt-1 leading-tight">
@@ -271,7 +271,7 @@ export function QuizPlayer({
             </p>
           </Card>
           <Card className="mitra-surface shadow-none text-center p-3 sm:p-4">
-            <p className="text-xl sm:text-2xl font-bold text-foreground">
+            <p className="text-xl sm:text-2xl font-semibold text-foreground">
               {quiz.passing_score}%
             </p>
             <p className="text-2xs sm:text-xs text-muted-foreground mt-1 leading-tight">
@@ -279,7 +279,7 @@ export function QuizPlayer({
             </p>
           </Card>
           <Card className="mitra-surface shadow-none text-center p-3 sm:p-4">
-            <p className="text-xl sm:text-2xl font-bold text-primary">
+            <p className="text-xl sm:text-2xl font-semibold text-primary">
               {bestScore !== null ? `${bestScore}%` : "—"}
             </p>
             <p className="text-2xs sm:text-xs text-muted-foreground mt-1 leading-tight">
@@ -388,7 +388,7 @@ export function QuizPlayer({
               <XCircle className="h-10 w-10 text-destructive/70" />
             )}
           </div>
-          <p className="text-4xl font-bold text-foreground">{result.score}%</p>
+          <p className="text-4xl font-semibold text-foreground">{result.score}%</p>
           <p
             className={cn(
               "text-sm font-medium mt-1",

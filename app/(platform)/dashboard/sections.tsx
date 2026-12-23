@@ -71,7 +71,7 @@ export async function ContinueLearningSection({ userId }: { userId: string }) {
     >
       <div className="space-y-4 p-5 sm:p-6">
         <div>
-          <p className="mitra-eyebrow mb-2">{classesStarted ? "CONTINÚA TU CURSO" : "PARA EMPEZAR"}</p>
+          <p className="mitra-eyebrow mb-2">{classesStarted ? "Continúa tu curso" : "Para empezar"}</p>
           <h2 className="font-display text-2xl font-medium leading-tight text-forest">{lesson.title}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {course.title} · Clase {lesson.number} de {course.lessonsCount}
@@ -133,7 +133,7 @@ export async function PracticeCards({ userId }: { userId: string }) {
         className="flex flex-col items-start rounded-3xl bg-card p-5 sm:p-6"
       >
         <p className="ainara-eyebrow">
-          <NotebookPen size={17} aria-hidden /> DIARIO PRIVADO
+          <NotebookPen size={17} aria-hidden /> Diario privado
         </p>
         <h2 className="font-display text-2xl text-forest">
           {journal.data ? "Ya escribiste hoy" : "¿Qué quieres recordar de hoy?"}
@@ -154,7 +154,7 @@ export async function PracticeCards({ userId }: { userId: string }) {
         className="flex flex-col items-start rounded-3xl bg-[#fff3d4] p-5 sm:p-6"
       >
         <p className="ainara-eyebrow">
-          <Compass size={17} aria-hidden /> RUEDA DE LA VIDA
+          <Compass size={17} aria-hidden /> Rueda de la vida
         </p>
         <h2 className="font-display text-2xl text-forest">
           {area ? `Tu foco actual · ${area.label}` : "¿Dónde estás hoy?"}
@@ -262,9 +262,9 @@ export async function QuickActions({ userId }: { userId: string }) {
           <Link
             key={href}
             href={!full ? `/billing?reason=access&from=${encodeURIComponent(href)}` : href}
-            className="flex min-h-14 flex-col items-start gap-2 rounded-2xl bg-card p-3.5 text-sm font-semibold text-forest hover:bg-[#eaf4e9] sm:flex-row sm:items-center sm:gap-3"
+            className="flex min-h-14 flex-col items-start gap-2 rounded-2xl bg-card p-3.5 text-sm font-semibold text-forest hover:bg-[#dfeee0] sm:flex-row sm:items-center sm:gap-3"
           >
-            <Icon className="size-5 shrink-0 text-[#337765]" aria-hidden />
+            <Icon className="size-5 shrink-0 text-[#236c58]" aria-hidden />
             <span>
               {label}
               {!full && (

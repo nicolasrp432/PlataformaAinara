@@ -138,14 +138,14 @@ export function Itinerary({
   }
   return (
     <>
-      <header className="space-y-2 rounded-xl bg-gradient-to-br from-[#e2f1e7] to-[#f7f4df] p-5 sm:p-6">
-        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+      <header className="space-y-2 rounded-xl bg-gradient-to-br from-[#dfeee0] to-[#f7f4df] p-5 sm:p-6">
+        <p className="flex items-center gap-2 text-sm font-semiboldr">
           <Route size={17} /> Entrenamiento personal
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <h1 className="font-display text-3xl tracking-tight sm:text-4xl">Mi itinerario</h1>
           <a
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-bold hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"
             href="/acompanamiento#objetivo"
           >
             Revisar mi objetivo semanal <ArrowRight size={16} aria-hidden />
@@ -202,10 +202,10 @@ export function Itinerary({
               />
             </fieldset>
             <div className="space-y-2 rounded-2xl bg-[#eee9f9] p-4">
-              <h3 className="font-bold">Una situación para ti</h3>
+              <h3 className="font-semibold">Una situación para ti</h3>
               <p>{rehearsal[skill][setting]}</p>
             </div>
-            <p className="text-sm text-[#486156]">
+            <p className="text-sm text-[#416857]">
               Guardar actualiza tu intención en Hoy. Tus ensayos anteriores se conservan. Solo tú
               verás estas elecciones.
             </p>
@@ -229,7 +229,7 @@ export function Itinerary({
               )}
             </button>
             {message && (
-              <p role="status" className="text-sm font-bold">
+              <p role="status" className="text-sm font-semibold">
                 {message}
               </p>
             )}
@@ -241,7 +241,7 @@ export function Itinerary({
           </section>
           <div className="space-y-4">
             <section className="space-y-4 rounded-xl bg-[#dfeee0] p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
                 <span>Tu siguiente paso</span>
                 <span className="inline-flex items-center gap-1">
                   <Clock3 size={15} />
@@ -257,7 +257,7 @@ export function Itinerary({
               )}
               <Link
                 href={href}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffdc68] px-4 py-3 text-center text-sm font-bold hover:bg-[#ffce37]"
+                className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#f6d25c] px-4 py-3 text-center text-sm font-semibold hover:bg-[#f6d25c]"
               >
                 {next.label}
                 <ArrowRight size={17} />
@@ -325,7 +325,7 @@ export function Itinerary({
                 )}
                 <Link
                   href={path.challenge}
-                  className="inline-flex min-h-11 items-center gap-2 font-bold underline"
+                  className="inline-flex min-h-11 items-center gap-2 font-semibold underline"
                 >
                   <Sprout size={17} /> Reto opcional
                 </Link>
@@ -333,7 +333,7 @@ export function Itinerary({
             )}
             {canShare && (
               <Link
-                className="flex min-h-14 items-center gap-3 rounded-2xl border bg-[#fffdf9] p-4 font-bold"
+                className="flex min-h-14 items-center gap-3 rounded-2xl border bg-[#fffdf9] p-4 font-semibold"
                 href={path.community}
               >
                 <MessagesSquare size={19} /> Círculo de {focus.theme.toLowerCase()}{" "}

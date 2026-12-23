@@ -99,7 +99,7 @@ export function CommentsClient({ initialComments }: { initialComments: Comment[]
                   <div className="flex md:flex-col items-center md:items-center gap-3 shrink-0 text-center md:w-32 min-w-0">
                     <Avatar className="h-10 w-10 border border-border">
                       <AvatarImage src={comment.profiles?.avatar_url ?? ""} className="object-cover" />
-                      <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                      <AvatarFallback className="bg-primary/10 text-primary font-semibold">
                         {authorName.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -107,7 +107,7 @@ export function CommentsClient({ initialComments }: { initialComments: Comment[]
                       <p className="font-semibold text-sm text-foreground truncate w-full" title={authorName}>
                         {authorName}
                       </p>
-                      <Badge variant="secondary" className="mt-1 bg-primary/15 text-primary-strong text-xs uppercase font-bold tracking-wider px-2 py-0">
+                      <Badge variant="secondary" className="mt-1 bg-primary/15 text-primary-strong text-sm font-semiboldr px-2 py-0">
                         {authorRole === "admin" ? "Admin" : authorRole === "mentor" ? "Mentor" : "Alumno"}
                       </Badge>
                     </div>

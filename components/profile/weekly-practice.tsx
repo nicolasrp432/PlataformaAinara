@@ -66,7 +66,7 @@ export function WeeklyPractice({
                   </th>
                   <td className="text-center text-base">{before[metric]}</td>
                   <td
-                    className={`bg-[#dfeee0] text-center text-base font-bold ${index === measures.length - 1 ? "rounded-b-xl" : ""}`}
+                    className={`bg-[#dfeee0] text-center text-base font-semibold ${index === measures.length - 1 ? "rounded-b-xl" : ""}`}
                   >
                     {week[metric]}
                   </td>

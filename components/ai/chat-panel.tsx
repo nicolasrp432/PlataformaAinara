@@ -217,8 +217,8 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
         <div className="absolute inset-y-0 left-0 w-1 bg-primary" aria-hidden="true" />
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 hidden sm:block text-[10px] font-bold uppercase tracking-[0.2em] text-primary-strong">Cuaderno de aprendizaje</p>
-            <h2 id="assistant-title" className="font-serif text-xl font-semibold tracking-tight text-foreground">Tu conversación</h2>
+            <p className="mb-1 hidden sm:block text-sm font-semibold text-primary-strong">Cuaderno de aprendizaje</p>
+            <h2 id="assistant-title" className="font-display text-xl tracking-tight text-foreground">Tu conversación</h2>
             <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
               <span className={cn("h-2 w-2 rounded-full", offline || lastError || historyError ? "bg-amber-600" : "bg-current")} aria-hidden="true" />
               <span>{statusText}</span>
@@ -258,12 +258,12 @@ export function ChatPanel({ lessonId, formationId, className }: ChatPanelProps) 
         {!offline && messages.length === 0 && !isRestoring && !historyError && (
           <div className="mx-auto max-w-2xl py-3 text-center">
             <Image src="/asistente-mitra-bienvenida.svg" width={160} height={160} priority alt="Ilustración de Mitra, un pequeño asistente no humano con forma redondeada y un libro abierto" className="mx-auto h-32 w-32 object-contain sm:h-40 sm:w-40" />
-            <p className="mt-2 font-serif text-2xl font-semibold text-foreground">Hola, estoy aquí para pensar contigo.</p>
+            <p className="mt-2 font-display text-2xl font-semibold text-foreground">Hola, estoy aquí para pensar contigo.</p>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">Soy Mitra, el asistente de aprendizaje. Puedo ayudarte a ordenar ideas, abrir preguntas y llevar esta formación a tu experiencia, a tu ritmo.</p>
             <div className="mt-7 grid gap-3 text-left sm:grid-cols-3" aria-label="Formas de empezar">
               {INTENTIONS.map(intention => (
                 <button key={intention.title} type="button" onClick={() => void sendMessage(intention.prompt)} className="group rounded-xl border border-border/80 bg-card p-4 text-left shadow-xs outline-none transition-[border-color,background-color,transform] hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">{intention.eyebrow}</span>
+                  <span className="text-sm font-semiboldr text-primary">{intention.eyebrow}</span>
                   <span className="mt-2 flex items-center justify-between gap-2 text-sm font-semibold text-foreground">{intention.title}<ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" /></span>
                   <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">{intention.description}</span>
                 </button>

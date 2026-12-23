@@ -46,14 +46,14 @@ export function AchievementCard({ achievement }: { achievement: ComputedAchievem
           {unlocked ? (
             <Badge
               variant="outline"
-              className="text-3xs uppercase font-bold tracking-wider text-primary border-primary/25 bg-primary/5"
+              className="text-sm font-semiboldr text-primary border-primary/25 bg-primary/5"
             >
               {TIER_LABELS[achievement.tier]}
             </Badge>
           ) : (
             <Badge
               variant="outline"
-              className="text-3xs uppercase tracking-wider bg-muted/40 text-muted-foreground/70 border-border/50"
+              className="text-3xsr bg-muted/40 text-muted-foreground/70 border-border/50"
             >
               Bloqueado
             </Badge>
@@ -61,7 +61,7 @@ export function AchievementCard({ achievement }: { achievement: ComputedAchievem
         </div>
 
         <div className="space-y-1">
-          <h3 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-1.5">
+          <h3 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-1.5">
             {achievement.title}
             {unlocked && <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />}
           </h3>

@@ -273,7 +273,7 @@ export function MentorSettings({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Agendas y disponibilidad</h2>
+        <h2 className="text-xl">Agendas y disponibilidad</h2>
         <Button variant="outline" onClick={() => setSelected("new")}>
           <Plus size={16} />
           Nueva agenda

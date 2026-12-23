@@ -104,7 +104,7 @@ function Session({ owner, skill, brief, context }: Props) {
     )
   return (
     <div className="mx-auto max-w-4xl space-y-3 pb-8 sm:space-y-4 text-forest [overflow-wrap:anywhere]">
-      <div className="flex items-center justify-between gap-2 text-sm font-bold dark:text-foreground">
+      <div className="flex items-center justify-between gap-2 text-sm font-semibold dark:text-foreground">
         <span>
           <span className="block text-xs font-medium sm:inline sm:text-sm">
             {brief ? "Práctica breve" : "Práctica completa"}
@@ -122,7 +122,7 @@ function Session({ owner, skill, brief, context }: Props) {
         {Array.from({ length: last + 1 }, (_, i) => (
           <span
             key={i}
-            className={"h-1.5 flex-1 rounded-full " + (i <= step ? "bg-[#32745c]" : "bg-[#d6e0d6]")}
+            className={"h-1.5 flex-1 rounded-full " + (i <= step ? "bg-[#236c58]" : "bg-[#d6e0d6]")}
           />
         ))}
       </div>
@@ -222,7 +222,7 @@ function Session({ owner, skill, brief, context }: Props) {
                   />
                   <div role="status">
                     {first && (
-                      <p className="rounded-[16px] bg-[#f0ecfa] p-3 text-sm leading-relaxed">
+                      <p className="rounded-[16px] bg-[#eee9f9] p-3 text-sm leading-relaxed">
                         {first.insight}
                       </p>
                     )}
@@ -242,7 +242,7 @@ function Session({ owner, skill, brief, context }: Props) {
                       onChange={(e) => note({ ...notes, [path]: e.target.value })}
                     />
                   </label>
-                  <p className="text-sm text-[#49695e]">
+                  <p className="text-sm text-[#416857]">
                     Estos apuntes se quedan en esta pantalla. La intención se elige al final.
                   </p>
                 </>
@@ -256,7 +256,7 @@ function Session({ owner, skill, brief, context }: Props) {
                   />
                   <div role="status">
                     {answer && (
-                      <div className="space-y-2 rounded-[16px] bg-[#f0ecfa] p-3 text-sm leading-relaxed">
+                      <div className="space-y-2 rounded-[16px] bg-[#eee9f9] p-3 text-sm leading-relaxed">
                         <p className="font-display text-xl">{answer.example}</p>
                         <p>{answer.insight}</p>
                       </div>

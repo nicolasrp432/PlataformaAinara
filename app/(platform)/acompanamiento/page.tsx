@@ -33,7 +33,7 @@ import { wheelGoalHref, wheelSteps } from "@/lib/wheel-steps"
 export const metadata = { title: "Mi guía", robots: { index: false, follow: false } }
 const box = "space-y-4 rounded-xl bg-white ring-1 ring-forest/[.07] p-5 sm:p-6"
 const link =
-  "inline-flex min-h-11 items-center gap-2 text-sm font-bold underline-offset-4 hover:underline"
+  "inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
 const journey = [
   ["personalidad", "Personalidad", "¿Qué hago cuando algo cambia?"],
   ["temperamento", "Temperamento", "¿Cómo recupero la atención?"],
@@ -82,7 +82,7 @@ export default async function Companion({
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-10 text-forest [overflow-wrap:anywhere]">
       <header className="space-y-3 dark:text-foreground">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
           <a href="/dashboard" className="inline-flex min-h-11 items-center gap-2 hover:underline">
             <Sun size={18} aria-hidden />
             Hoy
@@ -116,7 +116,7 @@ export default async function Companion({
           </div>
           <a
             href={intro.href}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#ffdc68] px-5 font-bold"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#f6d25c] px-5 font-semibold"
           >
             {intro.label}
             <ArrowRight size={18} aria-hidden />
@@ -143,7 +143,7 @@ export default async function Companion({
           )}
           <section
             id="recorrido"
-            className="scroll-mt-24 space-y-4 rounded-xl bg-[#eee8fa] p-5 sm:p-6"
+            className="scroll-mt-24 space-y-4 rounded-xl bg-[#eee9f9] p-5 sm:p-6"
           >
             <h2 className="flex items-center gap-2 font-display text-2xl sm:text-3xl">
               <Route size={22} aria-hidden />
@@ -161,8 +161,8 @@ export default async function Companion({
                     >
                       <span
                         className={
-                          "inline-flex size-9 shrink-0 items-center justify-center rounded-full font-bold " +
-                          (date ? "bg-[#194d42] text-white" : "bg-[#ffdc68]")
+                          "inline-flex size-9 shrink-0 items-center justify-center rounded-full font-semibold " +
+                          (date ? "bg-[#194d42] text-white" : "bg-[#f6d25c]")
                         }
                       >
                         {date ? <Check size={17} aria-hidden /> : i + 1}
@@ -252,7 +252,7 @@ export default async function Companion({
             )}
             <a
               href="/rueda-de-la-vida"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ffdc68] px-4 font-bold"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#f6d25c] px-4 font-semibold"
             >
               Abrir la Rueda de la Vida <ArrowRight size={17} aria-hidden />
             </a>
@@ -273,7 +273,7 @@ export default async function Companion({
           Hacer mi reflexión semanal <ArrowRight size={17} aria-hidden />
         </a>
         <details className="group border-t border-forest/15 pt-2">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold">
             Más herramientas
             <ChevronDown
               size={18}
@@ -286,7 +286,7 @@ export default async function Companion({
               <a
                 key={href}
                 href={href}
-                className="inline-flex min-h-11 items-center justify-between gap-2 rounded-[16px] bg-[#f5f3ed] px-4 py-2 text-sm font-semibold hover:bg-[#e2f1e7]"
+                className="inline-flex min-h-11 items-center justify-between gap-2 rounded-[16px] bg-[#f5f3ed] px-4 py-2 text-sm font-semibold hover:bg-[#dfeee0]"
               >
                 {title}
                 <ChevronRight size={15} aria-hidden />

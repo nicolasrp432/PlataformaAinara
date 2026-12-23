@@ -58,8 +58,8 @@ export function MapExercise({ owner, section, history }: {
   return (
     <div className="space-y-5">
       <header className="max-w-2xl space-y-2">
-        <p className="text-xs font-bold uppercase tracking-[.15em]">{section}</p>
-        <h1 className="font-serif text-4xl sm:text-5xl">{exercise.title}</h1>
+        <p className="text-sm font-semibold">{section}</p>
+        <h1 className="font-display text-4xl sm:text-5xl">{exercise.title}</h1>
         <p>{exercise.guide}</p>
         <p className="text-sm">Puedes omitir preguntas o volver a pulsar una respuesta para quitarla.</p>
       </header>
@@ -70,7 +70,7 @@ export function MapExercise({ owner, section, history }: {
             <div key={id} className="py-5">
               <fieldset disabled={busy} className="min-w-0">
                 <legend className="mb-3">
-                  <span className="mb-1 block text-xs font-bold uppercase tracking-wider">{label}</span>
+                  <span className="mb-1 block text-sm font-semiboldr">{label}</span>
                   <span className="font-medium">{question}</span>
                 </legend>
                 <div className="flex flex-wrap gap-2">
@@ -94,7 +94,7 @@ export function MapExercise({ owner, section, history }: {
           <section className="space-y-4 rounded-3xl bg-[#fff1bf] p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <Image src={`/mitra/${exercise.art}.webp`} width={72} height={72} alt="" className="size-16 object-contain mix-blend-multiply" />
-              <label htmlFor="observation" className="font-serif text-2xl">{exercise.note}</label>
+              <label htmlFor="observation" className="font-display text-2xl">{exercise.note}</label>
             </div>
             {section === "temperamento" && answers.recovery && answers.recovery !== "No lo sé" && (
               <p className="flex items-center gap-2 font-semibold"><Lightbulb size={18} aria-hidden /> Quiero probar «{answers.recovery}».</p>
@@ -129,7 +129,7 @@ export function MapExercise({ owner, section, history }: {
           </Link>
           {recent.length > 0 && (
             <section className="rounded-3xl border border-forest/15 bg-[#fffdf9] p-5">
-              <h2 className="mb-2 flex items-center gap-2 font-serif text-xl"><History size={18} aria-hidden /> Observaciones recientes</h2>
+              <h2 className="mb-2 flex items-center gap-2 font-display text-xl"><History size={18} aria-hidden /> Observaciones recientes</h2>
               {recent.map(entry => {
                 const previous = mapAnswers(section, entry.payload)
                 return (

@@ -12,9 +12,9 @@ type Request = Parameters<typeof changeGoal>[1]
 const field =
   "mt-1 block min-h-12 w-full rounded-[16px] border border-forest/25 bg-[#f9faf7] px-3 py-2 font-normal text-forest"
 const action =
-  "min-h-11 rounded-full border border-forest/25 px-4 py-2 text-sm font-bold hover:bg-[#f5f1e7] disabled:opacity-60"
+  "min-h-11 rounded-full border border-forest/25 px-4 py-2 text-sm font-semibold hover:bg-[#f5f1e7] disabled:opacity-60"
 const primary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#194d42] px-5 py-3 font-semibold text-white hover:bg-[#236553] disabled:opacity-60"
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#194d42] px-5 py-3 font-semibold text-white hover:bg-[#236c58] disabled:opacity-60"
 function label(key: LifeAreaKey) {
   return LIFE_AREAS.find((a) => a.key === key)?.label
 }
@@ -105,7 +105,7 @@ export function GoalCard({
             empezar otro.
           </p>
           <button
-            className="min-h-11 font-bold underline"
+            className="min-h-11 font-semibold underline"
             onClick={() => {
               changeArea(area)
               edit(true)
@@ -117,7 +117,7 @@ export function GoalCard({
       )}
       {!editing && active && (
         <>
-          <div className="flex items-center gap-2 font-bold">
+          <div className="flex items-center gap-2 font-semibold">
             <AreaIcon area={active.area} />
             {label(active.area)} · {skills[active.skill].theme}
           </div>
@@ -126,7 +126,7 @@ export function GoalCard({
             <p role="status">No se pudo calcular el progreso.</p>
           ) : (
             <div className="space-y-2">
-              <p className="text-sm font-bold">
+              <p className="text-sm font-semibold">
                 {days} de {active.target} {active.target === 1 ? "día" : "días"} de práctica{" "}
                 {days >= active.target && "· Meta alcanzada"}
               </p>
@@ -147,7 +147,7 @@ export function GoalCard({
             </div>
           )}
           <a
-            className="inline-flex min-h-11 items-center gap-2 font-bold underline"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold underline"
             href={"/itinerario?habilidad=" + active.skill}
           >
             Abrir el itinerario <ArrowRight size={16} aria-hidden />
@@ -236,7 +236,7 @@ export function GoalCard({
                     <button
                       key={title}
                       type="button"
-                      className="min-h-11 rounded-xl bg-white px-3 font-bold hover:underline"
+                      className="min-h-11 rounded-xl bg-white px-3 font-semibold hover:underline"
                       onClick={() => write(value)}
                     >
                       {title}
@@ -266,7 +266,7 @@ export function GoalCard({
                     key={n}
                     aria-pressed={target === n}
                     aria-label={n + (n === 1 ? " día" : " días")}
-                    className="min-h-11 rounded-xl border border-forest/20 font-bold aria-pressed:bg-[#194d42] aria-pressed:text-white"
+                    className="min-h-11 rounded-xl border border-forest/20 font-semibold aria-pressed:bg-[#194d42] aria-pressed:text-white"
                     onClick={() => aim(n)}
                   >
                     {n}
@@ -304,7 +304,7 @@ export function GoalCard({
             <p className="pb-2 text-sm">Tus últimos doce objetivos cerrados.</p>
             {history.map((g) => (
               <div key={g.id} className="space-y-1 border-t py-3 text-sm">
-                <p className="font-bold">
+                <p className="font-semibold">
                   {g.status === "done" ? "Logrado" : "Archivado"} · {label(g.area)} ·{" "}
                   {new Date(g.updated_at).toISOString().slice(0, 10)}
                 </p>

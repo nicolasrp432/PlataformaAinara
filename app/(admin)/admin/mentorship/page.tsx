@@ -53,7 +53,7 @@ export default async function AdminMentorshipPage({ searchParams }: { searchPara
         defaultTab={params.tab === "requests" || params.tab === "availability" ? params.tab : "calendar"}
         settings={<>
           <section className="space-y-3 rounded-2xl border border-border/40 bg-card p-5">
-            <h2 className="text-xl font-semibold">Lo que verá el alumnado</h2>
+            <h2 className="text-xl">Lo que verá el alumnado</h2>
             {!preview ? <p role="alert">No se pudo comprobar el calendario. Actualiza la página.</p>
               : !active || !next ? <p className="text-sm">Sin horarios en los próximos 14 días. El botón «Solicitar sesión» permite enviar una consulta sin reservar ni pagar.</p>
               : <>

@@ -26,7 +26,7 @@ export async function ReportQueue() {
 
   return (
     <section className="space-y-3 rounded-3xl border bg-card p-5" aria-labelledby="queue-title">
-      <h2 id="queue-title" className="font-serif text-2xl">Avisos de Círculos ({count ?? data.length})</h2>
+      <h2 id="queue-title" className="font-display text-2xl">Avisos de Círculos ({count ?? data.length})</h2>
       <p className="text-sm text-muted-foreground">Se muestran primero los avisos más antiguos, hasta 20 a la vez. Cerrar un aviso conserva el texto.</p>
       {(data as unknown as OpenReport[]).map(({ reflection_id: id, created_at: date, reason, reflections: item }, index) => (
         <article className="space-y-3 border-t pt-4" key={`${id}-${date}-${index}`}>

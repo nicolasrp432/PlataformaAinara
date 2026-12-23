@@ -24,7 +24,7 @@ function Bar({ count, total, color }: { count: number; total: number; color: str
 function Distribution({ group, label }: { group: Summary["mood"]; label: string }) {
   return (
     <table className="w-full table-fixed text-left text-sm tabular-nums">
-      <caption className="pb-2 text-left text-base font-bold">{label}</caption>
+      <caption className="pb-2 text-left text-base font-semibold">{label}</caption>
       <thead>
         <tr className="text-xs">
           <th className="font-medium" scope="col">
@@ -81,7 +81,7 @@ export function EmotionalPatterns({
       aria-labelledby="patrones-title"
       className="scroll-mt-24 space-y-4 text-forest [overflow-wrap:anywhere]"
     >
-      <h2 id="patrones-title" className="font-serif text-3xl dark:text-foreground">
+      <h2 id="patrones-title" className="font-display text-3xl dark:text-foreground">
         Patrones emocionales
       </h2>
       <div className="space-y-4 rounded-3xl border border-forest/15 bg-[#fffdf9] p-5 sm:p-6">
@@ -95,7 +95,7 @@ export function EmotionalPatterns({
             </p>
           )}
           <div className="space-y-3 rounded-2xl bg-[#eee9f9] p-4 text-sm">
-            <h3 className="font-serif text-xl">En la semana elegida</h3>
+            <h3 className="font-display text-xl">En la semana elegida</h3>
             {situation && (
               <p>
                 <MapPin size={16} aria-hidden className="mr-1 inline" />«{situation.left}» y «
@@ -123,7 +123,7 @@ export function EmotionalPatterns({
             )}
             <Link
               href="/momento"
-              className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"
             >
               Registrar un momento <ArrowRight size={16} aria-hidden />
             </Link>
@@ -156,7 +156,7 @@ export function EmotionalPatterns({
             <Link
               prefetch={false}
               href={"/itinerario?habilidad=" + skill}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-4 py-2 text-sm font-bold text-white hover:bg-[#26594e]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white hover:bg-[#26594e]"
             >
               {skills[skill].theme} <ArrowRight size={16} className="shrink-0" aria-hidden />
             </Link>

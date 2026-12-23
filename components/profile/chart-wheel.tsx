@@ -58,11 +58,11 @@ export function ChartWheel({ chart, selected }: { chart: NatalChartRecord; selec
         const { x, y } = at(planet.absoluteDegree, 101)
         return <circle key={i} cx={x} cy={y} r={4.5} fill="#f3edff" stroke="#1b2b48" />
       })}
-      {selected.cusp && highlights[0] && <line x1="180" y1="180" x2={highlights[0].x} y2={highlights[0].y} stroke="#ffda64" strokeWidth="3" />}
-      {highlights.length === 2 && <line x1={highlights[0].x} y1={highlights[0].y} x2={highlights[1].x} y2={highlights[1].y} stroke="#ffda64" strokeWidth="3" />}
+      {selected.cusp && highlights[0] && <line x1="180" y1="180" x2={highlights[0].x} y2={highlights[0].y} stroke="#f6d25c" strokeWidth="3" />}
+      {highlights.length === 2 && <line x1={highlights[0].x} y1={highlights[0].y} x2={highlights[1].x} y2={highlights[1].y} stroke="#f6d25c" strokeWidth="3" />}
       {highlights.map((highlight, i) => <g key={i}>
-        <circle cx={highlight.x} cy={highlight.y} r="11" stroke="#ffda64" strokeWidth="2" fill="#1b2b48" />
-        <circle cx={highlight.x} cy={highlight.y} r="6" fill="#ffda64" />
+        <circle cx={highlight.x} cy={highlight.y} r="11" stroke="#f6d25c" strokeWidth="2" fill="#1b2b48" />
+        <circle cx={highlight.x} cy={highlight.y} r="6" fill="#f6d25c" />
       </g>)}
     </svg>
   )

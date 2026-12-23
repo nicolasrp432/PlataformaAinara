@@ -307,7 +307,7 @@ export function UserSearch({ variant = "sidebar" }: UserSearchProps = {}) {
               >
                 {/* Categoría o estado */}
                 {results.length > 0 && (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 text-3xs font-bold text-muted-foreground tracking-wider uppercase">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-muted-foregroundr">
                     {isSuggested ? (
                       <>
                         <Sparkles className="h-3 w-3 text-primary-strong" aria-hidden="true" />

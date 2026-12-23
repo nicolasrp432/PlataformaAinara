@@ -23,7 +23,7 @@ export default function LessonError({
           <AlertTriangle className="h-7 w-7 text-destructive" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-foreground">No se pudo cargar la lección</h2>
+          <h2 className="text-xl text-foreground">No se pudo cargar la lección</h2>
           <p className="text-sm text-muted-foreground">
             Ocurrió un error al cargar el contenido. Verifica tu conexión e inténtalo de nuevo.
           </p>

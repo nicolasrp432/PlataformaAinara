@@ -115,7 +115,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
         <div key={group.label}>
           <p
             className={cn(
-              "mb-2 px-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground",
+              "mb-2 px-3 text-sm font-semiboldst text-muted-foreground",
               compact && "sr-only",
             )}
           >

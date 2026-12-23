@@ -83,7 +83,7 @@ export function CircleSelector({ skill, owner, initialFollows, onNavigate }: {
           </div>
           <p className="text-base">{circlePrompts[skill].question}</p>
           <a href={circleURL(skill) + "&experiencia=1"} onClick={onNavigate}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#ffda64] px-4 py-2 text-sm font-semibold hover:bg-[#ffcf33]">
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f6d25c] px-4 py-2 text-sm font-semibold hover:bg-[#f6d25c]">
             <UsersRound aria-hidden className="size-4 shrink-0" />Práctica de la semana
           </a>
           <p className="text-sm leading-relaxed">Toda la comunidad con acceso puede leer y responder. Los círculos que sigues aparecen primero.</p>
