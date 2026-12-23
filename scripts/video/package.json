@@ -1,0 +1,1 @@
+{ "name": "mitra-video", "private": true, "type": "module", "dependencies": { "@fontsource-variable/fraunces": "^5.2.9", "@fontsource-variable/plus-jakarta-sans": "^5.2.8" } }

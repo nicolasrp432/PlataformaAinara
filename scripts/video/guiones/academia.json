@@ -1,0 +1,8 @@
+{"id":"academia","title":"Aprender para que se quede","where":"Academia (/library)","fuentes":[["Roediger y Karpicke (2006), Psychological Science","https://pubmed.ncbi.nlm.nih.gov/16507066/"],["Resumen de Washington University","https://source.washu.edu/2006/03/repeated-testtaking-better-for-retention-than-repeated-studying/"]],
+"scenes":[
+{"id":"hook","text":"Terminas un vídeo y piensas: lo he entendido. Una semana después… casi no queda nada."},
+{"id":"estudio","text":"No es culpa tuya. En 2006, dos psicólogos compararon dos formas de estudiar un texto: releerlo varias veces, o intentar recordarlo."},
+{"id":"dato","text":"Una semana más tarde, quienes releyeron recordaban el cuarenta por ciento. Quienes se pusieron a prueba, el sesenta y uno."},
+{"id":"metodo","text":"Por eso las clases de Mitra no acaban cuando acaba el vídeo. Primero ves una idea. Luego la recuerdas, con un ejercicio o un cuestionario. Y después, la llevas a tu día."},
+{"id":"uso","text":"Ve una clase, no cinco. Toma una nota con tus palabras. Y vuelve mañana."},
+{"id":"cierre","text":"Aprender no es acumular. Es poder usarlo cuando lo necesitas."}]}

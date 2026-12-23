@@ -1,0 +1,16 @@
+{"id":"vsl","title":"Entiende lo que sientes. Elige cómo responder.","where":"Landing, primera pantalla","fuentes":[],
+"scenes":[
+{"id":"hook","chapter":"Lo que callamos","text":"¿Cuántas veces has dicho «estoy bien»… cuando no lo estabas?"},
+{"id":"escuela","text":"Nos enseñaron a leer, a sumar, a conducir. Casi nadie nos enseñó qué hacer con lo que sentimos."},
+{"id":"reaccion","text":"Así que aprendimos a tragar. A estallar. O a decir que sí, cuando queríamos decir que no."},
+{"id":"intentos","text":"Y seguramente ya lo has intentado. Un libro a medias. Un curso sin terminar. Un vídeo que te inspiró… diez minutos."},
+{"id":"giro","chapter":"Qué es Mitra","text":"No te falta información. Te falta un lugar donde practicar."},
+{"id":"marca","text":"Eso es Mitra."},
+{"id":"nombrar","chapter":"Ponle nombre","text":"Empieza por algo sencillo: poner nombre a lo que sientes. Eliges la emoción, anotas qué ha pasado, y se queda en tu diario privado."},
+{"id":"mirar","chapter":"Mira el conjunto","text":"Después, miras el conjunto. Tu rueda de la vida te enseña qué área pide atención. Y tu mapa, qué se repite."},
+{"id":"ensayar","chapter":"Ensaya","text":"Y entonces, ensayas. Cómo poner un límite. Cómo pedir ayuda. Antes de la conversación, no después."},
+{"id":"aprender","chapter":"Aprende","text":"En la Academia entiendes el porqué, con clases breves y un ejercicio para llevarte a tu día."},
+{"id":"ainara","chapter":"Con compañía","text":"Y no lo haces a solas. Te acompaña Ainara, una mentora de carne y hueso, y una comunidad que también está practicando."},
+{"id":"honesto","text":"Mitra no es terapia. Tampoco promete cambiarte la vida en siete días. Es práctica. Un poco, cada día."},
+{"id":"semilla","text":"Como una semilla. No la ves crecer. Hasta que un día… respondes distinto."},
+{"id":"cta","chapter":"Empieza","text":"Entiende lo que sientes. Elige cómo responder. Tu primera clase es gratis. Empieza hoy."}]}
