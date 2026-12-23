@@ -43,33 +43,33 @@ export function TourStepIllustration({
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg border border-border/30 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-sm font-semiboldr text-muted-foreground">
                   Racha
                 </span>
                 <Flame className="h-3.5 w-3.5 text-warning-strong" />
               </div>
-              <p className="mt-1 text-sm font-bold text-foreground">3 días</p>
+              <p className="mt-1 text-sm font-semibold text-foreground">3 días</p>
             </div>
             <div className="rounded-lg border border-primary/40 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-sm font-semiboldr text-muted-foreground">
                   Nivel
                 </span>
                 <Star className="h-3.5 w-3.5 text-primary-strong" />
               </div>
-              <p className="mt-1 text-sm font-bold text-foreground">150 XP</p>
+              <p className="mt-1 text-sm font-semibold text-foreground">150 XP</p>
               <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div className="h-full w-2/3 rounded-full gold-gradient" />
               </div>
             </div>
             <div className="rounded-lg border border-border/30 bg-card p-2 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-sm font-semiboldr text-muted-foreground">
                   Clases
                 </span>
                 <CheckCircle2 className="h-3.5 w-3.5 text-success-strong" />
               </div>
-              <p className="mt-1 text-sm font-bold text-foreground">Paso 1</p>
+              <p className="mt-1 text-sm font-semibold text-foreground">Paso 1</p>
             </div>
           </div>
         </div>
@@ -87,7 +87,7 @@ export function TourStepIllustration({
                 <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
               </div>
               {!hasFullAccess && (
-                <span className="absolute left-1 top-1 rounded bg-background/90 px-1 py-0.5 text-[9px] font-bold text-primary-strong">
+                <span className="absolute left-1 top-1 rounded bg-background/90 px-1 py-0.5 text-[9px] font-semibold text-primary-strong">
                   1ª gratis
                 </span>
               )}
@@ -104,7 +104,7 @@ export function TourStepIllustration({
               </div>
               <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                 <span>Progreso guardado</span>
-                <span className="font-bold text-primary-strong">+50 XP</span>
+                <span className="font-semibold text-primary-strong">+50 XP</span>
               </div>
             </div>
           </div>
@@ -119,7 +119,7 @@ export function TourStepIllustration({
         >
           <div className="rounded-lg border border-border/30 bg-card p-2.5 shadow-2xs">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-primary-strong">
+              <span className="flex items-center gap-1.5 text-sm font-semiboldr text-primary-strong">
                 <NotebookPen className="h-3.5 w-3.5" />
                 Tu pausa de hoy
               </span>
@@ -203,7 +203,7 @@ export function TourStepIllustration({
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary-strong">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary-strong">
               <Award className="h-3 w-3" />
               +150 XP
             </span>

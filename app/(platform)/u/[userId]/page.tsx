@@ -101,7 +101,7 @@ export default async function PublicProfilePage({
       </div>
 
       {/* Tarjeta principal de identidad y acción directa */}
-      <section className="overflow-hidden rounded-2xl bg-[#e1efe4] text-forest sm:rounded-3xl">
+      <section className="overflow-hidden rounded-2xl bg-[#dfeee0] text-forest sm:rounded-3xl">
         <div className="p-4 sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             {/* Avatar + Identidad + Métricas en una línea */}
@@ -117,7 +117,7 @@ export default async function PublicProfilePage({
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge
                     variant="secondary"
-                    className="rounded-full border-0 bg-primary/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-strong"
+                    className="rounded-full border-0 bg-primary/20 px-2.5 py-0.5 text-xs font-semiboldr text-primary-strong"
                   >
                     {roleLabel}
                   </Badge>

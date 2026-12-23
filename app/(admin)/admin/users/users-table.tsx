@@ -266,14 +266,14 @@ function UserActions({ user }: { user: UserRow }) {
               </SheetDescription>
             </SheetHeader>
             <div className="space-y-1">
-              <p className="px-1 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Acceso permanente</p>
+              <p className="px-1 pb-1 text-sm font-mediumr text-muted-foreground">Acceso permanente</p>
               <Button variant="ghost" className="w-full justify-start h-12 text-success-strong" disabled={user.has_lifetime_access === true} onClick={closeAnd(() => handleLifetime(true))}>
                 <InfinityIcon className="mr-3 h-5 w-5" /> Conceder sin pagar
               </Button>
               <Button variant="ghost" className="w-full justify-start h-12" disabled={user.has_lifetime_access !== true} onClick={closeAnd(() => handleLifetime(false))}>
                 <XCircle className="mr-3 h-5 w-5" /> Retirar acceso permanente
               </Button>
-              <p className="px-1 pt-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Suscripción</p>
+              <p className="px-1 pt-3 pb-1 text-sm font-mediumr text-muted-foreground">Suscripción</p>
               <Button variant="ghost" className="w-full justify-start h-12 text-success-strong" disabled={user.access_status === "approved"} onClick={closeAnd(() => handleAccess("approved"))}>
                 <CheckCircle2 className="mr-3 h-5 w-5" /> Activar (con mentoría)
               </Button>
@@ -283,14 +283,14 @@ function UserActions({ user }: { user: UserRow }) {
               <Button variant="ghost" className="w-full justify-start h-12 text-danger-strong" disabled={user.access_status === "suspended"} onClick={closeAnd(() => handleAccess("suspended"))}>
                 <XCircle className="mr-3 h-5 w-5" /> Suspender acceso
               </Button>
-              <p className="px-1 pt-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Rol</p>
+              <p className="px-1 pt-3 pb-1 text-sm font-mediumr text-muted-foreground">Rol</p>
               <Button variant="ghost" className="w-full justify-start h-12" disabled={user.role === "student"} onClick={closeAnd(() => handleRole("student"))}>
                 <Users className="mr-3 h-5 w-5" /> Estudiante
               </Button>
               <Button variant="ghost" className="w-full justify-start h-12" disabled={user.role === "mentor"} onClick={closeAnd(() => handleRole("mentor"))}>
                 <ShieldAlert className="mr-3 h-5 w-5" /> Mentor
               </Button>
-              <p className="px-1 pt-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Seguridad</p>
+              <p className="px-1 pt-3 pb-1 text-sm font-mediumr text-muted-foreground">Seguridad</p>
               <Button variant="ghost" className="w-full justify-start h-12" onClick={closeAnd(() => setPasswordDialogOpen(true))}>
                 <KeyRound className="mr-3 h-5 w-5" /> Restablecer contraseña
               </Button>
@@ -399,7 +399,7 @@ export function UsersTable({ users, counts }: UsersTableProps) {
           <Card key={stat.label}>
             <CardContent className="pt-4 pb-3">
               <p className="text-xs text-muted-foreground">{stat.label}</p>
-              <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+              <p className={`text-2xl font-semibold ${stat.color}`}>{stat.value}</p>
             </CardContent>
           </Card>
         ))}

@@ -60,10 +60,10 @@ export function RichText({
           const level = heading[1].length
           const content = inline(heading[2])
           if (level === 1) {
-            return <h1 key={index} className="font-display text-2xl font-semibold leading-tight text-foreground sm:text-3xl">{content}</h1>
+            return <h1 key={index} className="font-display text-2xl leading-tight text-foreground sm:text-3xl">{content}</h1>
           }
           if (level === 2) {
-            return <h2 key={index} className="font-display text-xl font-semibold leading-tight text-foreground sm:text-2xl">{content}</h2>
+            return <h2 key={index} className="font-display text-xl leading-tight text-foreground sm:text-2xl">{content}</h2>
           }
           return <h3 key={index} className="text-base font-semibold leading-snug text-foreground sm:text-lg">{content}</h3>
         }

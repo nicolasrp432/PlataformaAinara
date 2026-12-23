@@ -1,0 +1,8 @@
+{"id":"rueda","title":"La Rueda de la Vida, sin exagerar","where":"Rueda de la vida (/rueda-de-la-vida)","fuentes":[["Harkin et al. (2016), Psychological Bulletin","https://eprints.whiterose.ac.uk/id/eprint/87431/"],["Origen de la herramienta (Positive Psychology)","https://positivepsychology.com/wheel-of-life/"]],
+"scenes":[
+{"id":"hook","text":"¿Cómo estás, del uno al diez? Es una pregunta imposible. Puedes tener un nueve en el trabajo… y un tres en descanso."},
+{"id":"origen","text":"La Rueda de la Vida parte esa pregunta en ocho. Se atribuye a Paul J. Meyer, en los años sesenta, y hoy se usa mucho en coaching."},
+{"id":"honesto","text":"Seamos honestos: no es un test científico. No mide quién eres. Es una foto de cómo te ves tú, hoy."},
+{"id":"dato","text":"Lo que sí está bien estudiado es lo que viene después: seguir tu progreso. En 138 experimentos, con casi veinte mil personas, revisarlo ayudó a avanzar hacia los objetivos."},
+{"id":"uso","text":"Así que puntúa sin darle muchas vueltas. Elige una sola área. Y dale un paso pequeño esta semana."},
+{"id":"cierre","text":"Vuelve dentro de un par de semanas. Tu rueda no tiene que ser perfecta. Tiene que moverse contigo."}]}

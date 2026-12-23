@@ -23,7 +23,7 @@ function WheelIcon() {
         />
       ))}
       <circle cx="24" cy="24" r="6" fill="#fffdf9" />
-      <circle cx="24" cy="24" r="3" fill="#ffdc68" />
+      <circle cx="24" cy="24" r="3" fill="#f6d25c" />
     </svg>
   )
 }
@@ -51,7 +51,7 @@ export function PlatformWelcome({
     >
       <DialogContent className="max-h-[96dvh] gap-3 overflow-y-auto overscroll-contain rounded-t-3xl border-0 bg-[#fffdf9] p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-forest [overflow-wrap:anywhere] sm:max-w-xl sm:gap-4 sm:rounded-3xl sm:p-7">
         <header className="space-y-2">
-          <p className="pr-10 text-xs font-bold uppercase tracking-widest">
+          <p className="pr-10 text-sm font-semiboldst">
             Mitra · Hola, {firstName}
           </p>
           <DialogTitle className="font-display text-[1.7rem] font-normal leading-tight sm:text-4xl">
@@ -71,7 +71,7 @@ export function PlatformWelcome({
                 onChange={() => choose(option)}
                 className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0"
               />
-              <span className="flex h-full flex-col items-center justify-center gap-1 rounded-2xl border border-forest/20 bg-white px-2 py-2 text-center text-sm font-bold peer-checked:border-forest peer-checked:bg-[#dfeee0] peer-hover:border-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-forest sm:flex-row sm:justify-start sm:gap-3 sm:py-4 sm:pr-7 sm:text-left sm:text-base">
+              <span className="flex h-full flex-col items-center justify-center gap-1 rounded-2xl border border-forest/20 bg-white px-2 py-2 text-center text-sm font-semibold peer-checked:border-forest peer-checked:bg-[#dfeee0] peer-hover:border-forest peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-forest sm:flex-row sm:justify-start sm:gap-3 sm:py-4 sm:pr-7 sm:text-left sm:text-base">
                 {option.art === null ? (
                   <WheelIcon />
                 ) : (
@@ -105,7 +105,7 @@ export function PlatformWelcome({
             type="button"
             disabled={!selected}
             onClick={() => selected && onStart("/acompanamiento?inicio=" + selected.key)}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ffdc68] px-3 text-sm font-bold hover:bg-[#ffce37] disabled:bg-white/70 disabled:text-[#51645c] sm:text-base"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f6d25c] px-3 text-sm font-semibold hover:bg-[#f6d25c] disabled:bg-white/70 disabled:text-[#51645c] sm:text-base"
           >
             Empezar mi recorrido <ArrowRight size={17} aria-hidden />
           </button>

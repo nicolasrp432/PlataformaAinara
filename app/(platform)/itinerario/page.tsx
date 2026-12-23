@@ -49,7 +49,7 @@ export default async function ItineraryPage({
   })
   return (
     <div className="mx-auto max-w-5xl space-y-5 text-forest [overflow-wrap:anywhere]">
-      <nav className="flex flex-wrap justify-between gap-2 text-sm font-bold">
+      <nav className="flex flex-wrap justify-between gap-2 text-sm font-semibold">
         <Link href="/library" className="inline-flex min-h-11 items-center gap-1">
           <ChevronLeft size={17} /> Academia
         </Link>

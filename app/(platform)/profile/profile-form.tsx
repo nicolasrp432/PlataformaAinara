@@ -83,7 +83,7 @@ export function ProfileForm({ initialData }: ProfileFormProps) {
   return (
     <Card className="border-hairline bg-card shadow-sm">
       <CardHeader className="p-4 sm:p-6">
-        <CardTitle className="font-display text-2xl font-normal text-forest">Datos personales</CardTitle>
+        <CardTitle className="font-display text-2xl font-medium text-forest">Datos personales</CardTitle>
         <CardDescription>Actualiza tu nombre, foto y presentación.</CardDescription>
       </CardHeader>
       <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">

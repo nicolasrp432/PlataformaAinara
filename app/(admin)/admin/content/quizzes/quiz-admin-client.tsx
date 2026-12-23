@@ -332,7 +332,7 @@ export function QuizAdminClient({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Cuestionarios</h1>
+          <h1 className="text-2xl text-foreground">Cuestionarios</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Vincula cada evaluación a una clase de tipo cuestionario.
           </p>
@@ -361,7 +361,7 @@ export function QuizAdminClient({
 
       {!creating && !available.length && (
         <div className="space-y-3 rounded-2xl border bg-card p-5">
-          <h2 className="text-lg font-semibold">Primero necesitas una clase disponible</h2>
+          <h2 className="text-lg">Primero necesitas una clase disponible</h2>
           <p className="text-sm text-muted-foreground">
             En Módulos, elige el curso, pulsa «Añadir contenido» y selecciona «Cuestionario». Al
             guardar se abrirá el editor de preguntas.
@@ -675,7 +675,7 @@ export function QuizAdminClient({
         quizzes.map((quiz) => (
           <Card key={quiz.id}>
             <CardContent className="space-y-3 p-4">
-              <h2 className="font-semibold">{quiz.title}</h2>
+              <h2 className="">{quiz.title}</h2>
               <p className="text-sm text-muted-foreground">
                 {quiz.lessons?.modules?.formations?.title} ·{" "}
                 {quiz.lessons?.title ?? "Sin clase vinculada"}

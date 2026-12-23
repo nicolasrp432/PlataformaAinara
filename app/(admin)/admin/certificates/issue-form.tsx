@@ -34,7 +34,7 @@ export function IssueCertificateForm({
         });
       }}
     >
-      <h2 className="font-semibold">Recuperar un certificado pendiente</h2>
+      <h2 className="">Recuperar un certificado pendiente</h2>
       <p className="text-sm text-muted-foreground">
         Comprueba de nuevo la finalización y emite el certificado si falta. No
         duplica certificados existentes.

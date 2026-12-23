@@ -268,7 +268,7 @@ export function CurriculumEditor({
               <SortableItem key={module.id} id={module.id} label={module.title} disabled={pending}>
                 <div className="mb-4 space-y-3">
                   <div>
-                    <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    <p className="text-xsst text-muted-foreground">
                       Módulo {index + 1}
                     </p>
                     <h3 className="text-lg font-semibold">{module.title}</h3>

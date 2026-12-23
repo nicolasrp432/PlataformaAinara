@@ -84,7 +84,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#123F39",
+  themeColor: "#193f38",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -102,9 +102,12 @@ export default function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
+      // En <html> y no en <body>: los tokens --font-* de globals.css viven en :root
+      // y solo pueden leer estas variables si están definidas ahí.
+      className={`${jakarta.variable} ${fraunces.variable}`}
     >
       <body
-        className={`${jakarta.variable} ${fraunces.variable} font-sans antialiased`}
+        className="font-sans antialiased"
       >
         <MotionProvider>
           {children}

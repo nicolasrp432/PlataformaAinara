@@ -48,3 +48,6 @@ tsconfig.tsbuildinfo
 voz y oratoria/
 docs/mitra-emocional/
 docs/revision-mitra/
+
+# Vídeos en producción: se regeneran con scripts/video/producir.mjs
+scripts/video/salida/

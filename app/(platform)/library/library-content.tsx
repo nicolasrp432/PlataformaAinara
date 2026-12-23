@@ -1,5 +1,6 @@
 "use client";
 
+import { WhyVideo } from "@/components/video/why-video"
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -95,6 +96,7 @@ export function LibraryContent({
             Clases breves para verlas a tu ritmo.
           </p>
         </div>
+        <WhyVideo id="academia" />
       </header>
       {resume?.nextLesson && (
         <Link
@@ -120,7 +122,7 @@ export function LibraryContent({
           />
           <div className="relative z-20 flex min-h-[14rem] items-end gap-4 p-6 sm:min-h-[20rem] sm:p-10">
             <div className="min-w-0 flex-1 space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary-soft">
+              <p className="text-sm font-semibold text-primary-soft">
                 Retomar · {resume.progress}% completado
               </p>
               <p className="line-clamp-2 max-w-xl font-display text-2xl font-medium leading-tight [overflow-wrap:anywhere] sm:text-5xl">
@@ -381,7 +383,7 @@ export function LibraryContent({
                   {skills[key].minutes} min
                 </span>
               </span>
-              <span className="my-auto flex items-center justify-between gap-1 text-sm font-bold leading-snug [overflow-wrap:anywhere] sm:text-base">
+              <span className="my-auto flex items-center justify-between gap-1 text-sm font-semibold leading-snug [overflow-wrap:anywhere] sm:text-base">
                 {skills[key].title}
                 <ArrowRight
                   aria-hidden

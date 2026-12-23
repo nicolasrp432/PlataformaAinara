@@ -432,7 +432,7 @@ export function PlatformOnboardingTour({
               <div className="shrink-0 space-y-2.5 px-5 pt-4 pb-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-primary/20 px-2.5 py-0.5 text-3xs font-bold text-primary-strong">
+                    <span className="rounded-full bg-primary/20 px-2.5 py-0.5 text-3xs font-semibold text-primary-strong">
                       Paso {stepIndex + 1} de {PLATFORM_TOUR_STEPS.length}
                     </span>
                     {currentStep.requiresMembership && !hasFullAccess && (
@@ -490,7 +490,7 @@ export function PlatformOnboardingTour({
                 />
 
                 <div className="space-y-1">
-                  <p className="text-3xs font-bold uppercase tracking-widest text-primary-strong">
+                  <p className="text-sm font-semiboldst text-primary-strong">
                     {currentStep.eyebrow}
                   </p>
                   <h3 className="font-display text-lg font-medium leading-snug text-foreground sm:text-xl">

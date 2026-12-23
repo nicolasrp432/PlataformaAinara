@@ -21,7 +21,7 @@ export function PracticeShortcuts({ name, items }: { name: string; items: Shortc
           prefetch={false}
           href={href}
           aria-label={label}
-          className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] py-2 text-center text-xs font-semibold transition-colors hover:bg-[#e6f2e9] focus-visible:bg-[#e6f2e9] lg:flex-row lg:gap-2 lg:text-sm"
+          className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] py-2 text-center text-xs font-semibold transition-colors hover:bg-[#dfeee0] focus-visible:bg-[#dfeee0] lg:flex-row lg:gap-2 lg:text-sm"
         >
           <Icon aria-hidden size={18} strokeWidth={1.75} className="shrink-0" />
           {short ? (

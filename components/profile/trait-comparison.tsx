@@ -54,7 +54,7 @@ function Answer({ label, answer }: { label: string; answer?: TraitRow["current"]
 function Comparison({ row }: { row: TraitRow }) {
   return (
     <div className="space-y-2 rounded-2xl bg-[#fffdf9] p-4 text-sm">
-      <h4 className="font-bold">{row.label}</h4>
+      <h4 className="font-semibold">{row.label}</h4>
       <p>{row.question}</p>
       <dl className="grid grid-cols-2 gap-3 border-t border-forest/15 pt-3">
         <Answer label="Semana anterior" answer={row.previous} />
@@ -75,7 +75,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
   return (
     <section id="observaciones" aria-labelledby="observaciones-title" className="space-y-4">
       <div className="space-y-2 dark:text-foreground">
-        <h2 id="observaciones-title" className="font-serif text-3xl">
+        <h2 id="observaciones-title" className="font-display text-3xl">
           Lo que he observado
         </h2>
         <p className="max-w-3xl text-sm">
@@ -91,7 +91,7 @@ export function TraitComparison({ current, previous }: { current: Sample[]; prev
             <section key={section} className={`space-y-4 rounded-3xl p-4 sm:p-5 ${color}`}>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-serif text-2xl">{title}</h3>
+                  <h3 className="font-display text-2xl">{title}</h3>
                   <p className="mt-1 text-sm">{context}</p>
                 </div>
                 <Image

@@ -1,8 +1,17 @@
 import { chromium, expect } from "@playwright/test"
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 
 const baseURL = process.env.MITRA_BASE_URL || "http://localhost:47227"
-const browser = await chromium.launch({ channel: "chrome" })
+const at = (path) => new URL("../../" + path, import.meta.url)
+const chapters = JSON.parse(readFileSync(at("app/_landing/vsl-chapters.json"), "utf8"))
+const cues = readFileSync(at("public/videos/vsl.vtt"), "utf8").match(/-->/g).length
+// PLAYWRIGHT_EXECUTABLE: para usar otro Chromium. Tiene que traer H.264.
+const browser = await chromium.launch(
+  process.env.PLAYWRIGHT_EXECUTABLE
+    ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE }
+    : { channel: "chrome" }
+)
 try {
   for (const width of [390, 1440, 320, 768, 1024]) {
     const page = await browser.newPage({
@@ -15,7 +24,7 @@ try {
     let streams = 0
     page.on("pageerror", (e) => errors.push(e.name))
     page.on("request", (r) => {
-      if (r.url().endsWith("/recorrido.mp4")) streams++
+      if (new URL(r.url()).pathname.endsWith(".mp4")) streams++
     })
     await page.route("https://*.supabase.co/**", (route) => {
       const host = new URL(route.request().url()).hostname
@@ -38,7 +47,7 @@ try {
     assert.equal(streams, 0)
     console.log("Portada", width)
 
-    // Inline VSL playback + Spanish captions + 6-chapter scrubber + transcript
+    // VSL: reproducción, subtítulos, capítulos y texto
     const trigger = page.getByRole("button", { name: /Ver cómo funciona Mitra/ })
     await trigger.focus()
     await page.keyboard.press("Enter")
@@ -47,17 +56,19 @@ try {
     await expect
       .poll(() => video.evaluate((v) => v.currentTime), { timeout: 10000 })
       .toBeGreaterThan(0.1)
-    assert.equal(await video.evaluate((v) => Math.round(v.duration)), 42)
+    assert.equal(await video.evaluate((v) => Math.floor(v.duration)), 93)
     await video.evaluate((v) => {
-      v.currentTime = 31
+      v.currentTime = 50
       v.textTracks[0].mode = "showing"
     })
-    await expect.poll(() => video.evaluate((v) => v.textTracks[0].cues?.length)).toBe(6)
+    await expect.poll(() => video.evaluate((v) => v.textTracks[0].cues?.length)).toBe(cues)
+    await page.getByRole("button", { name: chapters[4].title, exact: true }).click()
+    await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThanOrEqual(chapters[4].start)
     await video.evaluate((v) => v.pause())
     console.log("Reproducción VSL correcta", width)
 
-    await page.getByText("Leer el recorrido completo").click()
-    await expect(page.getByText("¿Qué se repite?", { exact: true }).first()).toBeVisible()
+    await page.getByText("Leer lo que dice el vídeo").click()
+    await expect(page.getByText(chapters[7].text)).toBeVisible()
 
     // Registration sheet + focus return
     const primaryCta = page
@@ -80,11 +91,13 @@ try {
       await expect(practice.locator("blockquote")).toContainText(phrase)
     }
 
-    // Interactive platform workspace (#dentro)
-    await page.getByText("Explorar por dentro").click()
-    for (const tab of await page.locator("#dentro").getByRole("tab").all()) {
+    // Un vídeo por herramienta (#dentro)
+    const tools = page.locator("#dentro")
+    await expect(tools.getByRole("tab")).toHaveCount(7)
+    for (const tab of await tools.getByRole("tab").all()) {
       await tab.click()
       await expect(tab).toHaveAttribute("aria-selected", "true")
+      await expect(tools.getByRole("tabpanel").getByRole("button", { name: /Reproducir/ })).toBeVisible()
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
     }
 

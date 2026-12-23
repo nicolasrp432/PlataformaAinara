@@ -148,7 +148,7 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
               <Trophy className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-foreground leading-tight">
+              <h1 className="font-display text-2xl sm:text-3xl tracking-tight text-foreground leading-tight">
                 Rutina e insignias
               </h1>
               <p className="text-xs text-muted-foreground">La actividad diaria se registra en UTC.</p>
@@ -171,10 +171,10 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
         <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-background/80 p-3.5 sm:px-4 shrink-0">
           <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-secondary/70 shrink-0">
             <div className="text-center">
-              <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-sm font-semiboldr text-muted-foreground">
                 Nivel
               </span>
-              <span className="block text-lg font-bold leading-none text-foreground tabular-nums">
+              <span className="block text-lg font-semibold leading-none text-foreground tabular-nums">
                 {level}
               </span>
             </div>
@@ -258,9 +258,9 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
                   : `${completedTodayCount} de ${routineSteps.length} hábitos completados`}
               </p>
             </div>
-            <div className="flex items-center gap-2.5 w-24 sm:w-48 shrink-0">
+            <div className="flex items-center gap-2.5 w-28 sm:w-52 shrink-0">
               <Progress aria-label="Rutina de hoy" value={routinePercent} className="h-2 bg-primary/15" />
-              <span className="text-xs font-bold text-primary-strong tabular-nums">{routinePercent}%</span>
+              <span className="text-xs font-semibold whitespace-nowrap text-primary-strong tabular-nums">{routinePercent} %</span>
             </div>
           </div>
 
@@ -338,7 +338,7 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
           </motion.div>
           <section className="rounded-2xl border bg-card p-5">
             <h2 className="ainara-eyebrow">
-              <PieChart size={16} aria-hidden /> SEGUIMIENTO
+              <PieChart size={16} aria-hidden /> Seguimiento
             </h2>
             <h3 className="font-display text-2xl">Rueda de la Vida{focusArea && ` · ${focusArea.label}`}</h3>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -363,7 +363,7 @@ export function QuestClient({ questData, progress }: QuestClientProps) {
               href={badgeAction}
               className="block rounded-2xl border border-primary/40 bg-primary/10 p-5 hover:bg-secondary"
             >
-              <p className="ainara-eyebrow">SIGUIENTE INSIGNIA</p>
+              <p className="ainara-eyebrow">Siguiente insignia</p>
               <h2 className="font-display text-2xl">{nextBadge.title}</h2>
               <p className="mt-1 text-sm">{nextBadge.requirement}</p>
               <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary-strong">

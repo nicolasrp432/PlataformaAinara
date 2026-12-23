@@ -26,7 +26,7 @@ export default async function AdminTestimonialsPage({ searchParams }: { searchPa
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">Testimonios</h1>
+        <h1 className="text-3xl">Testimonios</h1>
         <p className="mt-2 text-muted-foreground">
           Revisa los vídeos, su audiencia autorizada y los reportes antes de
           publicarlos.

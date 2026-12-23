@@ -36,13 +36,12 @@ export function FirstPractice() {
     >
       <div className={`${styles.container} ${styles.practiceGrid}`}>
         <div data-gsap="reveal">
-          <p className={styles.eyebrow}>Prueba el entrenador</p>
-          <h2 id="practice-title" className={`${styles.displayTitle} mt-3`}>
+          <h2 id="practice-title" className={styles.displayTitle}>
             Te piden otro favor.
             <br />
             <em>¿Qué necesitas tú?</em>
           </h2>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-[#4D5E57]">
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-[#535D59]">
             Tienes la tarde llena y estás a punto de decir que sí por costumbre. Haz una pausa, elige tu intención y escucha cómo suena un límite claro.
           </p>
 
@@ -67,15 +66,10 @@ export function FirstPractice() {
         </div>
 
         <div className={styles.rehearsalStage} data-gsap="reveal">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#F6D25C]/35 bg-[#F6D25C]/12 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#F6D25C]">
-              <Volume2 size={13} aria-hidden="true" />
-              Ensaya en voz alta
-            </span>
-            <span className="text-xs text-[#F8F5EF]/60">
-              Escenario 0{choice + 1} / 03
-            </span>
-          </div>
+          <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#F6D25C]">
+            <Volume2 size={16} aria-hidden="true" />
+            Ensaya en voz alta
+          </p>
 
           <div className="min-h-[7.5rem] sm:min-h-[8.5rem]" aria-live="polite" aria-atomic="true">
             <AnimatePresence mode="wait">

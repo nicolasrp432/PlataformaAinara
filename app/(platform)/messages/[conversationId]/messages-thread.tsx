@@ -470,7 +470,7 @@ export function MessagesThread({
                 {otherOnline && <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-success-solid ring-2 ring-background" />}
               </div>
               <div className="min-w-0">
-                <span className="text-sm font-bold truncate block group-hover:text-primary transition-colors leading-tight text-foreground">
+                <span className="text-sm font-semibold truncate block group-hover:text-primary transition-colors leading-tight text-foreground">
                   {otherUser.full_name}
                 </span>
                 <span className="text-xs text-muted-foreground block leading-tight flex items-center gap-1 mt-0.5">
@@ -483,7 +483,7 @@ export function MessagesThread({
               <Avatar className="h-9 w-9 shrink-0">
                 <AvatarFallback className="text-xs bg-muted">?</AvatarFallback>
               </Avatar>
-              <span className="text-sm font-bold">Conversación</span>
+              <span className="text-sm font-semibold">Conversación</span>
             </div>
           )}
         </div>
@@ -502,7 +502,7 @@ export function MessagesThread({
               <MessageCircle className="h-7 w-7" />
             </div>
             <div className="max-w-sm">
-              <p className="text-sm font-bold text-foreground">
+              <p className="text-sm font-semibold text-foreground">
                 Inicia una conversación con {otherUser?.full_name ?? "este explorador"}
               </p>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -512,7 +512,7 @@ export function MessagesThread({
 
             {/* Sugerencias de apertura */}
             <div className="pt-2 w-full max-w-sm space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground/80 uppercase tracking-wider text-left pl-1">
+              <p className="text-sm font-semibold text-muted-foreground/80r text-left pl-1">
                 Elige una frase y adáptala
               </p>
               <div className="flex flex-col gap-1.5">
@@ -605,7 +605,7 @@ export function MessagesThread({
                         title={isRead ? "Leído" : "Enviado"}
                         className={cn(
                           "inline-flex items-center",
-                          isRead ? "text-primary font-bold" : "text-muted-foreground/60"
+                          isRead ? "text-primary font-semibold" : "text-muted-foreground/60"
                         )}
                       >
                         {isRead ? (
@@ -702,7 +702,7 @@ export function MessagesThread({
             size="icon"
             onClick={() => handleSendText(body)}
             disabled={!body.trim() || isPending}
-            className="shrink-0 h-11 w-11 rounded-full bg-[#ffdc68] font-medium"
+            className="shrink-0 h-11 w-11 rounded-full bg-[#f6d25c] font-medium"
             aria-label={sendError ? "Reintentar envío" : "Enviar mensaje privado"}
             title="Enviar mensaje (Enter)"
           >

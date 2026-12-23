@@ -538,7 +538,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                         >
                           <Avatar className="h-9 w-9 ring-1 ring-primary/20 group-hover/avatar:ring-primary/60 transition-all duration-200">
                             <AvatarImage src={authorAvatar} className="object-cover" />
-                            <AvatarFallback className="bg-primary/15 text-primary-strong font-bold text-xs">
+                            <AvatarFallback className="bg-primary/15 text-primary-strong font-semibold text-xs">
                               {authorName.charAt(0).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
@@ -546,7 +546,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                       ) : (
                         <Avatar className="h-9 w-9 shrink-0 ring-1 ring-primary/20">
                           <AvatarImage src={authorAvatar} className="object-cover" />
-                          <AvatarFallback className="bg-primary/15 text-primary-strong font-bold text-xs">
+                          <AvatarFallback className="bg-primary/15 text-primary-strong font-semibold text-xs">
                             {authorName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -571,7 +571,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                             {isAuthorAdmin && (
                               <Badge
                                 variant="secondary"
-                                className="bg-primary/15 text-primary-strong border-none cursor-default py-0 px-1.5 h-4 text-[10px] uppercase font-bold tracking-wider rounded-full"
+                                className="bg-primary/15 text-primary-strong border-none cursor-default py-0 px-1.5 h-4 text-xs font-semiboldr rounded-full"
                               >
                                 Guía
                               </Badge>
@@ -579,7 +579,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                             {isAuthorMentor && !isAuthorAdmin && (
                               <Badge
                                 variant="secondary"
-                                className="bg-success-soft text-success-strong border-none cursor-default py-0 px-1.5 h-4 text-[10px] uppercase font-bold tracking-wider rounded-full"
+                                className="bg-success-soft text-success-strong border-none cursor-default py-0 px-1.5 h-4 text-xs font-semiboldr rounded-full"
                               >
                                 Mentoría
                               </Badge>
@@ -712,7 +712,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                                         <Link href={`/u/${rId}`} className="shrink-0">
                                           <Avatar className="h-6 w-6 ring-1 ring-primary/20">
                                             <AvatarImage src={rAvatar} className="object-cover" />
-                                            <AvatarFallback className="bg-primary/15 text-primary text-xs font-bold">
+                                            <AvatarFallback className="bg-primary/15 text-primary text-xs font-semibold">
                                               {rName.charAt(0).toUpperCase()}
                                             </AvatarFallback>
                                           </Avatar>
@@ -720,7 +720,7 @@ export function TabernaFeed({ initialReflections, currentUser, initialCursor, in
                                       ) : (
                                         <Avatar className="h-6 w-6 shrink-0 ring-1 ring-primary/20">
                                           <AvatarImage src={rAvatar} className="object-cover" />
-                                          <AvatarFallback className="bg-primary/15 text-primary text-xs font-bold">
+                                          <AvatarFallback className="bg-primary/15 text-primary text-xs font-semibold">
                                             {rName.charAt(0).toUpperCase()}
                                           </AvatarFallback>
                                         </Avatar>

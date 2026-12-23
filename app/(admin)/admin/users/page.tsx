@@ -66,7 +66,7 @@ export default async function AdminUsersPage({
   return (
     <div className="space-y-6">
       <header className="ainara-page-header">
-        <p className="ainara-eyebrow">PERSONAS / ACCESOS</p>
+        <p className="ainara-eyebrow">Personas y accesos</p>
         <h1>Cuida tu comunidad.</h1>
         <p>
           Gestiona cuentas, roles y accesos. Busca en todos los usuarios

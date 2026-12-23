@@ -216,7 +216,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
       {isEmpty && !requestPending && !requestSent && (
         <form onSubmit={handleCustomRequest} className="space-y-4">
           <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 space-y-2">
-            <div className="flex items-center gap-2 text-primary-strong font-semibold text-xs uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-primary-strong font-semibold text-xsr">
               <Sparkles className="w-4 h-4" />
               <span>Solicitar sesión</span>
             </div>
@@ -270,7 +270,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
           <div className="w-12 h-12 rounded-full bg-success-soft text-success-strong flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-foreground">¡Solicitud recibida!</h3>
+          <h3 className="text-base font-semibold text-foreground">¡Solicitud recibida!</h3>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto leading-relaxed">
             Tu solicitud está guardada para que el equipo de mentoría pueda revisar tu objetivo y coordinar contigo la sesión.
           </p>
@@ -288,7 +288,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
         <div className="space-y-5">
           {/* Step 1: Date selection */}
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-sm font-semiboldr text-muted-foreground">
               1. Selecciona el día
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -326,7 +326,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
           {/* Step 2: Time slot */}
           {selectedDate && (
             <div className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-sm font-semiboldr text-muted-foreground">
                 2. Selecciona la hora
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -358,7 +358,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
           {/* Step 3: Notes */}
           {selectedSlot && (
             <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-sm font-semiboldr text-muted-foreground">
                 3. ¿Qué te gustaría trabajar? (opcional)
               </h3>
               <Textarea
@@ -411,7 +411,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
           <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl"
             contentClassName="px-4 pb-6">
             <SheetHeader className="pb-1">
-              <SheetTitle className="text-base font-bold text-foreground">{title}</SheetTitle>
+              <SheetTitle className="text-base font-semibold text-foreground">{title}</SheetTitle>
               <SheetDescription className="text-xs">{description}</SheetDescription>
             </SheetHeader>
             <div className="pb-2">{bookingBody}</div>
@@ -427,7 +427,7 @@ export function MentorshipBookingDialog({ mentor, triggerLabel, triggerClassName
       <Dialog open={open} onOpenChange={changeOpen}>
         <DialogContent className="max-w-lg rounded-xl">
           <DialogHeader>
-            <DialogTitle className="text-lg font-bold text-foreground">{title}</DialogTitle>
+            <DialogTitle className="text-lg font-semibold text-foreground">{title}</DialogTitle>
             <DialogDescription className="text-xs">{description}</DialogDescription>
           </DialogHeader>
           {bookingBody}

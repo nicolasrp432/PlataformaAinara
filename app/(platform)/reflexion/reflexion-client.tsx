@@ -3,6 +3,7 @@
 import * as React from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { Flame, NotebookPen, ChevronLeft, ChevronRight, Filter } from "lucide-react"
+import { WhyVideo } from "@/components/video/why-video"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Sheet,
@@ -173,12 +174,13 @@ export function ReflexionClient({
           <p className="mt-1 font-display text-sm first-letter:uppercase text-muted-foreground sm:text-base">
             {dateLabel}
           </p>
+          <WhyVideo id="diario" className="mt-1" />
         </div>
 
         <div className="flex shrink-0 items-center gap-2 rounded-2xl border border-primary/25 bg-primary/10 px-2.5 py-2">
           <Flame className="h-4.5 w-4.5 text-primary-strong" aria-hidden="true" />
           <div className="leading-none">
-            <span className="text-base font-bold text-foreground"><span className="block text-xs font-medium text-muted-foreground">Racha del diario</span>{streak}</span>
+            <span className="text-base font-semibold text-foreground"><span className="block text-xs font-medium text-muted-foreground">Racha del diario</span>{streak}</span>
             <span className="ml-1 text-xs text-muted-foreground">
               {streak === 1 ? "día" : "días"}
             </span>

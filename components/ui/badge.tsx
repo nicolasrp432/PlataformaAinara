@@ -38,7 +38,7 @@ const badgeVariants = cva(
 
         // Premium: gold gradient
         premium:
-          "border-transparent gold-gradient text-primary-foreground shadow-sm font-bold tracking-wide",
+          "border-transparent gold-gradient text-primary-foreground shadow-sm font-semibold tracking-wide",
 
         // Muted
         muted:

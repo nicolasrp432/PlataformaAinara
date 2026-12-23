@@ -1,3 +1,4 @@
+import { WhyVideo } from "@/components/video/why-video"
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -108,13 +109,13 @@ export default async function TabernaPage({ searchParams }: { searchParams: Prom
           </div>
           <div className="flex items-center gap-2 sm:gap-6">
             <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-widest">Práctica en círculo</p>
+              <p className="text-sm font-semiboldst">Práctica en círculo</p>
               <h1 className="font-display text-3xl leading-tight sm:text-4xl">{experience.title}</h1>
               <p className="leading-relaxed">{experience.exercise}</p>
             </div>
             <Image src={`/mitra/${skills[skill].art}.webp`} width={112} height={112} alt="" className="hidden shrink-0 mix-blend-multiply sm:block" />
           </div>
-          <a href="#conversaciones" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#ffda64] px-4 py-2 text-sm font-bold hover:bg-[#ffcf33]">
+          <a href="#conversaciones" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f6d25c] px-4 py-2 text-sm font-semibold hover:bg-[#f6d25c]">
             Leer las experiencias <ArrowDown className="size-4" aria-hidden />
           </a>
         </header>
@@ -185,6 +186,7 @@ export default async function TabernaPage({ searchParams }: { searchParams: Prom
           <p className="mitra-eyebrow">Comunidad</p>
           <h1 className="mb-2 mt-2 font-display text-4xl font-medium leading-[1.05] tracking-tight text-forest sm:text-5xl">Círculos</h1>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">Lee a tu ritmo, pide apoyo o comparte cómo te fue al practicar.</p>
+          <WhyVideo id="comunidad" className="mt-2" />
         </div>
         <Image src={`/mitra/${skill ? skills[skill].art : 10}.webp`} width={180} height={180} alt="" className="w-16 shrink-0 mix-blend-multiply sm:w-24" />
       </header>

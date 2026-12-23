@@ -113,7 +113,7 @@ export default async function ProfilePage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-8 sm:space-y-5 [overflow-wrap:anywhere]">
-      <header className="grid gap-4 rounded-2xl bg-[#e1efe4] p-4 text-forest sm:rounded-3xl sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <header className="grid gap-4 rounded-2xl bg-[#dfeee0] p-4 text-forest sm:rounded-3xl sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <Avatar className="size-14 shrink-0 border-2 border-white bg-card sm:size-16">
             <AvatarImage alt="" src={userData.avatarUrl || undefined} />
@@ -122,7 +122,7 @@ export default async function ProfilePage({
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-widest">Mi perfil</p>
+            <p className="text-sm font-semiboldst">Mi perfil</p>
             <h1 className="font-display text-2xl leading-tight sm:text-3xl">{userData.full_name}</h1>
             <p className="text-sm text-forest-muted">{userData.email}</p>
           </div>
@@ -147,7 +147,7 @@ export default async function ProfilePage({
               <dt className="inline-flex items-center gap-1 text-xs font-medium text-forest-muted">
                 <Icon size={14} aria-hidden />{label}
               </dt>
-              <dd className="font-bold">{value}</dd>
+              <dd className="font-semibold">{value}</dd>
             </div>
           ))}
         </dl>
@@ -467,7 +467,7 @@ async function AccessPanel({
         )}
         {lifetime && (
           <div>
-            <h2 className="font-semibold">Acceso de por vida</h2>
+            <h2 className="">Acceso de por vida</h2>
             <p className="text-sm text-muted-foreground">
               Pago único, sin renovaciones. Lo conservas al cancelar el acompañamiento mensual.
             </p>
@@ -477,7 +477,7 @@ async function AccessPanel({
           <p>Acceso gratuito a la primera clase de cada curso y a tu espacio personal.</p>
         )}
         <div className="space-y-3 border-t pt-4">
-          <h2 className="font-semibold">Acompañamiento mensual</h2>
+          <h2 className="">Acompañamiento mensual</h2>
           {error ? (
             <p>No se pudo consultar la suscripción. Revisa Facturación.</p>
           ) : (
@@ -551,7 +551,7 @@ async function MessagesPanel({ userData }: { userData: Identity }) {
                       </span>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {conv.unreadCount > 0 && (
-                          <Badge className="h-5 min-w-5 px-1 text-3xs font-bold rounded-full bg-primary text-primary-foreground">
+                          <Badge className="h-5 min-w-5 px-1 text-3xs font-semibold rounded-full bg-primary text-primary-foreground">
                             {conv.unreadCount}
                           </Badge>
                         )}

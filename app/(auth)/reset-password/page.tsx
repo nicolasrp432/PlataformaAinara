@@ -19,7 +19,7 @@ export default async function ResetPasswordPage() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[#faf9f5] p-4">
-      <Card className="w-full max-w-md text-[#203f39] [&_input]:min-h-11 [&_button]:min-h-11 [&_.bg-primary]:rounded-full [&_.bg-primary]:bg-[#203f39] [&_.bg-primary]:text-white">
+      <Card className="w-full max-w-md text-[#193f38] [&_input]:min-h-11 [&_button]:min-h-11 [&_.bg-primary]:rounded-full [&_.bg-primary]:bg-[#193f38] [&_.bg-primary]:text-white">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex justify-center">
             <Link href="/" aria-label="Mitra, volver al inicio"><BrandMark size="md" /></Link>

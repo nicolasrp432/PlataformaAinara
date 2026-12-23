@@ -155,7 +155,7 @@ export function ModerationList({
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Bandeja de moderación</h2>
+        <h2 className="text-xl">Bandeja de moderación</h2>
         <select
           aria-label="Filtrar por estado"
           value={filter}

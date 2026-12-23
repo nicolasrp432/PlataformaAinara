@@ -23,7 +23,7 @@ export default function AdminDashboardPage() {
         className="ainara-page-header flex flex-wrap items-end justify-between gap-5"
       >
         <div>
-          <p className="ainara-eyebrow">MITRA / ADMINISTRACIÓN</p>
+          <p className="ainara-eyebrow">Mitra</p>
           <h1>Administración</h1>
           <p>Gestiona cursos, accesos y actividad de la comunidad.</p>
         </div>
@@ -35,7 +35,7 @@ export default function AdminDashboardPage() {
         </Button>
       </header>
       <section data-tour="admin-daily-actions">
-        <p className="ainara-eyebrow">GESTIÓN DIARIA</p>
+        <p className="ainara-eyebrow">Gestión diaria</p>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {[
             {

@@ -17,7 +17,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
             <BrandMark size="sm" />
             <Wordmark size="sm" />
           </Link>
-          <Link className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-[#203f39] hover:underline" href="/dashboard">Mi espacio</Link>
+          <Link className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-[#193f38] hover:underline" href="/dashboard">Mi espacio</Link>
         </div>
       </header>
 

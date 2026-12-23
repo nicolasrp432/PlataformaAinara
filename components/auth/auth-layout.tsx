@@ -20,8 +20,8 @@ export function AuthLayout({
     </Link>
   )
   return (
-    <main className="grid min-h-dvh bg-[#faf9f5] text-[#203f39] lg:grid-cols-2">
-      <aside className="hidden flex-col items-start m-4 rounded-3xl bg-[#e6f0e7] p-10 lg:flex">
+    <main className="grid min-h-dvh bg-[#faf9f5] text-[#193f38] lg:grid-cols-2">
+      <aside className="hidden flex-col items-start m-4 rounded-3xl bg-[#dfeee0] p-10 lg:flex">
         {logo}
         <div className="m-auto max-w-lg py-12 text-center">
           <Image
@@ -42,8 +42,8 @@ export function AuthLayout({
           </p>
         </div>
       </aside>
-      <section className="m-auto w-full max-w-[28rem] space-y-6 px-5 py-8 [&_input]:bg-white [&_input]:border-border/50 [&_button[type=submit]]:rounded-full [&_button[type=submit]]:bg-[#203f39] [&_button[type=submit]]:text-white [&_button[type=submit]]:hover:bg-[#305b51] sm:px-8 [&_input]:min-h-11 [&_button]:min-h-11">
-        <div className="flex items-center justify-between rounded-xl bg-[#e6f0e7] py-2 pl-4 pr-3 lg:hidden">
+      <section className="m-auto w-full max-w-[28rem] space-y-6 px-5 py-8 [&_input]:bg-white [&_input]:border-border/50 [&_button[type=submit]]:rounded-full [&_button[type=submit]]:bg-[#193f38] [&_button[type=submit]]:text-white [&_button[type=submit]]:hover:bg-[#305b51] sm:px-8 [&_input]:min-h-11 [&_button]:min-h-11">
+        <div className="flex items-center justify-between rounded-xl bg-[#dfeee0] py-2 pl-4 pr-3 lg:hidden">
           {logo}
           <Image
             alt=""

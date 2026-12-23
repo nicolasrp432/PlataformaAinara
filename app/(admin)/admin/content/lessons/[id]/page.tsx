@@ -199,7 +199,7 @@ export default function LessonEditorPage() {
   if (isNew) {
     return (
       <div className="mx-auto max-w-lg space-y-4 py-16 text-center">
-        <h1 className="text-xl font-semibold text-foreground">
+        <h1 className="text-xl text-foreground">
           Crea la lección desde su formación
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -228,7 +228,7 @@ export default function LessonEditorPage() {
               {lesson.formation_title && <span>/</span>}
               <span>{lesson.module_title}</span>
             </div>
-            <h1 className="text-2xl font-bold text-foreground">
+            <h1 className="text-2xl text-foreground">
               {isNew ? "Nueva Lección" : lesson.title || "Sin título"}
             </h1>
           </div>
@@ -482,7 +482,7 @@ export default function LessonEditorPage() {
                 <div className="space-y-2">
                   <Label htmlFor="video-url">URL del vídeo (avanzado)</Label>
                   <Input
-                    id="video-url" type="url"
+                    id="video-url" type="text" inputMode="url"
                     value={lesson.video_url || ""}
                     onChange={(e) =>
                       setLesson({

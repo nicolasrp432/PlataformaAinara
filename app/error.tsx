@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect } from "react"
+import Image from "next/image"
+import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { AlertTriangle, RefreshCw } from "lucide-react"
 
 export default function GlobalError({
   error,
@@ -16,22 +17,16 @@ export default function GlobalError({
   }, [error])
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="max-w-md w-full text-center space-y-6">
-        <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
-          <AlertTriangle className="h-8 w-8 text-destructive" />
-        </div>
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold text-foreground">Algo salió mal</h1>
-          <p className="text-muted-foreground">
-            Ocurrió un error inesperado. Puedes intentar recargar la página.
-          </p>
-        </div>
-        <Button onClick={reset} className="bg-primary hover:bg-primary/90">
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Reintentar
-        </Button>
-      </div>
-    </div>
+    <main className="mx-auto flex min-h-svh max-w-md flex-col items-center justify-center p-6 text-center text-forest">
+      <Image src="/mitra/11.webp" alt="" width={150} height={150} className="mix-blend-multiply" />
+      <h1 className="mt-4 text-4xl">Algo no ha salido bien</h1>
+      <p className="mt-3 text-muted-foreground">
+        Ha fallado la página, no lo que tenías guardado. Vuelve a intentarlo.
+      </p>
+      <Button onClick={reset} className="mt-7">
+        <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+        Reintentar
+      </Button>
+    </main>
   )
 }

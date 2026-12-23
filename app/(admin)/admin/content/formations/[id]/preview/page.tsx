@@ -54,7 +54,7 @@ export default async function FormationPreview({
     <div className="mx-auto max-w-5xl space-y-6 [overflow-wrap:anywhere]">
       <section className="space-y-3 rounded-2xl border bg-card p-4 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="font-semibold">
+          <h1 className="">
             Vista previa privada · {data.is_published ? "Publicado" : "Borrador"}
           </h1>
           <Link

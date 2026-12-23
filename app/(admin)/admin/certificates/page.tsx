@@ -73,7 +73,7 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Certificados</h1>
+        <h1 className="text-2xl text-foreground">Certificados</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Certificados emitidos automáticamente al completar una formación.
         </p>
@@ -87,7 +87,7 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
               <Award className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">
+              <p className="text-2xl font-semibold text-foreground">
                 {totalCerts ?? 0}
               </p>
               <p className="text-sm text-muted-foreground">
@@ -102,7 +102,7 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
               <Users className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">
+              <p className="text-2xl font-semibold text-foreground">
                 {
                   new Set(
                     ((certificates ?? []) as unknown as CertificateRow[]).map(
@@ -134,7 +134,7 @@ export default async function CertificatesPage({ searchParams }: { searchParams:
       </form>
       <Pagination label="Matrículas" path="/admin/certificates" page={page} total={count ?? 0} params={{ q: search, by: byCourse ? "course" : "student", cert: String(certPage) }} />
       <IssueCertificateForm key={JSON.stringify([search, page, byCourse])} enrollments={eligible} />
-      <h2 className="text-xl font-semibold">Certificados emitidos</h2>
+      <h2 className="text-xl">Certificados emitidos</h2>
       <Pagination label="Certificados" path="/admin/certificates" pageKey="cert" page={certPage} total={totalCerts ?? 0} params={{ q: search, by: byCourse ? "course" : "student", page: String(page) }} />
 
       {/* Table */}

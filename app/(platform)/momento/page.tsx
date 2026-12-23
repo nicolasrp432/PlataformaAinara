@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowLeft, LifeBuoy } from "lucide-react"
 import { requireUser } from "@/lib/guards"
+import { WhyVideo } from "@/components/video/why-video"
 import { MomentFlow } from "@/components/emotional/moment-flow"
 
 export const metadata = { title: "Registrar un momento" }
@@ -30,6 +31,7 @@ export default async function MomentPage({
         body={!quick && params.paso === "cuerpo"}
         quick={quick}
       />
+      <WhyVideo id="momentos" className="mx-auto flex" />
     </div>
   )
 }

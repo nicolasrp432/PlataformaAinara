@@ -60,10 +60,10 @@ function Entry({ record }: { record: EmotionalRecord }) {
             {when}
           </time>
         </span>
-        <span className="text-sm font-bold">Detalles</span>
+        <span className="text-sm font-semibold">Detalles</span>
       </summary>
       <fieldset disabled={busy} className="min-w-0 space-y-3 pb-2 pt-4">
-        <p className="text-sm font-bold">
+        <p className="text-sm font-semibold">
           {["mood", "intensity", "zone", "sensation", "context", "need"]
             .map(value)
             .filter(Boolean)
@@ -72,7 +72,7 @@ function Entry({ record }: { record: EmotionalRecord }) {
         {mode === "read" ? (
           <>
             {value("note") && <p className="whitespace-pre-wrap">{value("note")}</p>}
-            <div className="flex flex-wrap gap-5 text-sm font-bold">
+            <div className="flex flex-wrap gap-5 text-sm font-semibold">
               <button className="min-h-11 underline" onClick={() => change("edit")}>
                 Editar nota
               </button>
@@ -97,7 +97,7 @@ function Entry({ record }: { record: EmotionalRecord }) {
             ) : (
               <p>¿Eliminar este momento y su nota? No se podrá recuperar.</p>
             )}
-            <div className="flex flex-wrap gap-4 text-sm font-bold">
+            <div className="flex flex-wrap gap-4 text-sm font-semibold">
               <button
                 className="min-h-11 rounded-full bg-[#1d5144] px-4 text-white"
                 onClick={submit}
@@ -146,8 +146,8 @@ export function MomentJournal({
         <h2 className="flex items-center gap-2 font-display text-3xl">
           <LockKeyhole size={19} /> Mis momentos
         </h2>
-        <div className="flex flex-wrap items-center gap-x-4 text-sm font-bold">
-          <Link className="rounded-full bg-[#ffdc68] px-4 py-3" href="/momento?modo=rapido">
+        <div className="flex flex-wrap items-center gap-x-4 text-sm font-semibold">
+          <Link className="rounded-full bg-[#f6d25c] px-4 py-3" href="/momento?modo=rapido">
             ＋ Registro rápido
           </Link>
         </div>
@@ -165,7 +165,7 @@ export function MomentJournal({
             {records.slice(0, limit).map((r) => (
               <Entry key={r.id + r.updated_at} record={r} />
             ))}
-            <div className="flex flex-wrap gap-4 text-sm font-bold">
+            <div className="flex flex-wrap gap-4 text-sm font-semibold">
               <Link className="py-3 hover:underline" href="/momento">
                 Registro guiado →
               </Link>
@@ -177,7 +177,7 @@ export function MomentJournal({
             </div>
           </div>
           <div id="patrones" className="scroll-mt-20 space-y-3 rounded-3xl bg-forest-soft p-5">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
+            <p className="flex items-center gap-2 text-sm font-semiboldst">
               <ChartNoAxesCombined size={17} /> Últimos 7 días
             </p>
             <h3 className="font-display text-2xl">
@@ -202,7 +202,7 @@ export function MomentJournal({
                 Es una coincidencia, no una causa. ¿Qué cambió de una ocasión a otra?
               </p>
             )}
-            <a className="inline-block py-2 font-bold hover:underline" href="/mi-mapa/evolucion#patrones">
+            <a className="inline-block py-2 font-semibold hover:underline" href="/mi-mapa/evolucion#patrones">
               Comparar mis semanas →
             </a>
             {records.length === 200 && (

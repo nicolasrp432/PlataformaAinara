@@ -50,6 +50,16 @@ export const updateModuleSchema = createModuleSchema
   .partial()
   .omit({ formation_id: true });
 
+/** Una clase admite un vídeo propio («/videos/<id>.mp4») o una URL http(s) externa. */
+export const lessonVideoSchema = z.string().refine((value) => {
+  if (/^\/videos\/[a-z0-9-]+\.mp4$/.test(value)) return true;
+  try {
+    return ["https:", "http:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}, "Usa un vídeo de Mitra (/videos/…) o una URL");
+
 export const createLessonSchema = z.object({
   module_id: z.string().uuid("ID de módulo inválido"),
   title: z
@@ -61,7 +71,7 @@ export const createLessonSchema = z.object({
   content_type: z
     .enum(["video", "audio", "text", "quiz", "exercise"])
     .default("video"),
-  video_url: z.string().url().optional().nullable(),
+  video_url: lessonVideoSchema.optional().nullable(),
   duration_seconds: z.number().int().min(0).default(0),
   is_free: z.boolean().default(false),
   is_published: z.boolean().default(false),

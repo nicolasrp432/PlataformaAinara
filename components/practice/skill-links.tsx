@@ -17,13 +17,13 @@ export function PracticeArt({ index, size = 56 }: { index: number; size?: number
 
 export const tones: Record<Skill, string> = {
   tiempo: "bg-[#fbeedb]",
-  pausa: "bg-[#e2f1e7]",
+  pausa: "bg-[#dfeee0]",
   celebrar: "bg-[#f7e6ea]",
   apoyo: "bg-[#ebe8fa]",
 }
 
 export const skillTile =
-  "group relative flex min-h-16 min-w-0 items-center gap-2 rounded-[20px] bg-white p-2 text-left text-xs font-bold leading-snug ring-1 ring-forest/10 transition-shadow hover:ring-[#194d42]/60 aria-[current=true]:ring-2 aria-[current=true]:ring-[#194d42] aria-pressed:ring-2 aria-pressed:ring-[#194d42] min-[380px]:text-sm sm:gap-3 sm:p-3"
+  "group relative flex min-h-16 min-w-0 items-center gap-2 rounded-[20px] bg-white p-2 text-left text-xs font-semibold leading-snug ring-1 ring-forest/10 transition-shadow hover:ring-[#194d42]/60 aria-[current=true]:ring-2 aria-[current=true]:ring-[#194d42] aria-pressed:ring-2 aria-pressed:ring-[#194d42] min-[380px]:text-sm sm:gap-3 sm:p-3"
 
 export function SkillTileContent({ skill, selected }: { skill: Skill; selected: boolean }) {
   const item = skills[skill]
@@ -81,7 +81,7 @@ export function GardenLink() {
     <Link
       href={practiceURL("jardin")}
       prefetch={false}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#dfeee0] px-4 py-2 text-sm font-bold text-forest hover:bg-[#cce6ce]"
+      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#dfeee0] px-4 py-2 text-sm font-semibold text-forest hover:bg-[#cce6ce]"
     >
       <Sprout className="size-5" aria-hidden /> Mi jardín{" "}
       <ArrowRight className="size-4" aria-hidden />

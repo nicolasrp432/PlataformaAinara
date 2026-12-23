@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  CirclePlay,
   Compass,
   CreditCard,
   Grid2X2,
@@ -48,6 +49,7 @@ export function ExploreMenu({ user, hasFullAccess, streak, mobile, collapsed }: 
     { href: "/profile", name: "Mi perfil", icon: UserRound },
     { href: "/profile/settings", name: "Configuración", icon: Settings },
     { href: "/billing", name: "Acceso y pagos", icon: CreditCard },
+    { href: "/como-funciona", name: "De dónde sale todo", icon: CirclePlay },
     { href: "/ayuda", name: "Ayuda", icon: LifeBuoy },
     ...(user.role === "admin"
       ? [{ href: "/admin", name: "Panel Admin", icon: LayoutDashboard }]
@@ -111,7 +113,7 @@ export function ExploreMenu({ user, hasFullAccess, streak, mobile, collapsed }: 
         <nav aria-label="Explorar Mitra">
           {EXPLORE_GROUPS.map((group) => (
             <section key={group.title} className="mt-5">
-              <h3 className="mb-2 text-sm font-bold">{group.title}</h3>
+              <h3 className="mb-2 text-sm font-semibold">{group.title}</h3>
               <div className="grid grid-cols-2 gap-1.5">
                 {group.items.map(({ href, icon: Icon, name, requiresMembership }) => {
                   const current = isNavItemActive(path, href)
@@ -150,7 +152,7 @@ export function ExploreMenu({ user, hasFullAccess, streak, mobile, collapsed }: 
             </section>
           ))}
           <section className="mt-5 border-t border-border/20 pt-4">
-            <h3 className="mb-1 text-sm font-bold">Mi cuenta</h3>
+            <h3 className="mb-1 text-sm font-semibold">Mi cuenta</h3>
             <div className="grid grid-cols-2 gap-x-2">
               {account.map(({ href, name, icon: Icon }) => (
                 <Link

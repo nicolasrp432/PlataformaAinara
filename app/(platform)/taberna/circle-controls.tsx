@@ -32,12 +32,12 @@ export function ReviewButton({ skill, content, author, replyTo, support, pending
     <Dialog>
       <DialogTrigger asChild>
         <Button type="button" disabled={pending || !text || content.length > 4000}
-          className="min-h-11 rounded-full bg-forest px-4 text-white hover:bg-[#26574d] dark:bg-[#ffda64] dark:text-forest">
+          className="min-h-11 rounded-full bg-forest px-4 text-white hover:bg-[#26574d] dark:bg-[#f6d25c] dark:text-forest">
           <Eye aria-hidden />{pending ? "Publicando…" : label}
         </Button>
       </DialogTrigger>
       <DialogContent className="gap-4 sm:rounded-3xl">
-        <DialogTitle className="pr-10 font-serif text-2xl font-normal">{label}</DialogTitle>
+        <DialogTitle className="pr-10 font-display text-2xl font-medium">{label}</DialogTitle>
         <DialogDescription className="text-sm leading-relaxed [overflow-wrap:anywhere]">
           {replyTo && <>En respuesta a <strong>{replyTo}</strong>. </>}
           {skill && <>En el círculo <strong>{skills[skill].theme}</strong> y en la vista general. </>}
@@ -53,7 +53,7 @@ export function ReviewButton({ skill, content, author, replyTo, support, pending
           <DialogClose asChild><Button type="button" variant="outline" className="min-h-11 rounded-full">Seguir editando</Button></DialogClose>
           <DialogClose asChild>
             <Button type="button" disabled={pending} onClick={onConfirm}
-              className="min-h-11 rounded-full bg-[#ffda64] text-forest hover:bg-[#ffcf33]">
+              className="min-h-11 rounded-full bg-[#f6d25c] text-forest hover:bg-[#f6d25c]">
               <Send aria-hidden />{replyTo ? "Publicar respuesta" : "Publicar en Círculos"}
             </Button>
           </DialogClose>
@@ -102,7 +102,7 @@ export function SafetyButton({ id, owner, author, onMute, reply = false }: {
         </button>
       </DialogTrigger>
       <DialogContent className="sm:rounded-3xl">
-        <DialogTitle className="pr-8 font-serif text-2xl font-normal">{label}</DialogTitle>
+        <DialogTitle className="pr-8 font-display text-2xl font-medium">{label}</DialogTitle>
         <DialogDescription>El equipo podrá ver el contenido, el motivo y tu cuenta. Los avisos no se atienden en tiempo real.</DialogDescription>
         <Link href="/ayuda" className="text-sm font-semibold underline underline-offset-4">Necesito ayuda urgente</Link>
         {reported ? <p role="status">Ya enviaste un aviso sobre este contenido.</p> : (

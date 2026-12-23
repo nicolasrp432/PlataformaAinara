@@ -67,7 +67,7 @@ export function ChartReflection({ chart, owner }: { chart: NatalChartRecord | nu
         )}
       </div>
       <div className="space-y-4 p-5 sm:p-6">
-        <h3 className="font-serif text-2xl">{chart ? "Explorar mi carta" : "Elige un símbolo"}</h3>
+        <h3 className="font-display text-2xl">{chart ? "Explorar mi carta" : "Elige un símbolo"}</h3>
         {chart && (
           <div className="flex flex-wrap gap-1" role="group" aria-label="Explorar por">
             {categories.map(key => <button type="button" key={key} disabled={busy} aria-pressed={group === key}
@@ -116,7 +116,7 @@ export function ChartReflection({ chart, owner }: { chart: NatalChartRecord | nu
         )}
         <div aria-live="polite" className="space-y-2">
           <p className="flex items-center gap-2 font-semibold"><Feather size={17} aria-hidden /> {prompt.focus}</p>
-          <p className="font-serif text-2xl leading-snug">{prompt.question}</p>
+          <p className="font-display text-2xl leading-snug">{prompt.question}</p>
         </div>
         <p className="text-sm">Puedes llevar esta pregunta al diario sin compartir la carta, el signo ni tus datos de nacimiento.</p>
         {added ? (
@@ -127,7 +127,7 @@ export function ChartReflection({ chart, owner }: { chart: NatalChartRecord | nu
           </div>
         ) : (
           <button type="button" onClick={saveQuestion} disabled={busy}
-            className="min-h-12 rounded-full bg-[#ffda64] px-5 font-semibold hover:bg-[#ffce37] disabled:opacity-70">
+            className="min-h-12 rounded-full bg-[#f6d25c] px-5 font-semibold hover:bg-[#f6d25c] disabled:opacity-70">
             {busy ? "Guardando…" : "Guardar solo la pregunta"}
           </button>
         )}

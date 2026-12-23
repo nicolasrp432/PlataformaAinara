@@ -38,7 +38,7 @@ export function WeekReflection({ owner, period }: { owner: string; period: strin
     }
   }
   return (
-    <section id="revision" className="scroll-mt-24 space-y-4 rounded-3xl bg-[#eee8fa] p-5 sm:p-7">
+    <section id="revision" className="scroll-mt-24 space-y-4 rounded-3xl bg-[#eee9f9] p-5 sm:p-7">
       <h2 className="flex items-center gap-2 font-display text-3xl">
         <PenLine size={22} aria-hidden />
         Mi reflexión semanal
@@ -54,7 +54,7 @@ export function WeekReflection({ owner, period }: { owner: string; period: strin
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#194d42] px-4 font-bold text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#194d42] px-4 font-semibold text-white"
               href="/reflexion#momentos"
             >
               Ver mi diario <ArrowRight size={17} aria-hidden />

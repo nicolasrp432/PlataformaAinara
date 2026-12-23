@@ -1,0 +1,9 @@
+{"id":"entrenador","title":"Ensayar antes de la conversación","where":"Entrenador (/entrenador)","fuentes":[["Speed, Goldstein y Goldfried (2018), Clinical Psychology: Science and Practice","https://doi.org/10.1111/cpsp.12216"],["Gollwitzer y Sheeran (2006), Advances in Experimental Social Psychology","https://doi.org/10.1016/S0065-2601(06)38002-1"]],
+"scenes":[
+{"id":"hook","text":"Sabes exactamente lo que tenías que haber dicho. Lo sabes… tres horas después, en la ducha."},
+{"id":"idea","text":"No te faltan palabras. Te falta ensayo."},
+{"id":"origen","text":"La psicología lo usa desde los años sesenta: practicar una conversación en un lugar seguro, antes de tenerla. Se llama ensayo conductual."},
+{"id":"plan","text":"Y hay algo más: decidir de antemano qué harás. Si me piden otro favor, entonces diré: déjame pensarlo."},
+{"id":"dato","text":"Al reunir 94 pruebas, este tipo de plan ayudó a cumplir más lo que la gente se proponía."},
+{"id":"uso","text":"En el Entrenador eliges una habilidad. Poner límites, hacer una pausa, reconocer la alegría, buscar compañía. Ensayas una situación. Y te llevas un reto pequeño para hoy."},
+{"id":"cierre","text":"No sale perfecto a la primera. Por eso se llama practicar."}]}

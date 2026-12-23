@@ -92,7 +92,7 @@ export function FocusCard({
           />
           <div className="w-2/3 sm:w-3/5">
             <TodayDate />
-            <h1 className="mt-1 font-display text-3xl font-semibold leading-tight tracking-tight text-forest sm:text-4xl xl:text-5xl">
+            <h1 className="mt-1 font-display text-3xl leading-tight tracking-tight text-forest sm:text-4xl xl:text-5xl">
               Hola{name ? ", " + name : ""}.
             </h1>
           </div>
@@ -129,7 +129,7 @@ export function FocusCard({
                   key={item}
                   aria-pressed={item === goal}
                   onClick={() => save(item)}
-                  className="flex min-h-11 items-center gap-1 rounded-xl bg-[#eff5eb] px-3 text-left text-sm hover:bg-[#dfecdc] aria-pressed:bg-[#ffdc68]"
+                  className="flex min-h-11 items-center gap-1 rounded-xl bg-[#eff5eb] px-3 text-left text-sm hover:bg-[#dfecdc] aria-pressed:bg-[#f6d25c]"
                 >
                   {item === goal && <Check size={16} aria-hidden />}
                   {item}
@@ -165,14 +165,14 @@ export function FocusCard({
           className="hidden shrink-0 lg:block"
         />
         <div className="min-w-0 grow">
-          <div className="mb-1 flex items-center gap-2 text-xs font-bold text-[#45685a]">
+          <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-[#45685a]">
             <History size={16} aria-hidden />
             {review ? "Para retomar" : "Tu próxima práctica"}
           </div>
           <h2 className="font-display text-2xl text-forest sm:text-3xl">
             {review ? "¿Cómo te fue?" : practice ? skills[practice].title : "Ensaya a tu ritmo"}
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-[#486156]">
+          <p className="mt-1 text-sm leading-relaxed text-[#416857]">
             {review
               ? "Retoma «" + skills[due].title + "». Puedes pasar si no se dio la ocasión."
               : practice
@@ -185,7 +185,7 @@ export function FocusCard({
         <div className="flex flex-col items-center gap-1 text-sm sm:flex-row sm:gap-5 lg:shrink-0 lg:flex-col lg:gap-1">
           <Link
             href={practiceURL(destination) + (review ? "&habilidad=" + due : "")}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#ffdc68] px-5 py-3 font-bold hover:bg-[#ffce37] sm:w-auto lg:w-full"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#f6d25c] px-5 py-3 font-semibold hover:bg-[#f6d25c] sm:w-auto lg:w-full"
           >
             {review ? "Contar cómo me fue" : practice ? "Empezar práctica" : "Explorar mi jardín"}
             <ArrowRight size={17} aria-hidden />

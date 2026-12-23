@@ -22,7 +22,7 @@ export function WheelWeek({ wheels }: { wheels: Awaited<ReturnType<typeof weekWh
         </h2>
         <a
           href="/rueda-de-la-vida"
-          className="inline-flex min-h-11 items-center gap-1 font-bold underline"
+          className="inline-flex min-h-11 items-center gap-1 font-semibold underline"
         >
           Abrir mi rueda <ArrowRight size={16} aria-hidden />
         </a>
@@ -68,7 +68,7 @@ export function WheelWeek({ wheels }: { wheels: Awaited<ReturnType<typeof weekWh
             </details>
             <a
               href={wheelGoalHref(focus.key)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#ffdc68] px-4 font-bold"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#f6d25c] px-4 font-semibold"
             >
               Explorar este objetivo <ArrowRight size={16} aria-hidden />
             </a>

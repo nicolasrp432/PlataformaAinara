@@ -1,0 +1,9 @@
+{"id":"diario","title":"Escribir para entender","where":"Diario (/reflexion)","fuentes":[["Pennebaker y Beall (1986), Journal of Abnormal Psychology","https://pubmed.ncbi.nlm.nih.gov/3745650/"],["Frattaroli (2006), Psychological Bulletin","https://pubmed.ncbi.nlm.nih.gov/17073523/"]],
+"scenes":[
+{"id":"hook","text":"Hay cosas que solo entiendes cuando las escribes."},
+{"id":"origen","text":"En 1986, el psicólogo James Pennebaker probó algo muy sencillo. Pidió a un grupo de estudiantes que escribiera sobre lo más difícil que había vivido. Quince minutos al día. Cuatro días seguidos."},
+{"id":"dato","text":"Desde entonces se ha estudiado en más de cien experimentos. El efecto medio es pequeño. Pero existe."},
+{"id":"idea","text":"Lo que da vueltas en la cabeza no tiene orden. Al escribirlo, le das un principio, un medio y un final."},
+{"id":"uso","text":"En tu diario eliges cómo estás, escribes qué ha pasado y señalas una prioridad para hoy. Es privado."},
+{"id":"cuidado","text":"No hace falta escribir bonito, ni todos los días. Y si algo duele demasiado, para. Busca a alguien con quien hablarlo."},
+{"id":"cierre","text":"Dos líneas sinceras valen más que una página perfecta."}]}

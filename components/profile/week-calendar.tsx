@@ -78,7 +78,7 @@ export function WeekCalendar({ days }: { days: Day[] }) {
                     {d[key].length ? (
                       <span
                         className={
-                          "inline-flex size-5 items-center justify-center rounded-full text-xs font-bold text-[#15372e] " +
+                          "inline-flex size-5 items-center justify-center rounded-full text-xs font-semibold text-[#15372e] " +
                           fill
                         }
                       >
@@ -104,7 +104,7 @@ export function WeekCalendar({ days }: { days: Day[] }) {
               {areas.map((a) =>
                 day[a.key].length ? (
                   <div key={a.key}>
-                    <dt className="font-bold">{a.label}</dt>
+                    <dt className="font-semibold">{a.label}</dt>
                     <dd>{counts(day[a.key])}</dd>
                   </div>
                 ) : null
@@ -118,7 +118,7 @@ export function WeekCalendar({ days }: { days: Day[] }) {
       </div>
       {!active.length && (
         <Link
-          className="inline-flex min-h-11 items-center rounded-full bg-[#ffdc68] px-5 font-semibold"
+          className="inline-flex min-h-11 items-center rounded-full bg-[#f6d25c] px-5 font-semibold"
           href="/momento"
         >
           Registrar cómo me siento hoy

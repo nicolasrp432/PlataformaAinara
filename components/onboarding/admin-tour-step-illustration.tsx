@@ -38,30 +38,30 @@ export function AdminTourStepIllustration({
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg border border-border/30 bg-card p-2.5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-sm font-semiboldr text-muted-foreground">
                   Usuarios
                 </span>
                 <Users className="h-3.5 w-3.5 text-primary-strong" />
               </div>
-              <p className="mt-1 text-base font-bold text-foreground">Activos</p>
+              <p className="mt-1 text-base font-semibold text-foreground">Activos</p>
             </div>
             <div className="rounded-lg border border-primary/40 bg-card p-2.5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-sm font-semiboldr text-muted-foreground">
                   Avance
                 </span>
                 <TrendingUp className="h-3.5 w-3.5 text-success-strong" />
               </div>
-              <p className="mt-1 text-base font-bold text-foreground">En vivo</p>
+              <p className="mt-1 text-base font-semibold text-foreground">En vivo</p>
             </div>
             <div className="rounded-lg border border-border/30 bg-card p-2.5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-sm font-semiboldr text-muted-foreground">
                   Cursos
                 </span>
                 <BookOpen className="h-3.5 w-3.5 text-primary-strong" />
               </div>
-              <p className="mt-1 text-base font-bold text-foreground">Catálogo</p>
+              <p className="mt-1 text-base font-semibold text-foreground">Catálogo</p>
             </div>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function AdminTourStepIllustration({
                   )}
                   <span className="truncate">{row.label}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary-strong">
+                <span className="shrink-0 rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-semibold text-primary-strong">
                   {row.badge}
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function AdminTourStepIllustration({
           <div className="space-y-2 rounded-lg border border-border/30 bg-card p-2.5 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary-strong">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/20 text-[10px] font-semibold text-primary-strong">
                   AL
                 </span>
                 <div>

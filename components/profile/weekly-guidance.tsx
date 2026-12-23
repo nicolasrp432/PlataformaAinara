@@ -31,7 +31,7 @@ export function WeeklyGuidance(input: GuidanceInput) {
     >
       <h2
         id="guidance-title"
-        className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest"
+        className="flex items-center gap-2 text-sm font-semiboldst"
       >
         <Compass size={17} aria-hidden /> Tu siguiente paso
       </h2>

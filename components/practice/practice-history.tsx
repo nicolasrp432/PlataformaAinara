@@ -42,7 +42,7 @@ function dateLabel(record: Attempt) {
 function Intention({ record }: { record: Attempt }) {
   const { intention, phrase } = record.payload
   return (
-    <div className="space-y-2 rounded-2xl bg-[#fff0bf] p-5">
+    <div className="space-y-2 rounded-2xl bg-[#fff0ce] p-5">
       <p className={eyebrow}>Mi intención</p>
       <p className="whitespace-pre-wrap">{intention}</p>
       {typeof phrase === "string" && phrase && (
@@ -292,7 +292,7 @@ export function PracticeHistory({
             incluso si te costó.
           </p>
           {!next && pending.length > 0 && (
-            <p className="text-sm font-bold">Mañana podrás revisar tus ensayos de hoy.</p>
+            <p className="text-sm font-semibold">Mañana podrás revisar tus ensayos de hoy.</p>
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {next ? (
@@ -314,7 +314,7 @@ export function PracticeHistory({
       </header>
 
       {progress === null && (
-        <p role="status" className="rounded-2xl bg-[#fff0bf] p-4 text-sm">
+        <p role="status" className="rounded-2xl bg-[#fff0ce] p-4 text-sm">
           No pudimos consultar los totales. Estos hitos reflejan hasta 60 ensayos recientes.
         </p>
       )}

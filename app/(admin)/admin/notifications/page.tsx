@@ -25,7 +25,7 @@ export default async function AdminNotificationsPage() {
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold">Notificaciones</h1>
+        <h1 className="text-2xl">Notificaciones</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Envía mensajes in-app a grupos de usuarios o a toda la comunidad.
         </p>

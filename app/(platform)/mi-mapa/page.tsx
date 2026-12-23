@@ -1,3 +1,4 @@
+import { WhyVideo } from "@/components/video/why-video"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -37,7 +38,7 @@ export default async function MapPage({
     if (!profile) throw new Error("No se pudo consultar el perfil.")
     content = (
       <>
-        <h1 className="font-serif text-4xl">Mi cielo de origen</h1>
+        <h1 className="font-display text-4xl">Mi cielo de origen</h1>
         <ChartPanel
           userData={{
             id: user.id,
@@ -93,6 +94,7 @@ async function MapHome({ owner }: { owner: string }) {
         <p className="mitra-eyebrow">Autoconocimiento</p>
         <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl">Mi mapa</h1>
         <p className="text-muted-foreground">Hay muchas formas de conocerte. Elige la que te sirva hoy.</p>
+        <WhyVideo id="mapa" />
       </header>
       {/* La rueda es el mapa de verdad: se enseña, no se enlaza en una lista. */}
       <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
@@ -132,7 +134,7 @@ async function MapHome({ owner }: { owner: string }) {
             className="size-12 shrink-0 rounded-full bg-[#fffdf9] object-contain p-1 sm:size-20"
           />
           <span>
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary-soft">
+            <span className="text-sm font-semibold text-primary-soft">
               Semana privada
             </span>
             <strong className="my-1 block font-display text-3xl font-medium">Mi evolución</strong>
