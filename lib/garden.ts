@@ -1,5 +1,6 @@
 import type { SkillProgress } from "./emotional/progress"
 import type { Skill } from "./practice"
+import { localDay } from "./local-day.ts"
 
 export const challenges: Record<Skill, string> = {
   tiempo: "Ante una petición pequeña, darme un minuto y decir cuándo responderé.",
@@ -19,12 +20,13 @@ export function gardenLinks(skill: Skill) {
 
 type Sample = { created_at: string; payload: Record<string, unknown> }
 
-// Inputs are the current user's practice records. Match the aggregate's UTC
-// dates without drawing any conclusions from mood, notes, or private wording.
+// Inputs are the current user's practice records. Match the aggregate's
+// local dates without drawing any conclusions from mood, notes, or private wording.
 export function recentSkillProgress(
   skill: Skill,
   attempts: Sample[],
-  reviews: readonly string[]
+  reviews: readonly string[],
+  zone: string
 ): SkillProgress {
   const dates = new Set<string>()
   let count = 0, reviewed = 0, tried = 0
@@ -34,7 +36,7 @@ export function recentSkillProgress(
     const timestamp = Date.parse(created_at)
     if (!Number.isFinite(timestamp)) continue
     const iso = new Date(timestamp).toISOString()
-    dates.add(iso.slice(0, 10))
+    dates.add(localDay(timestamp, zone))
     if (latest === null || iso > latest) latest = iso
     count++
     const review = typeof payload.review === "string" ? reviews.indexOf(payload.review) : -1

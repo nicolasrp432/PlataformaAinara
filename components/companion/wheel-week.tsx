@@ -5,12 +5,12 @@ import { LIFE_AREAS } from "@/lib/life-wheel"
 import type { weekWheels } from "@/lib/emotional/goal-data"
 import { wheelGoalHref } from "@/lib/wheel-steps"
 
-export function WheelWeek({ wheels }: { wheels: Awaited<ReturnType<typeof weekWheels>> }) {
+export function WheelWeek({ wheels, zone }: { wheels: Awaited<ReturnType<typeof weekWheels>>; zone: string }) {
   const [chosen, before] = wheels
   const show = chosen ?? before
   const focus = LIFE_AREAS.find((a) => a.key === show?.focus)
   const date = (value: string) =>
-    new Date(value).toLocaleDateString("es-ES", { timeZone: "UTC", day: "numeric", month: "short" })
+    new Date(value).toLocaleDateString("es-ES", { timeZone: zone, day: "numeric", month: "short" })
   return (
     <section
       id="rueda"
@@ -40,7 +40,7 @@ export function WheelWeek({ wheels }: { wheels: Awaited<ReturnType<typeof weekWh
           </div>
           <div className="space-y-3">
             <p className="text-sm">
-              {chosen ? "Semana elegida" : "Semana anterior"} · {date(show.created_at)} · UTC
+              {chosen ? "Semana elegida" : "Semana anterior"} · {date(show.created_at)}
             </p>
             <h3 className="font-display text-xl font-medium">Tu prioridad fue {focus.label.toLowerCase()}</h3>
             <p>

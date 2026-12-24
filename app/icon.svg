@@ -1,6 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#123F39"/>
-  <g transform="translate(0 1)">
+  <defs>
+    <radialGradient id="luz" cx=".5" cy=".12" r="1">
+      <stop offset="0" stop-color="#22695A"/>
+      <stop offset=".55" stop-color="#123F39"/>
+      <stop offset="1" stop-color="#0D302B"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#luz)"/>
+  <g transform="translate(0 1.00) scale(1)">
     <path d="M39 16a7 7 0 1 1-14 0 7 7 0 1 1 14 0" fill="#FFD065"/>
     <path d="M30 50C19 49 9 44 8 30V17C22 19 30 29 30 41V42L18 29C19 37 25 43 30 46Z" fill="#FFF4D6"/>
     <path d="M30 50C19 49 9 44 8 30V17C22 19 30 29 30 41V42L18 29C19 37 25 43 30 46Z" transform="translate(64 0) scale(-1 1)" fill="#A1E2BF"/>

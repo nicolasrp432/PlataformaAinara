@@ -3,299 +3,250 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
+import { Loader2, MailCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { PasswordInput } from "@/components/auth/password-input"
+import { AuthField, focusFirstError } from "@/components/auth/auth-field"
+import { AuthNotice } from "@/components/auth/auth-notice"
+import { authButton } from "@/components/auth/auth-layout"
+import { authHref } from "@/components/auth/auth-tabs"
 import { createClient } from "@/lib/supabase/client"
 import { safeRedirectTarget } from "@/lib/access"
 import {
+  checkAuthFields,
   describeAuthError,
+  isExistingAccount,
+  MIN_PASSWORD_LENGTH,
   normalizeEmail,
   supabaseEnvIsPlaceholder,
   SUPABASE_ENV_MESSAGE,
   type AuthErrorKind,
+  type AuthField as FieldName,
 } from "@/lib/auth-errors"
-import { Loader2, AlertCircle, CheckCircle2, MailCheck } from "lucide-react"
-
-const MIN_PASSWORD_LENGTH = 8
 
 export function RegisterForm() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const redirectTo = safeRedirectTarget(searchParams.get("redirect"))
-
-  const switchHref = "/login" + (redirectTo === "/dashboard" ? "" : "?redirect=" + encodeURIComponent(redirectTo))
-  const [isLoading, setIsLoading] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
-  const [errorKind, setErrorKind] = React.useState<AuthErrorKind | null>(null)
-  const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
-  const [resendState, setResendState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle")
+  const redirectTo = safeRedirectTarget(useSearchParams().get("redirect"))
+  const [loading, setLoading] = React.useState(false)
+  const [error, setError] = React.useState<{ kind: AuthErrorKind; message: string } | null>(null)
+  const [fieldErrors, setFieldErrors] = React.useState<Partial<Record<FieldName, string>>>({})
+  const [password, setPassword] = React.useState("")
+  const [sent, setSent] = React.useState({ name: "", email: "" })
+  const [confirming, setConfirming] = React.useState(false)
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setIsLoading(true)
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const name = String(data.get("name")).trim()
+    const email = normalizeEmail(String(data.get("email")))
+    // Del formulario y no del estado: se puede escribir antes de que React arranque.
+    const password = String(data.get("password"))
+    setPassword(password)
+    const errors = checkAuthFields({ name, email, password }, true)
+    setFieldErrors(errors)
     setError(null)
-    setErrorKind(null)
+    if (Object.keys(errors).length) return focusFirstError(form, errors)
+    if (supabaseEnvIsPlaceholder()) return setError({ kind: "unknown", message: SUPABASE_ENV_MESSAGE })
 
-    const formData = new FormData(event.currentTarget)
-    const name = (formData.get("name") as string).trim()
-    const email = normalizeEmail(formData.get("email") as string)
-    const password = formData.get("password") as string
-    const confirmPassword = formData.get("confirmPassword") as string
-
-    if (!name) {
-      setError("Escribe tu nombre.")
-      setIsLoading(false)
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setError("Las dos contraseñas no coinciden.")
-      setIsLoading(false)
-      return
-    }
-
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`)
-      setIsLoading(false)
-      return
-    }
-
-    if (supabaseEnvIsPlaceholder()) {
-      setError(SUPABASE_ENV_MESSAGE)
-      setIsLoading(false)
-      return
-    }
-
+    setLoading(true)
     try {
-      const supabase = createClient()
-
-      const { data, error: authError } = await supabase.auth.signUp({
+      const acceptedAt = new Date().toISOString()
+      const { data: created, error: authError } = await createClient().auth.signUp({
         email,
         password,
         options: {
-          // Tras confirmar el email el usuario entra directamente a la
-          // plataforma en su nivel gratuito. Ya no hay cola de aprobación.
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
+          emailRedirectTo: confirmUrl(redirectTo),
           data: {
             full_name: name,
             avatar_url: null,
             role: "student",
             platform_tour_pending: true,
-            terms_accepted_at: new Date().toISOString(),
-            privacy_accepted_at: new Date().toISOString(),
+            terms_accepted_at: acceptedAt,
+            privacy_accepted_at: acceptedAt,
           },
         },
       })
-
-      if (authError) {
-        const friendly = describeAuthError(authError)
-        setError(friendly.message)
-        setErrorKind(friendly.kind)
-        return
-      }
-
-      if (data.session) {
-        // Confirmación de email desactivada en Supabase → dentro al instante.
+      if (authError) throw authError
+      if (created.session) {
+        // Sin confirmación por email: dentro al instante. El botón sigue
+        // ocupado hasta que se abre la plataforma.
         router.push(redirectTo)
         router.refresh()
         return
       }
-
-      if (data.user) {
-        setPendingEmail(email)
-      }
+      if (isExistingAccount(created.user)) throw { code: "user_already_exists" }
+      setSent({ name, email })
+      setConfirming(true)
     } catch (err) {
-      const friendly = describeAuthError(err as { message?: string })
-      setError(friendly.message)
-      setErrorKind(friendly.kind)
-    } finally {
-      setIsLoading(false)
+      setError(describeAuthError(err as { message?: string }))
     }
+    setLoading(false)
   }
 
-  async function resendConfirmation(email: string) {
-    setResendState("sending")
-    try {
-      const supabase = createClient()
-      const { error: sendError } = await supabase.auth.resend({
-        type: "signup",
-        email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
-        },
-      })
-      if (sendError) throw sendError
-      setResendState("sent")
-    } catch {
-      setResendState("failed")
-    }
-  }
-
-  if (pendingEmail) {
+  if (confirming) {
     return (
-      <div className="space-y-5 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 ring-1 ring-primary/20">
-          <MailCheck className="h-7 w-7 text-primary" aria-hidden />
-        </div>
-        <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-foreground">
-            Confirma tu email
-          </h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Te hemos enviado un enlace a{" "}
-            <span className="font-medium text-foreground break-all">{pendingEmail}</span>.
-            Ábrelo y entrarás directamente a la plataforma.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-border/60 bg-muted/30 p-4 text-left text-sm text-muted-foreground">
-          ¿No lo ves? Revisa la carpeta de spam o promociones — suele llegar en
-          menos de un minuto.
-        </div>
-
-        <div className="space-y-2">
-          <Button
-            variant="outline"
-            className="w-full"
-            disabled={resendState === "sending" || resendState === "sent"}
-            onClick={() => resendConfirmation(pendingEmail)}
-          >
-            {resendState === "failed" && <span role="alert">Falló el envío. </span>}
-              {resendState === "sending" && (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
-            )}
-            {resendState === "sent"
-              ? "Enlace reenviado"
-              : "Reenviar enlace de confirmación"}
-          </Button>
-          <Button variant="ghost" className="w-full" onClick={() => router.push(switchHref)}>
-            Ir a iniciar sesión
-          </Button>
-        </div>
-      </div>
+      <ConfirmEmail
+        email={sent.email}
+        password={password}
+        redirectTo={redirectTo}
+        onChangeEmail={() => setConfirming(false)}
+      />
     )
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
       {redirectTo.startsWith("/learn/") && (
-        <p className="rounded-xl bg-muted p-3 text-sm">Al entrar abrirás la clase que elegiste.</p>
+        <p className="text-sm text-[#55645e]">Al entrar abrirás la clase que elegiste.</p>
       )}
       {error && (
-        <div
-          role="alert"
-          className="space-y-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-danger-strong"
-        >
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>{error}</span>
-          </div>
-          {errorKind === "email_taken" && (
-            <Link
-              href={switchHref}
-              className="ml-6 inline-block font-medium underline underline-offset-4"
-            >
-              Iniciar sesión
+        <AuthNotice>
+          <p>{error.message}</p>
+          {error.kind === "email_taken" && (
+            <Link href={authHref("/login", redirectTo)} className="inline-block font-semibold underline underline-offset-4">
+              Entrar con mi cuenta
             </Link>
           )}
-        </div>
+        </AuthNotice>
       )}
-
-      <div className="space-y-2">
-        <Label htmlFor="name">Nombre completo</Label>
-        <Input
-          id="name"
-          name="name"
-          placeholder="Tu nombre"
-          type="text"
-          autoCapitalize="words"
-          autoComplete="name"
-          disabled={isLoading}
-          required
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          name="email"
-          placeholder="tu@email.com"
-          type="email"
-          inputMode="email"
-          autoCapitalize="none"
-          autoComplete="email"
-          autoCorrect="off"
-          spellCheck={false}
-          disabled={isLoading}
-          required
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="password">Contraseña</Label>
-        <PasswordInput
-          id="password"
-          name="password"
-          autoComplete="new-password"
-          disabled={isLoading}
-          required
-          minLength={MIN_PASSWORD_LENGTH}
-          aria-describedby="password-hint"
-        />
-        <p id="password-hint" className="text-xs text-muted-foreground">
-          Mínimo {MIN_PASSWORD_LENGTH} caracteres
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="confirmPassword">Repite la contraseña</Label>
-        <PasswordInput
-          id="confirmPassword"
-          name="confirmPassword"
-          autoComplete="new-password"
-          disabled={isLoading}
-          required
-        />
-      </div>
-
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        Al crear tu cuenta aceptas los <Link className="underline" target="_blank" href="/terms">términos de servicio</Link> y la <Link className="underline" target="_blank" href="/privacy">política de privacidad</Link>.
-      </p>
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
-        Crear cuenta
+      <AuthField
+        id="name"
+        label="Nombre"
+        placeholder="¿Cómo te llamas?"
+        type="text"
+        autoCapitalize="words"
+        autoComplete="name"
+        defaultValue={sent.name}
+        disabled={loading}
+        error={fieldErrors.name}
+        required
+      />
+      <AuthField
+        id="email"
+        label="Email"
+        placeholder="tu@email.com"
+        type="email"
+        inputMode="email"
+        autoCapitalize="none"
+        autoComplete="email"
+        defaultValue={sent.email}
+        autoCorrect="off"
+        spellCheck={false}
+        disabled={loading}
+        error={fieldErrors.email}
+        required
+      />
+      <AuthField
+        id="password"
+        label="Contraseña"
+        type="password"
+        autoComplete="new-password"
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        disabled={loading}
+        error={fieldErrors.password}
+        hint={password.length >= MIN_PASSWORD_LENGTH ? "Longitud correcta ✓" : `Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
+        required
+      />
+      <Button type="submit" className={authButton} disabled={loading}>
+        {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+        {loading ? "Creando tu cuenta…" : "Crear cuenta gratis"}
       </Button>
-
-      <div className="space-y-2 rounded-xl border border-border/60 bg-muted/30 p-4">
-        <p className="text-xs font-medium text-foreground">
-          Tu cuenta gratuita incluye:
-        </p>
-        <ul className="space-y-1.5 text-xs text-muted-foreground">
-          {[
-            "La primera clase de cada formación, completa",
-            "Tu diario de reflexión diaria",
-            "Tu rueda de la vida y tu progreso",
-          ].map((item) => (
-            <li key={item} className="flex items-start gap-2">
-              <CheckCircle2
-                className="mt-px h-3.5 w-3.5 shrink-0 text-primary"
-                aria-hidden
-              />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="pt-1 text-xs text-muted-foreground">
-          Sin tarjeta. Después podrás elegir cómo continuar.
-        </p>
-      </div>
-      <p className="text-center text-sm text-muted-foreground">
-        ¿Ya tienes cuenta?{" "}
-        <Link href={switchHref} className="font-semibold text-foreground underline underline-offset-4">Inicia sesión</Link>
+      <p className="text-center text-xs leading-relaxed text-[#55645e]">
+        Al crearla aceptas los{" "}
+        <Link className="underline underline-offset-2" target="_blank" href="/terms">términos</Link> y la{" "}
+        <Link className="underline underline-offset-2" target="_blank" href="/privacy">política de privacidad</Link>.
       </p>
     </form>
+  )
+}
+
+function confirmUrl(redirectTo: string) {
+  return `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`
+}
+
+/**
+ * El enlace puede abrirse en otro navegador: pasa siempre que Mitra está
+ * instalada en el móvil. Por eso aquí se puede entrar después de confirmar,
+ * con la contraseña recién escrita y sin volver a teclearla.
+ */
+function ConfirmEmail({
+  email,
+  password,
+  redirectTo,
+  onChangeEmail,
+}: {
+  email: string
+  password: string
+  redirectTo: string
+  onChangeEmail: () => void
+}) {
+  const router = useRouter()
+  const [busy, setBusy] = React.useState<"enter" | "resend" | null>(null)
+  const [notice, setNotice] = React.useState<{ tone: "error" | "success"; text: string } | null>(null)
+  const headingRef = React.useRef<HTMLHeadingElement>(null)
+  React.useEffect(() => headingRef.current?.focus(), [])
+
+  async function enter() {
+    setBusy("enter")
+    setNotice(null)
+    try {
+      const { error } = await createClient().auth.signInWithPassword({ email, password })
+      if (error) throw error
+      router.push(redirectTo)
+      router.refresh()
+    } catch (err) {
+      const { kind, message } = describeAuthError(err as { message?: string })
+      setNotice({
+        tone: "error",
+        text: kind === "email_not_confirmed" ? "Todavía no consta. Abre el enlace del correo y vuelve a probar." : message,
+      })
+      setBusy(null)
+    }
+  }
+
+  async function resend() {
+    setBusy("resend")
+    setNotice(null)
+    try {
+      const { error } = await createClient().auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: confirmUrl(redirectTo) },
+      })
+      if (error) throw error
+      setNotice({ tone: "success", text: "Te hemos enviado otro enlace. Usa el del último correo." })
+    } catch (err) {
+      setNotice({ tone: "error", text: describeAuthError(err as { message?: string }).message })
+    }
+    setBusy(null)
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-3xl bg-[#e3efe3] p-6">
+        <MailCheck className="size-8 text-[#2f6b4f]" aria-hidden />
+        <h2 ref={headingRef} tabIndex={-1} className="mt-4 font-display text-2xl font-medium outline-none focus-visible:outline-none">
+          Mira tu correo
+        </h2>
+        <p className="mt-2 leading-relaxed">
+          Hemos enviado un enlace a <strong className="break-all font-semibold">{email}</strong>. Ábrelo para activar tu cuenta.
+        </p>
+        <p className="mt-2 text-sm text-[#3f554d]">Si no lo ves, mira en spam o promociones.</p>
+      </div>
+      {notice && <AuthNotice tone={notice.tone}>{notice.text}</AuthNotice>}
+      <Button className={authButton} disabled={busy !== null} onClick={enter}>
+        {busy === "enter" && <Loader2 className="size-4 animate-spin" aria-hidden />}
+        Ya lo he confirmado, entrar
+      </Button>
+      <div className="flex flex-wrap justify-center gap-x-6 text-sm font-semibold">
+        <button type="button" className="min-h-11 underline underline-offset-4 disabled:opacity-50" disabled={busy !== null} onClick={resend}>
+          {busy === "resend" ? "Enviando…" : "Enviar otro enlace"}
+        </button>
+        <button type="button" className="min-h-11 underline underline-offset-4 disabled:opacity-50" disabled={busy !== null} onClick={onChangeEmail}>
+          Cambiar el email
+        </button>
+      </div>
+    </div>
   )
 }

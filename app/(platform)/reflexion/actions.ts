@@ -3,14 +3,12 @@
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { awardXP } from "@/lib/services/xpService"
+import { canWriteDay, localDay } from "@/lib/local-day"
+import { getZone } from "@/lib/zone"
 
 const VALID_MOODS = ["radiante", "en_calma", "neutral", "nublado", "tormenta"] as const
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-
-function todayISO() {
-  return new Date().toISOString().slice(0, 10)
-}
 
 export async function upsertDailyReflection(formData: FormData) {
   const supabase = await createClient()
@@ -41,19 +39,21 @@ export async function upsertDailyReflection(formData: FormData) {
     return { error: "La reflexión no puede superar los 2000 caracteres." }
   }
 
-  const today = todayISO()
+  const now = Date.now()
+  const zone = await getZone()
   const rawDate = formData.get("entry_date")
   if (typeof rawDate !== "string" || !DATE_RE.test(rawDate) || !Number.isFinite(Date.parse(rawDate)) || new Date(rawDate).toISOString().slice(0, 10) !== rawDate) {
     return { error: "Fecha no válida." }
   }
-  if (rawDate > today) {
+  if (rawDate > localDay(now, zone)) {
     return { error: "No puedes escribir en el futuro." }
   }
   const entryDate = rawDate
-  const isToday = entryDate === today
+  // Quien empezó antes de medianoche puede guardar en su día un poco después.
+  const isOpen = canWriteDay(entryDate, now, zone)
 
   // Una edición solo puede afectar a la versión que se abrió para editar.
-  if (!isToday && !revision) return { error: "Solo puedes escribir la reflexión de hoy." }
+  if (!isOpen && !revision) return { error: "Solo puedes escribir la reflexión de hoy." }
 
   const values = { mood, content, updated_at: new Date().toISOString() }
   const query = revision
@@ -70,8 +70,8 @@ export async function upsertDailyReflection(formData: FormData) {
   // El registro de XP evita duplicados. Al editar hoy se puede reparar un fallo de asignación.
   let xpAwarded = 0
   let leveledUp = false
-  if (isToday) {
-    const result = await awardXP(supabase, "daily_reflection", data.id)
+  if (isOpen) {
+    const result = await awardXP(supabase, "daily_reflection", data.id, entryDate)
     if (result) {
       xpAwarded = result.xpEarned
       leveledUp = result.leveledUp

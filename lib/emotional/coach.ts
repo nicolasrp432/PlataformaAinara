@@ -151,7 +151,7 @@ export function chooseFocus(input: {
   return { skill: "pausa", reason: "Una pausa breve para empezar a observar lo que te rodea." }
 }
 
-// Both inputs are newest first, from the last 14 UTC days. A planned challenge isn't a result.
+// Both inputs are newest first, from the last 14 days. A planned challenge isn't a result.
 export function coachPace(skill: Skill, attempts: Sample[], history: Challenge[]) {
   const practices = attempts.filter((r) => r.payload.type === skill && r.payload.intention)
   const last = practices[0]?.payload

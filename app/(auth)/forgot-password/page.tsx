@@ -1,31 +1,13 @@
-import { BrandMark } from "@/components/ui/brand"
-import Link from "next/link"
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import type { Metadata } from "next"
+import { AuthLayout } from "@/components/auth/auth-layout"
 import { ForgotPasswordForm } from "./forgot-password-form"
+
+export const metadata: Metadata = { title: "Recuperar contraseña" }
 
 export default function ForgotPasswordPage() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#faf9f5] p-4">
-      <Card className="w-full max-w-md text-[#193f38] [&_input]:min-h-11 [&_button]:min-h-11 [&_.bg-primary]:rounded-full [&_.bg-primary]:bg-[#193f38] [&_.bg-primary]:text-white">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4">
-            <Link href="/" aria-label="Mitra, volver al inicio"><BrandMark size="md" /></Link>
-          </div>
-          <h1 className="font-display text-3xl">Recuperar contraseña</h1>
-          <CardDescription>
-            Escribe tu correo y te enviaremos un enlace para restablecer tu contraseña
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ForgotPasswordForm />
-          <div className="mt-6 text-center text-sm">
-            <span className="text-muted-foreground">¿Recuerdas tu contraseña? </span>
-            <Link href="/login" className="text-foreground underline font-medium">
-              Iniciar sesión
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthLayout title="Recupera tu contraseña" description="Te enviamos un enlace para elegir una nueva.">
+      <ForgotPasswordForm />
+    </AuthLayout>
   )
 }

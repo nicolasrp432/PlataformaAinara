@@ -53,7 +53,7 @@ export default function PrivacyPage() {
           el ritmo y la situación de tu itinerario, los ensayos, su seguimiento y las observaciones
           de Mi mapa. Si creas un objetivo, guardamos el área, el paso que escribes,
           la habilidad elegida, la frecuencia, las fechas y su estado. Puedes cerrarlo o eliminarlo
-          desde Mi guía. Al elegir un reto, se guardan su fecha en UTC, habilidad, variante, modalidad
+          desde Mi guía. Al elegir un reto, se guardan su fecha, habilidad, variante, modalidad
           y la respuesta que marques. Puedes revisarlo y eliminarlo en el Entrenador. La reflexión
           mensual solo se guarda en tu diario cuando lo decides. Las sugerencias usan tus elecciones, actividad y el foco de tu rueda.
           Los textos libres y la carta natal quedan fuera del cálculo. Estos datos se incluyen en tu exportación. No se publican

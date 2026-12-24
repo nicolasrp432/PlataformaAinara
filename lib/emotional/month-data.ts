@@ -68,8 +68,8 @@ export async function readMonth(owner: string, range: MonthRange) {
       .from("daily_challenges")
       .select("day,skill,status")
       .eq("user_id", owner)
-      .gte("day", iso(range.from).slice(0, 10))
-      .lte("day", iso(range.until - 1).slice(0, 10))
+      .gte("day", range.fromDay)
+      .lte("day", range.lastDay)
       .returns<DailyChallenge[]>(),
     wheel(range.start, range.until),
     wheel(range.from, range.previousUntil),

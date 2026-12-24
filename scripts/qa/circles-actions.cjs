@@ -93,7 +93,7 @@ async function run() {
     plugins: [{
       name: "isolated-circles",
       setup(build) {
-        build.onResolve({ filter: /^(next\/cache|@\/lib\/(supabase\/server|guards|access|data-access|services\/notifications|services\/xpService))$/ },
+        build.onResolve({ filter: /^(next\/cache|@\/lib\/(supabase\/server|guards|access|data-access|zone|services\/notifications|services\/xpService))$/ },
           () => ({ namespace: "mock", path: "mock" }))
         build.onLoad({ filter: /.*/, namespace: "mock" }, () => ({
           contents: `
@@ -102,7 +102,8 @@ async function run() {
             export const hasFullAccess = value => Boolean(value)
             export const requireAdmin = () => { if (!mocks.admin()) throw Error("forbidden") }
             export const createNotification = (id, type, message) => mocks.notify(message)
-            export const awardXP = () => ({xpEarned:20})
+            export const getToday = async () => "2026-12-24"
+            export const awardXP = (db, source, entry, day) => ({xpEarned: day === "2026-12-24" ? 20 : 0})
             export const revalidatePath = () => {}
           `,
         }))

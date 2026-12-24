@@ -18,12 +18,14 @@ const measures = [
 export function WeeklyPractice({
   current,
   previous,
+  zone,
 }: {
   current: Sample[]
   previous: Sample[]
+  zone: string
 }) {
-  const week = weeklyPractice(current, skillKeys, reviewChoices)
-  const before = weeklyPractice(previous, skillKeys, reviewChoices)
+  const week = weeklyPractice(current, skillKeys, reviewChoices, zone)
+  const before = weeklyPractice(previous, skillKeys, reviewChoices, zone)
   const hasData = week.attempts > 0 || before.attempts > 0
 
   return (

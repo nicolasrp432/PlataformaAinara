@@ -25,6 +25,7 @@ import { asGuidanceGoal, readStart, startPath, isArea } from "@/lib/emotional/go
 import { goalDays } from "@/lib/emotional/guidance"
 import { readWeeks } from "@/lib/emotional/weekly-data"
 import { readEmotionalRecords } from "@/lib/emotional/server"
+import { getZone } from "@/lib/zone"
 import { weekRange } from "@/lib/emotional/weeks"
 import { LIFE_AREAS } from "@/lib/life-wheel"
 import { planFrom } from "@/lib/itinerary"
@@ -44,9 +45,9 @@ export default async function Companion({
 }: {
   searchParams: Promise<{ area?: string; inicio?: string; origen?: string }>
 }) {
-  const [user, query] = await Promise.all([requireUser("/acompanamiento"), searchParams])
+  const [user, query, zone] = await Promise.all([requireUser("/acompanamiento"), searchParams, getZone()])
   const now = Date.now(),
-    range = weekRange("0", now)
+    range = weekRange("0", now, zone)
   const [weeks, active, history, wheel, observed, intentions, tier] = await Promise.all([
     readWeeks(user.id, range),
     activeGoal(user.id),
@@ -61,7 +62,7 @@ export default async function Companion({
   const area = query.origen === "rueda" && isArea(query.area) ? query.area : undefined
   const prior = planFrom(intentions?.[0]?.payload).skill
   const goal = active ? asGuidanceGoal(active) : null
-  const days = goal && weeks ? goalDays(weeks.current.practice, goal, now) : null
+  const days = goal && weeks ? goalDays(weeks.current.practice, goal, now, zone) : null
   const focus = LIFE_AREAS.find((a) => a.key === wheel?.focus)
   const selected = goal?.skill ?? prior
   const tools = [
@@ -132,6 +133,7 @@ export default async function Companion({
               goal={goal}
               wheel={wheel ? { focus: wheel.focus, created_at: wheel.created_at } : null}
               now={now}
+              zone={zone}
             />
           ) : (
             <p role="status" className={box}>
@@ -175,7 +177,7 @@ export default async function Companion({
                             ? "Estado no disponible"
                             : date
                               ? "Guardado · " +
-                                new Date(date).toLocaleDateString("es-ES", { timeZone: "UTC" })
+                                new Date(date).toLocaleDateString("es-ES", { timeZone: zone })
                               : "Por explorar"}
                         </span>
                       </span>
@@ -230,7 +232,7 @@ export default async function Companion({
                   <div className="space-y-2">
                     <p className="text-sm">
                       Tu prioridad ·{" "}
-                      {new Date(wheel.created_at).toLocaleDateString("es-ES", { timeZone: "UTC" })}
+                      {new Date(wheel.created_at).toLocaleDateString("es-ES", { timeZone: zone })}
                     </p>
                     <h3 className="font-display text-2xl">{focus.label}</h3>
                     <p>{wheelSteps[focus.key].question}</p>
@@ -265,7 +267,7 @@ export default async function Companion({
           Revisar la semana
         </h2>
         <p>
-          {range.label} · UTC. La sugerencia se actualiza al guardar cambios. Usa las respuestas
+          {range.label}. La sugerencia se actualiza al guardar cambios. Usa las respuestas
           marcadas, las prácticas y las prioridades que eliges. Los textos del diario y tu carta
           quedan fuera.
         </p>

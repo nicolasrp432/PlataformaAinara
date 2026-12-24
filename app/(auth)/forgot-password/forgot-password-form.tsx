@@ -1,89 +1,78 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { AuthField, focusFirstError } from "@/components/auth/auth-field"
+import { AuthNotice } from "@/components/auth/auth-notice"
+import { authButton } from "@/components/auth/auth-layout"
 import { createClient } from "@/lib/supabase/client"
-import { Loader2, AlertCircle, Mail } from "lucide-react"
+import { checkAuthFields, describeAuthError, normalizeEmail } from "@/lib/auth-errors"
 
 export function ForgotPasswordForm() {
-  const [isLoading, setIsLoading] = React.useState(false)
+  const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
-  const [success, setSuccess] = React.useState(false)
+  const [fieldError, setFieldError] = React.useState<string>()
+  const [sent, setSent] = React.useState(false)
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setIsLoading(true)
+    const form = event.currentTarget
+    const email = normalizeEmail(String(new FormData(form).get("email")))
+    const errors = checkAuthFields({ email }, false)
+    setFieldError(errors.email)
     setError(null)
+    if (errors.email) return focusFirstError(form, errors)
 
-    const formData = new FormData(event.currentTarget)
-    const email = formData.get("email") as string
-
+    setLoading(true)
     try {
-      const supabase = createClient()
-      
       // El callback intercambia el código por sesión en el servidor antes
       // de llegar al formulario de nueva contraseña.
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+      const { error: resetError } = await createClient().auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       })
-
-      if (resetError) {
-        setError(resetError.message)
-        return
-      }
-
-      setSuccess(true)
-    } catch {
-      setError("Ha ocurrido un error. Intenta de nuevo.")
-    } finally {
-      setIsLoading(false)
+      if (resetError) throw resetError
+      setSent(true)
+    } catch (err) {
+      setError(describeAuthError(err as { message?: string }).message)
     }
-  }
-
-  if (success) {
-    return (
-      <div className="space-y-4 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
-          <Mail className="h-6 w-6 text-success" />
-        </div>
-        <h3 className="text-lg font-semibold">Revisa tu email</h3>
-        <p className="text-sm text-muted-foreground">
-          Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña.
-        </p>
-      </div>
-    )
+    setLoading(false)
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      {error && (
-        <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-danger-strong">
-          <AlertCircle className="h-4 w-4" />
-          {error}
-        </div>
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      {error && <AuthNotice>{error}</AuthNotice>}
+      {sent ? (
+        <AuthNotice tone="success">
+          <p>Si hay una cuenta con ese email, te llegará un enlace en unos minutos.</p>
+          <p>Ábrelo en este mismo navegador.</p>
+        </AuthNotice>
+      ) : (
+        <>
+          <AuthField
+            id="email"
+            label="Email"
+            placeholder="tu@email.com"
+            type="email"
+            inputMode="email"
+            autoCapitalize="none"
+            autoComplete="email"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={loading}
+            error={fieldError}
+            required
+          />
+          <Button type="submit" className={authButton} disabled={loading}>
+            {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            Enviar enlace
+          </Button>
+        </>
       )}
-
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          name="email"
-          placeholder="tu@email.com"
-          type="email"
-          autoCapitalize="none"
-          autoComplete="email"
-          autoCorrect="off"
-          disabled={isLoading}
-          required
-        />
-      </div>
-
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        Enviar enlace de recuperación
-      </Button>
+      <Link href="/login" className="mx-auto flex min-h-11 w-fit items-center text-sm font-semibold underline underline-offset-4">
+        Volver a entrar
+      </Link>
     </form>
   )
 }

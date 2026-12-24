@@ -37,9 +37,20 @@ export async function GET(request: Request) {
     }
   }
 
-  // Propagar el error real de Supabase (p.ej. otp_expired) si viene en la URL
+  // Supabase ya ha confirmado el email antes de traer aquí, aunque no se pueda
+  // abrir la sesión. Pasa cuando el enlace se abre en otro navegador (el del
+  // correo, o el del sistema con Mitra instalada) y siempre que es un enlace
+  // reenviado, que llega sin `code`. La cuenta ya vale: solo falta entrar.
   const supabaseError =
     searchParams.get('error_description') ?? searchParams.get('error')
+  if (!supabaseError && !next.startsWith('/reset-password')) {
+    const login = new URL('/login', origin)
+    login.searchParams.set('confirmado', '1')
+    if (next !== '/dashboard') login.searchParams.set('redirect', next)
+    return NextResponse.redirect(login)
+  }
+
+  // Propagar el error real de Supabase (p.ej. otp_expired) si viene en la URL
   const message =
     supabaseError ?? 'No se pudo verificar el enlace. Solicita uno nuevo.'
   return NextResponse.redirect(

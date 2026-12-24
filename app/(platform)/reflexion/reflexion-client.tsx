@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Filter } from "lucide-react"
 import { WhyVideo } from "@/components/video/why-video"
 import { PracticeSummary } from "@/components/ui/practice-month"
 import type { PracticeMonth } from "@/lib/practice-days"
+import { shiftDay } from "@/lib/local-day"
 import { lastMoodDays, MoodLine } from "@/components/emotional/mood-line"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -52,12 +53,6 @@ function shortDate(iso: string) {
   })
 }
 
-function shiftDate(iso: string, days: number): string {
-  const d = new Date(`${iso}T12:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().split("T")[0]
-}
-
 export function ReflexionClient({
   moments,
   userId,
@@ -70,6 +65,12 @@ export function ReflexionClient({
 }: ReflexionClientProps) {
   const reduceMotion = useReducedMotion()
   const [selected, setSelected] = React.useState(today)
+  // Al empezar otro día, quien tenía abierto «hoy» pasa al nuevo.
+  const [shownToday, setShownToday] = React.useState(today)
+  if (today !== shownToday) {
+    setShownToday(today)
+    if (selected === shownToday) setSelected(today)
+  }
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const isMobile = useIsMobile(768)
   const [view, setView] = React.useState<JournalView>("hoy")
@@ -132,13 +133,13 @@ export function ReflexionClient({
   }
 
   const handlePrevDay = () => {
-    const prev = shiftDate(selected, -1)
+    const prev = shiftDay(selected, -1)
     handleSelect(prev)
   }
 
   const handleNextDay = () => {
     if (selected >= today) return
-    const next = shiftDate(selected, 1)
+    const next = shiftDay(selected, 1)
     handleSelect(next)
   }
 
@@ -197,6 +198,7 @@ export function ReflexionClient({
         transition={{ duration: 0.15 }}
       >
         <ReflectionCalendar
+          key={today}
           entries={recent}
           today={today}
           selected={selected}

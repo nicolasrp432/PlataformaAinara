@@ -1,70 +1,69 @@
+import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { Check } from "lucide-react"
 import { BrandMark, Wordmark } from "@/components/ui/brand"
 
+const INCLUDED = [
+  "La primera clase de cada formación",
+  "Tu diario privado",
+  "Tu rueda de la vida",
+]
+
+/** Marco común de todas las pantallas de acceso: entrar, registrarse y recuperar la contraseña. */
 export function AuthLayout({
-  register,
+  title,
+  description,
+  tabs,
   children,
 }: {
-  register?: boolean
+  title: string
+  description?: React.ReactNode
+  tabs?: React.ReactNode
   children: React.ReactNode
 }) {
-  const logo = (
-    <Link
-      href="/"
-      className="inline-flex items-center gap-2.5 rounded-lg"
-      aria-label="Mitra, volver al inicio"
-    >
-      <BrandMark size="md" />
-      <Wordmark size="md" />
-    </Link>
-  )
   return (
-    <main className="grid min-h-dvh bg-[#faf9f5] text-[#193f38] lg:grid-cols-2">
-      <aside className="hidden flex-col items-start m-4 rounded-3xl bg-[#dfeee0] p-10 lg:flex">
-        {logo}
-        <div className="m-auto max-w-lg py-12 text-center">
-          <Image
-            src="/mitra/colinas.webp"
-            alt=""
-            width={900}
-            height={580}
-            sizes="(min-width: 1024px) 420px, 1px"
-            className="mx-auto mb-8 w-full max-w-[420px] rounded-2xl"
-          />
-          <p className="text-balance font-display text-4xl leading-tight xl:text-5xl">
-            {register ? "Empieza por escucharte." : "Vuelve a tu práctica."}
-          </p>
-          <p className="mx-auto mt-4 max-w-sm text-pretty leading-relaxed">
-            {register
-              ? "Registra un momento, elige una práctica o descubre tu primera clase. Tú marcas el ritmo."
-              : "Recuerda cómo te sentiste, retoma tu reto o dedica unos minutos a tu diario."}
-          </p>
+    <main className="min-h-dvh [--color-primary-strong:#193f38] bg-[#faf9f5] text-[#193f38] lg:grid lg:grid-cols-[1.05fr_1fr] lg:p-4">
+      <aside className="relative h-28 overflow-hidden rounded-b-[1.75rem] bg-[#10231f] lg:h-auto lg:rounded-[2rem]">
+        <Image
+          src="/mitra/puerta.webp"
+          alt=""
+          fill
+          priority
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="object-cover object-[78%_62%] lg:object-[84%_50%]"
+        />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#0d1d1a]/75 to-transparent lg:bg-gradient-to-t lg:from-[#0d1d1a]/90 lg:via-[#0d1d1a]/25" />
+        <div className="relative flex h-full flex-col justify-center px-5 pt-[env(safe-area-inset-top)] sm:px-8 lg:justify-between lg:p-10">
+          <Link href="/" className="inline-flex w-fit items-center gap-2.5 rounded-full" aria-label="Mitra, volver al inicio">
+            <BrandMark size="md" />
+            <Wordmark size="md" className="text-white" />
+          </Link>
+          <div className="hidden max-w-md text-white lg:block">
+            <p className="text-balance font-display text-5xl font-medium leading-[1.05]">Entra. Es tu espacio.</p>
+            <ul className="mt-6 space-y-2.5 text-white/90">
+              {INCLUDED.map((item) => (
+                <li key={item} className="flex items-center gap-2.5">
+                  <Check className="size-4 shrink-0 text-[#f6d25c]" aria-hidden />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </aside>
-      <section className="m-auto w-full max-w-[28rem] space-y-6 px-5 py-8 [&_input]:bg-white [&_input]:border-border/50 [&_button[type=submit]]:rounded-full [&_button[type=submit]]:bg-[#193f38] [&_button[type=submit]]:text-white [&_button[type=submit]]:hover:bg-[#305b51] sm:px-8 [&_input]:min-h-11 [&_button]:min-h-11">
-        <div className="flex items-center justify-between rounded-xl bg-[#dfeee0] py-2 pl-4 pr-3 lg:hidden">
-          {logo}
-          <Image
-            alt=""
-            width={64}
-            height={64}
-            src="/mitra/11.webp"
-            className="size-14 mix-blend-multiply"
-          />
-        </div>
-        <header className="space-y-2 text-center">
-          <h1 className="font-display text-3xl tracking-tight sm:text-4xl">
-            {register ? "Crea tu cuenta" : "Hola de nuevo"}
-          </h1>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {register
-              ? "La primera clase de cada curso es gratuita."
-              : "Entra y sigue donde lo dejaste."}
-          </p>
+      <section className="mx-auto flex w-full max-w-[27rem] flex-col justify-center gap-5 px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:py-10">
+        <header className="space-y-1.5">
+          <h1 className="text-balance font-display text-[2rem] font-medium leading-tight tracking-tight sm:text-4xl">{title}</h1>
+          {description && <p className="text-pretty leading-relaxed text-[#55645e]">{description}</p>}
         </header>
+        {tabs && <React.Suspense fallback={<div className="h-[3.25rem] rounded-full bg-[#ebe8dc]" />}>{tabs}</React.Suspense>}
         {children}
       </section>
     </main>
   )
 }
+
+/** El botón principal de estas pantallas. */
+export const authButton =
+  "h-12 w-full rounded-full bg-[#193f38] text-base text-white hover:bg-[#305b51] md:h-12"

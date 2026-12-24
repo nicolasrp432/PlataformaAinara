@@ -141,3 +141,35 @@ Problema común: todo se mostraba a la vez y con el mismo peso.
 - **Administración**: el resumen empieza por «Pendiente de ti». Cabeceras, pestañas, estados vacíos y gráficas
   compartidos en `components/admin/{page-header,empty,charts}.tsx`.
 - **Portadas sin imagen**: ilustración de fieltro sobre un fondo claro, estable por curso.
+
+## El día cambia a medianoche de cada persona (23-12-2026)
+
+- **Regla**: diario, reto, rutina, semana, mes y días de práctica usan la fecha local. Todo sale de `lib/local-day.ts`
+  (fechas `AAAA-MM-DD` e instantes, probado en 11 zonas durante un año con sus cambios de hora). No uses
+  `toISOString().slice(0, 10)` para saber qué día es: usa `getToday()` y `getZone()` de `lib/zone.ts`.
+- **De dónde sale la zona**: el navegador la guarda en la cookie `mitra-zone`. En la primera visita se usa la de la conexión
+  y, si falta, Europe/Madrid. No se guarda en el perfil.
+- **Cruzar la medianoche**: la página pasa sola al día nuevo en menos de un minuto. Si hay una entrada a medias, espera; se
+  puede guardar en su día hasta las 3:00.
+- **Base**: `migrations/20261223150000_local_days.sql`. Acepta solo fechas que son hoy en algún lugar del mundo y premia
+  cada fecha una vez, así que cambiar de zona no suma XP. Sin ella la web funciona, pero en España no se puede elegir
+  reto ni recibir los XP del diario entre las 0:00 y la 1:00 (2:00 en verano).
+- **Siguen igual a propósito**: el tema semanal de los Círculos (común a todos, en UTC), el aviso de la frase diaria, la
+  agenda de mentoría (hora de quien la ofrece), los informes de administración (Madrid) y `profiles.streak_days`.
+
+## Entrar, crear cuenta e icono (23-12-2026)
+
+- **Una sola pantalla de alta**: la portada abría un panel propio que se había quedado atrás respecto a `/register`. Ahora
+  sus botones llevan a `/register`. Las cinco pantallas de acceso comparten `components/auth/{auth-layout,auth-field,auth-notice}.tsx`.
+- **Alta**: nombre, email y contraseña. Se quitó «Repite la contraseña»: se puede ver lo escrito y recuperarla.
+- **Errores**: siempre en español y desde `lib/auth-errors.ts`. No enseñes `error.message` de Supabase.
+- **Email ya registrado**: con la confirmación activada, Supabase responde como si fuera nuevo y no envía correo.
+  `isExistingAccount` lo detecta.
+- **Enlaces de confirmación**: solo abren sesión en el navegador donde se hizo el alta. En otro navegador, y siempre en los
+  reenviados, confirman la cuenta y llevan a `/login?confirmado=1`. La pantalla de espera permite entrar sin volver a escribir nada.
+- **Portada con sesión**: `app/_landing/signup-link.tsx` mira si existe la cookie de sesión y cambia los botones a «Ir a mi
+  espacio». Es solo visual: el acceso lo decide el middleware.
+- **Cookies**: el aviso no sale en las pantallas de acceso, porque en el móvil tapaba el botón.
+- **Icono**: `node scripts/build-icons.mjs`. Si cambia el dibujo, sube `ICONS` en `app/manifest.ts`; los de `app/` llevan
+  huella automática. La app instalada abre `/dashboard`.
+- **Campos de texto**: un único aro de foco, pegado al borde, en toda la plataforma.

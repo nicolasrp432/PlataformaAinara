@@ -4,7 +4,7 @@ import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { ArrowRight, ChevronDown, Play } from "lucide-react"
 import { VSL, videoFiles, videoLength } from "@/lib/videos"
-import { SignupButton } from "./signup-provider"
+import { LoginLink, SignupLink } from "./signup-link"
 import { Magnetic } from "./landing-motion"
 import chapters from "./vsl-chapters.json"
 import styles from "./sales.module.css"
@@ -57,15 +57,18 @@ export function VslHero() {
           </p>
           <div className={styles.heroActions} data-gsap="hero-stagger">
             <Magnetic strength={8}>
-              <SignupButton className={styles.ctaPine}>
-                <span>Empezar gratis</span>
+              <SignupLink className={styles.ctaPine}>
+                <span>Crear cuenta gratis</span>
                 <ArrowRight size={17} aria-hidden="true" />
-              </SignupButton>
+              </SignupLink>
             </Magnetic>
             <a href="#precios" className={styles.ctaText}>
               Ver planes y precios
             </a>
           </div>
+          <LoginLink className={styles.heroLogin}>
+            ¿Ya tienes cuenta? <strong>Entrar</strong>
+          </LoginLink>
         </div>
 
         <div className={styles.vslOuter} data-gsap="hero-stagger">

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
+import { getToday } from "@/lib/zone"
 import { awardXP } from "@/lib/services/xpService"
 import type { LifeWheelEntry } from "@/lib/life-wheel"
 import { lifeWheelSchema } from "@/lib/validations/life-wheel"
@@ -41,7 +42,7 @@ export async function saveLifeWheel(input: unknown, owner: string): Promise<{
     }
 
     // Recompensa real de XP, que también suma día de práctica (idempotente por id de evaluación)
-    const xpResult = await awardXP(supabase, "life_wheel", data.id)
+    const xpResult = await awardXP(supabase, "life_wheel", data.id, await getToday())
 
     revalidatePath("/rueda-de-la-vida")
     revalidatePath("/acompanamiento")

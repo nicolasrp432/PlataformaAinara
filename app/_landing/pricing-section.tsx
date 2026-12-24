@@ -8,7 +8,7 @@ import {
   MEMBERSHIP_ADDS,
 } from "@/lib/landing-content"
 import { PLANS, SINGLE_SESSION_PRICE, planPrice } from "@/lib/pricing"
-import { SignupButton } from "./signup-provider"
+import { SignupLink } from "./signup-link"
 import { Magnetic } from "./landing-motion"
 import styles from "./sales.module.css"
 
@@ -149,12 +149,11 @@ export function PricingSection() {
               </p>
 
               <div className="mt-6">
-                <SignupButton
-                  variant="outline"
+                <SignupLink
                   className={`${styles.ctaOutline} w-full`}
                 >
-                  Crear mi cuenta
-                </SignupButton>
+                  Crear cuenta gratis
+                </SignupLink>
               </div>
 
               <ul className="mt-7 space-y-3.5 text-sm text-[#193F38]">
@@ -193,10 +192,10 @@ export function PricingSection() {
 
                 <div className="mt-6">
                   <Magnetic strength={6}>
-                    <SignupButton className={`${styles.ctaGold} w-full`}>
-                      <span>Empezar gratis ahora</span>
+                    <SignupLink className={`${styles.ctaGold} w-full`}>
+                      <span>Crear cuenta gratis</span>
                       <ArrowRight size={16} aria-hidden="true" />
-                    </SignupButton>
+                    </SignupLink>
                   </Magnetic>
                 </div>
 
@@ -246,9 +245,9 @@ export function PricingSection() {
               </p>
 
               <div className="mt-6">
-                <SignupButton className={`${styles.ctaPine} w-full`}>
+                <SignupLink redirect="/billing" className={`${styles.ctaPine} w-full`}>
                   Empezar con acompañamiento
-                </SignupButton>
+                </SignupLink>
               </div>
 
               <p className="mt-4 text-sm text-[#7A5F0C]">

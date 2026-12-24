@@ -14,6 +14,8 @@ import {
   type AccessTier,
 } from "@/lib/access"
 import { practiceMonth, practiceWindowStart, uniqueDays } from "@/lib/practice-days"
+import { dayStart, localDay, shiftDay, weekdayOf } from "@/lib/local-day"
+import { getToday, getZone } from "@/lib/zone"
 import type { ContentType } from "@/types"
 
 // ─── Auth & Profile (deduplicadas por React.cache) ─────────────────────
@@ -73,22 +75,23 @@ export const getAccessTier = cache(
  * autoconocimiento y retos intentados). Elegir una intención no cuenta.
  * `null` si algo no se pudo leer: es mejor no mostrar nada que contar de menos.
  */
-async function practiceDates(userId: string, since?: Date) {
+async function practiceDates(userId: string, zone: string, since = "1970-01-01") {
   const supabase = await createClient()
-  const from = (since ?? new Date(0)).toISOString()
+  const from = new Date(dayStart(since, zone)).toISOString()
   // Si algún día se llegara al límite, el mes conserva lo último y las insignias lo primero.
-  const order = { ascending: !since }
+  const order = { ascending: since === "1970-01-01" }
   const [awards, journal, records, challenges] = await Promise.all([
+    // El diario ya cuenta por la fecha de su entrada, aunque se guarde pasada la medianoche.
     supabase.from("xp_awards").select("created_at")
-      .eq("user_id", userId).gte("created_at", from).order("created_at", order).limit(1000),
+      .eq("user_id", userId).neq("source", "daily_reflection").gte("created_at", from).order("created_at", order).limit(1000),
     supabase.from("daily_reflections").select("entry_date")
-      .eq("user_id", userId).gte("entry_date", from.slice(0, 10)).order("entry_date", order).limit(1000),
+      .eq("user_id", userId).gte("entry_date", since).order("entry_date", order).limit(1000),
     supabase.from("emotional_records").select("created_at")
       .eq("user_id", userId).in("kind", ["moment", "practice", "map"])
       .gte("created_at", from).order("created_at", order).limit(1000),
     supabase.from("daily_challenges").select("day")
       .eq("user_id", userId).in("status", ["tried", "difficult"])
-      .gte("day", from.slice(0, 10)).order("day", order).limit(1000),
+      .gte("day", since).order("day", order).limit(1000),
   ])
   if (awards.error || journal.error || records.error || challenges.error) return null
   return [
@@ -100,9 +103,9 @@ async function practiceDates(userId: string, since?: Date) {
 }
 
 export const getPracticeMonth = cache(async (userId: string) => {
-  const now = new Date()
-  const dates = await practiceDates(userId, practiceWindowStart(now)).catch(() => null)
-  return dates && practiceMonth(dates, now)
+  const [zone, today] = await Promise.all([getZone(), getToday()])
+  const dates = await practiceDates(userId, zone, practiceWindowStart(today)).catch(() => null)
+  return dates && practiceMonth(dates, today, zone)
 })
 
 // ─── Dashboard Data (1 batch en vez de ~8 queries) ─────────────────────
@@ -116,10 +119,8 @@ const awardTitles: Record<string, string> = {
 
 export const getDashboardData = cache(async (userId: string) => {
   const supabase = await createClient()
-  const now = new Date()
-  const monday = new Date(now)
-  monday.setUTCDate(now.getUTCDate() - ((now.getUTCDay() + 6) % 7))
-  monday.setUTCHours(0, 0, 0, 0)
+  const [zone, today] = await Promise.all([getZone(), getToday()])
+  const monday = new Date(dayStart(shiftDay(today, -weekdayOf(today)), zone))
   const [profile, awards, recent] = await Promise.all([
     getUserProfile(userId),
     supabase.from("xp_awards").select("created_at,amount,source")
@@ -130,9 +131,9 @@ export const getDashboardData = cache(async (userId: string) => {
   return {
     totalXp: profile?.xp ?? 0,
     level: profile?.level || 1,
-    weeklyXp: awards.error ? null : weeklyAwards(awards.data, now),
+    weeklyXp: awards.error ? null : weeklyAwards(awards.data, today, zone),
     sourcesToday: (awards.data ?? [])
-      .filter(row => row.created_at.startsWith(now.toISOString().slice(0, 10)))
+      .filter(row => localDay(row.created_at, zone) === today)
       .map(row => String(row.source)),
     activity: (recent.data ?? []).map(row => ({
       title: awardTitles[row.source] ?? "Actividad",
@@ -558,9 +559,8 @@ export interface QuestData {
 
 export const getQuestData = cache(async (userId: string, loadRoutine = true): Promise<QuestData> => {
   const supabase = await createClient()
-  const now = new Date()
-  const today = now.toISOString().slice(0, 10)
-  const startOfTodayISO = `${today}T00:00:00.000Z`
+  const [zone, today] = await Promise.all([getZone(), getToday()])
+  const startOfTodayISO = new Date(dayStart(today, zone)).toISOString()
 
   const [
     profile,
@@ -624,7 +624,7 @@ export const getQuestData = cache(async (userId: string, loadRoutine = true): Pr
     loadRoutine ? getLibraryFormations(userId) : [],
     loadRoutine ? supabase.from("xp_awards").select("source,amount")
       .eq("user_id", userId).gte("created_at", startOfTodayISO) : {data: [], error: null},
-    practiceDates(userId),
+    practiceDates(userId, zone),
   ])
 
   const latestWheelRow = wheelRows?.[0]
@@ -644,7 +644,7 @@ export const getQuestData = cache(async (userId: string, loadRoutine = true): Pr
   return {
     level: profile?.level || 1,
     xp: profile?.xp || 0,
-    practiceDays: uniqueDays(practiced ?? []).size,
+    practiceDays: uniqueDays(practiced ?? [], zone).size,
     lessonsCount: lessonsCount || 0,
     reflectionsCount: reflexCount || 0,
     enrollmentsCount: enrollmentsCount || 0,
@@ -676,18 +676,15 @@ export type DailyReflectionEntry = {
 
 export const getDailyReflectionData = cache(async (userId: string) => {
   const supabase = await createClient()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = await getToday()
 
   // Ventana de 180 días: el calendario permite navegar hacia atrás, así que
   // necesita más histórico que los 60 registros que se traían antes.
-  const windowStart = new Date()
-  windowStart.setUTCDate(windowStart.getUTCDate() - 180)
-
   const { data: entries } = await supabase
     .from("daily_reflections")
     .select("id, entry_date, mood, content, updated_at")
     .eq("user_id", userId)
-    .gte("entry_date", windowStart.toISOString().slice(0, 10))
+    .gte("entry_date", shiftDay(today, -180))
     .order("entry_date", { ascending: false })
     .limit(200)
 

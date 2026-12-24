@@ -65,7 +65,7 @@ export function GardenBadges({ progress }: { progress: SkillProgress[] }) {
         })}
       </ul>
       <p className="text-sm">
-        Los días se cuentan en UTC y pueden estar separados. Puedes descansar sin perder lo
+        Los días pueden estar separados. Puedes descansar sin perder lo
         aprendido.
       </p>
     </section>

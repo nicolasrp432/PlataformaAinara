@@ -5,6 +5,8 @@ import { planFrom } from "@/lib/itinerary"
 import { isSkill } from "@/lib/practice"
 import { readWeeks } from "./weekly-data"
 import { weekRange } from "./weeks"
+import { getZone } from "@/lib/zone"
+import { localDay } from "@/lib/local-day"
 import { activeGoal, latestWheel } from "./goal-data"
 import { areaSkills } from "./goals"
 import { compareMoments } from "./patterns"
@@ -14,15 +16,16 @@ import { chooseFocus, coachPace, type Challenge } from "./coach"
 export const challengeFields = "id,day,skill,variant,brief,status,updated_at"
 export async function readCoach(owner: string, requested: unknown) {
   const time = Date.now(),
-    range = weekRange("0", time),
-    day = new Date(time).toISOString().slice(0, 10)
+    zone = await getZone(),
+    range = weekRange("0", time, zone),
+    day = localDay(time, zone)
   const db = await createClient()
   const [daily, goal, wheel, weeks, intention] = await Promise.all([
     db
       .from("daily_challenges")
       .select(challengeFields)
       .eq("user_id", owner)
-      .gte("day", new Date(range.from).toISOString().slice(0, 10))
+      .gte("day", range.fromDay)
       .lte("day", day)
       .order("day", { ascending: false }),
     activeGoal(owner),

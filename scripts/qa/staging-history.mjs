@@ -11,7 +11,7 @@ const migrations = join(root, "migrations")
 const manifest = JSON.parse(readFileSync(join(root, "scripts/qa/staging-history.json"), "utf8"))
 const files = readdirSync(migrations).filter(name => /^(00(29|3[5-9]|4[012])|[0-9]{14})_.*\.sql$/.test(name)).sort()
 assert.deepEqual(files, Object.keys(manifest))
-assert.equal(files.length, 17)
+assert.equal(files.length, 18)
 const setup = process.argv[2] ? readFileSync(process.argv[2], "utf8") : null
 let position = -1
 const verified = files.map(name => {

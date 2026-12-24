@@ -7,6 +7,7 @@ import { useState } from "react"
 import { ArrowRight, Sparkles, History } from "lucide-react"
 import { deleteEmotionalRecord, saveEmotionalRecord } from "@/lib/emotional/actions"
 import type { SkillProgress } from "@/lib/emotional/progress"
+import { useZone } from "@/components/layout/zone"
 import { gardenLinks, recentSkillProgress } from "@/lib/garden"
 import { GardenBadges, GardenPlant } from "./garden"
 import type { EmotionalRecord } from "@/lib/emotional/records"
@@ -188,6 +189,7 @@ export function PracticeHistory({
   records: EmotionalRecord[] | null
   asOf: string
 }) {
+  const zone = useZone()
   const router = useRouter()
   const [saved, setSaved] = useState<string[]>([])
   if (!records) {
@@ -270,7 +272,7 @@ export function PracticeHistory({
   const garden = skillKeys.map(
     (type) =>
       progress?.find((row) => row.skill === type) ??
-      recentSkillProgress(type, attempts, reviewChoices)
+      recentSkillProgress(type, attempts, reviewChoices, zone)
   )
 
   return (

@@ -113,6 +113,13 @@ WITH checks(stage, item, ok) AS (
     EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure('public.get_skill_progress()') AND NOT prosecdef
       AND has_function_privilege('authenticated',oid,'EXECUTE') AND NOT has_function_privilege('anon',oid,'EXECUTE'))
   UNION ALL
+  SELECT 'versión', 'días según la hora de cada persona',
+    COALESCE(has_function_privilege('authenticated',to_regprocedure('public.claim_practice_xp(text,uuid,date)'),'EXECUTE')
+      AND NOT has_function_privilege('anon',to_regprocedure('public.claim_practice_xp(text,uuid,date)'),'EXECUTE')
+      AND has_function_privilege('authenticated',to_regprocedure('public.get_skill_progress(text)'),'EXECUTE'),false)
+    AND EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='daily_challenges'
+      AND policyname='challenge_plan' AND with_check LIKE '%is_local_today%')
+  UNION ALL
   SELECT 'versión', 'guardado de carta por revisión',
     EXISTS(SELECT 1 FROM pg_proc WHERE oid=to_regprocedure('public.save_chart_revision(jsonb,timestamptz)') AND NOT prosecdef
       AND has_function_privilege('authenticated',oid,'EXECUTE') AND NOT has_function_privilege('anon',oid,'EXECUTE'))

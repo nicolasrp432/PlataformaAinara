@@ -203,10 +203,10 @@ try {
     )
   const before = metadata()
   stage = "ensayo del historial y reversión en una transacción"
-  assert.ok(query(rehearsalSql()).endsWith("20"))
+  assert.ok(query(rehearsalSql()).endsWith("21"))
   assert.equal(query("SELECT count(*) FROM supabase_migrations.schema_migrations;"), "3")
   assert.equal(metadata(), before)
-  console.log("Historial en ensayo de 3 a 20 versiones, 52 indicadores correctos y vuelta a 3 versiones")
+  console.log("Historial en ensayo de 3 a 21 versiones, 53 indicadores correctos y vuelta a 3 versiones")
   const check = () => query(readFileSync("scripts/sql/mitra-preflight.sql", "utf8")).split("\n")
   for (const [name, sha] of Object.entries(manifest)) {
     stage = "migración " + name
