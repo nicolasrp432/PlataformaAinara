@@ -231,6 +231,25 @@ export const getPathLessons = cache(async (userId:string) => {
   })
 })
 
+/**
+ * ¿Puede esta persona ver el vídeo `/videos/<id>.mp4`? El mismo candado que
+ * `getLessonData`: basta con que lo use una clase publicada y abierta para ella.
+ */
+export async function canWatchLessonVideo(userId: string, videoUrl: string) {
+  const tier = await getAccessTier(userId)
+  // El equipo revisa también las clases en borrador.
+  if (tier === "staff") return true
+  if (tier === "suspended") return false
+  const [courses, { data, error }] = await Promise.all([
+    getPublishedCourses(),
+    (await createClient()).from("lessons").select("id").eq("video_url", videoUrl),
+  ])
+  if (error) throw new Error("No se pudo comprobar el acceso al vídeo.", { cause: error })
+  const ids = new Set(data.map(lesson => lesson.id))
+  return courses.some(course => course.modules.flatMap(module => module.lessons)
+    .some((lesson, lessonIndex) => ids.has(lesson.id) && isLessonUnlocked({ tier, lessonIndex, isFree: lesson.is_free })))
+}
+
 export const getLibraryFormations = cache(async (userId: string) => {
   const courses = await getLearningData(userId)
   return courses.map(course => ({

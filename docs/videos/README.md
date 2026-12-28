@@ -70,7 +70,7 @@ Voces, personajes, peticiones de imagen y coste, en la [receta del estilo](estil
 cd scripts/video && npm install
 node producir.mjs diario --hoja      # dos fotogramas por escena, para revisar
 node producir.mjs diario             # vídeo, mezcla y subtítulos en salida/
-node publicar.mjs diario             # versión web en public/videos/
+node publicar.mjs --subir diario     # versión web y subida a Cloudflare (ver «Alojamiento»)
 node exportar.mjs                    # capítulos de la portada y estos storyboards
 ```
 
@@ -84,4 +84,30 @@ Cambiar un texto en pantalla o un color no cuesta nada: se vuelve a producir. Ca
 
 ## Alojamiento
 
-Los archivos viven en `public/videos/`. Si el tráfico crece, súbelos a un almacenamiento con CDN y define `NEXT_PUBLIC_VIDEO_BASE` con su dirección; no hay que tocar el código. Los subtítulos y las portadas se siguen sirviendo desde la web.
+Los vídeos se guardan en un depósito **privado** de Cloudflare R2. La dirección es siempre `/videos/<id>.mp4`: `app/videos/[file]/route.ts` comprueba quién la pide y redirige a un enlace firmado.
+
+- **Portada y herramientas:** los ve cualquiera.
+- **Clases:** el mismo candado que la clase. Sin cuenta, 401; sin acceso, 403. El equipo ve también los borradores.
+- **El enlace caduca** entre 6 y 12 horas después. Compartirlo no sirve de mucho; copiar la dirección de Mitra, de nada.
+- **Hasta dónde llega:** ninguna web impide que alguien con acceso grabe su pantalla o guarde el archivo mientras lo ve. Esto evita que lo vea quien no ha pagado.
+- **Por qué R2 y no Stream:** 10 GB y todo el tráfico entran en la parte gratuita. Stream cuesta 5 $ al mes por cada 1.000 minutos guardados y 1 $ por cada 1.000 vistos, y su ventaja, adaptar la calidad a la conexión, se nota poco en vídeos de 5 a 8 minutos por debajo de 1 Mb/s. Con muchas horas de vídeo o público con mala conexión, merece revisarlo.
+- **Lo que sigue en Stream:** los testimonios de la comunidad, que llegan del móvil en cualquier formato y hay que convertir.
+
+Portadas (`.webp`) y los subtítulos de los vídeos ya publicados siguen en `public/videos/`. Los subtítulos de las clases nuevas van también a R2: son el texto completo de una clase de pago.
+
+Mientras un MP4 siga en `public/videos/`, Next.js sirve ese archivo y no pasa por el candado. Se quitan cuando los del depósito están comprobados.
+
+### Puesta en marcha
+
+1. En Cloudflare, R2: crear el depósito `mitra-videos-eu` con ubicación «Western Europe». Sin acceso público.
+2. En los ajustes del depósito, regla CORS para subir desde el panel:
+
+   ```json
+   [{ "AllowedOrigins": ["https://TU-DOMINIO"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
+   ```
+
+3. En R2, «Manage API Tokens»: crear uno con permiso «Object Read & Write», limitado a ese depósito.
+4. En Vercel, producción: `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` y `VIDEO_UPLOAD_TOKEN` (una contraseña inventada de 32 caracteres o más). Volver a desplegar.
+5. `MITRA_URL=https://TU-DOMINIO node publicar.mjs --subir <id> …`. Sube el vídeo y los subtítulos, los descarga y compara la huella.
+
+Desde el panel, las clases se suben en MP4 (H.264): R2 guarda el archivo tal cual, no lo convierte.

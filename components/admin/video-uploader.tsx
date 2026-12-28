@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useRef, useCallback, useEffect } from "react"
-import type * as tus from "tus-js-client"
 import { 
   Upload, 
   Video, 
@@ -29,6 +28,19 @@ interface VideoUploaderProps {
   className?: string
   uploadPurpose?: "lesson" | "community_testimonial"
   disabled?: boolean
+}
+
+/** La duración la lee el navegador: el depósito guarda el archivo tal cual. */
+function videoDuration(file: File) {
+  return new Promise<number>((resolve, reject) => {
+    const video = document.createElement("video")
+    const url = URL.createObjectURL(file)
+    const finish = (result: () => void) => { URL.revokeObjectURL(url); result() }
+    video.preload = "metadata"
+    video.onloadedmetadata = () => finish(() => resolve(video.duration))
+    video.onerror = () => finish(() => reject(new Error("Este navegador no puede leer el vídeo. Expórtalo en MP4 (H.264) y vuelve a subirlo.")))
+    video.src = url
+  })
 }
 
 type UploadStatus = 
@@ -62,7 +74,7 @@ export function VideoUploader({
   })
   const [dragActive, setDragActive] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const uploadRef = useRef<tus.Upload | null>(null)
+  const uploadRef = useRef<{ abort: () => unknown } | null>(null)
   const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const mountedRef = useRef(true)
 
@@ -184,11 +196,41 @@ export function VideoUploader({
         }),
       })
       
-      if (!response.ok) {
-        throw new Error("Failed to get upload URL")
+      const ticket = await response.json().catch(() => null)
+      if (!response.ok || !ticket) {
+        const message = response.status === 400 && ticket?.error ? ticket.error : "Error al preparar la subida. Verifica tu conexión."
+        setUploadState({ status: "error", progress: 0, error: message })
+        onUploadError?.(new Error(message))
+        return
       }
-      
-      const { uploadUrl, videoId } = await response.json()
+      const { uploadUrl, videoId } = ticket
+
+      // Depósito privado: un único envío directo a Cloudflare, sin pasar por el servidor.
+      if (ticket.method === "PUT") {
+        const fail = (message: string) => {
+          if (!mountedRef.current) return
+          setUploadState({ status: "error", progress: 0, error: message })
+          onUploadError?.(new Error(message))
+        }
+        const duration = await videoDuration(file).catch((error: Error) => { fail(error.message); return null })
+        if (duration === null || !mountedRef.current) return
+        const put = new XMLHttpRequest()
+        put.open("PUT", uploadUrl)
+        put.setRequestHeader("Content-Type", "video/mp4")
+        put.upload.onprogress = (event) => {
+          setUploadState({ status: "uploading", progress: Math.round((event.loaded / file.size) * 100), videoId })
+        }
+        put.onerror = () => fail("Se cortó la subida. Revisa la conexión y vuelve a intentarlo.")
+        put.onload = () => {
+          if (put.status !== 200) return fail("Cloudflare no aceptó el vídeo. Vuelve a intentarlo.")
+          setUploadState({ status: "ready", progress: 100, videoId })
+          onUploadComplete({ videoId, videoUrl: ticket.videoUrl, duration, thumbnail: "" })
+        }
+        uploadRef.current = put
+        setUploadState({ status: "uploading", progress: 0, videoId })
+        put.send(file)
+        return
+      }
       
       // Create TUS upload
       const { Upload } = await import("tus-js-client")
@@ -241,7 +283,7 @@ export function VideoUploader({
       })
       onUploadError?.(error as Error)
     }
-  }, [lessonId, onUploadError, pollVideoStatus, uploadPurpose])
+  }, [lessonId, onUploadComplete, onUploadError, pollVideoStatus, uploadPurpose])
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -367,7 +409,7 @@ export function VideoUploader({
             Arrastra tu vídeo aquí o haz clic para seleccionar
           </p>
           <p className="text-sm text-muted-foreground">
-            MP4, MOV o WebM hasta 5 GB
+            {uploadPurpose === "lesson" ? "MP4 (H.264) hasta 5 GB" : "MP4, MOV o WebM hasta 5 GB"}
           </p>
         </div>
       )}

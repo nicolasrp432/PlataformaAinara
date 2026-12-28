@@ -2,11 +2,10 @@
  * Vídeos propios de Mitra. Fuente única: la usan la portada, el botón
  * «Por qué esta herramienta» de cada herramienta y la página /como-funciona.
  *
- * Se producen con `scripts/video` (guion, storyboard y render) y viven en
- * `public/videos`. Si algún día pasan a un CDN, basta con definir
- * NEXT_PUBLIC_VIDEO_BASE: los nombres de archivo son los mismos.
+ * Se producen con `scripts/video` (guion, storyboard y render) y se guardan en
+ * un depósito privado de Cloudflare R2. La dirección es siempre
+ * `/videos/<id>.mp4`: `app/videos/[file]` comprueba el acceso y firma el enlace.
  */
-const BASE = (process.env.NEXT_PUBLIC_VIDEO_BASE || "/videos").replace(/\/$/, "")
 
 export type ToolVideoId =
   | "momentos"
@@ -125,8 +124,11 @@ export const VSL = { id: "vsl", seconds: 93 } as const
 
 export const toolVideo = (id: ToolVideoId) => TOOL_VIDEOS.find((video) => video.id === id)!
 
+/** Los que ve cualquiera, sin cuenta: la portada y el porqué de cada herramienta. */
+export const isPublicVideo = (id: string) => id === VSL.id || TOOL_VIDEOS.some((video) => video.id === id)
+
 export const videoFiles = (id: string) => ({
-  src: `${BASE}/${id}.mp4`,
+  src: `/videos/${id}.mp4`,
   captions: `/videos/${id}.vtt`,
   poster: `/videos/${id}.webp`,
 })
@@ -135,8 +137,11 @@ export function videoLength(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`
 }
 
-/** Vídeos propios guardados en una clase como «/videos/<id>.mp4»: traen subtítulos y portada. */
+/** Los que se suben desde el panel empiezan así: no traen subtítulos ni portada. */
+export const UPLOAD_PREFIX = "subida-"
+
+/** Vídeos producidos aquí y guardados en una clase como «/videos/<id>.mp4»: traen subtítulos y portada. */
 export function ownVideo(src: string) {
-  const id = src.match(/^\/videos\/([a-z0-9-]+)\.mp4$/)?.[1]
+  const id = src.match(/^\/videos\/(?!subida-)([a-z0-9-]+)\.mp4$/)?.[1]
   return id ? videoFiles(id) : null
 }
