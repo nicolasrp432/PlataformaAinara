@@ -99,15 +99,20 @@ Mientras un MP4 siga en `public/videos/`, Next.js sirve ese archivo y no pasa po
 
 ### Puesta en marcha
 
-1. En Cloudflare, R2: crear el depósito `mitra-videos-eu` con ubicación «Western Europe». Sin acceso público.
-2. En los ajustes del depósito, regla CORS para subir desde el panel:
+**Hecho el 28 de diciembre de 2026:** depósito `mitra-videos-eu` en Europa occidental, sin acceso público; los diez vídeos y sus subtítulos, subidos y con la misma huella que los originales; y la regla CORS para subir desde el panel, solo desde `https://v0-plataforma-ainara.vercel.app`:
 
-   ```json
-   [{ "AllowedOrigins": ["https://TU-DOMINIO"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
-   ```
+```json
+[{ "AllowedOrigins": ["https://v0-plataforma-ainara.vercel.app"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
+```
 
-3. En R2, «Manage API Tokens»: crear uno con permiso «Object Read & Write», limitado a ese depósito.
-4. En Vercel, producción: `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` y `VIDEO_UPLOAD_TOKEN` (una contraseña inventada de 32 caracteres o más). Volver a desplegar.
-5. `MITRA_URL=https://TU-DOMINIO node publicar.mjs --subir <id> …`. Sube el vídeo y los subtítulos, los descarga y compara la huella.
+Si la web cambia de dominio, hay que añadirlo a esa regla o el panel no podrá subir.
+
+**Falta:**
+
+1. En R2, «Manage API Tokens»: crear una clave con permiso «Object Read & Write», limitada a ese depósito. Es la de la web; no sirve la de administración que se usó para subir los vídeos.
+2. En Vercel, para Production y Preview: `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY`. Volver a desplegar.
+3. Quitar los MP4 de `public/videos/` y comprobar cada uno en la web.
+
+`VIDEO_UPLOAD_TOKEN` (una contraseña inventada de 32 caracteres o más) solo hace falta para publicar desde la consola: `MITRA_URL=https://TU-DOMINIO node publicar.mjs --subir <id> …`.
 
 Desde el panel, las clases se suben en MP4 (H.264): R2 guarda el archivo tal cual, no lo convierte.
