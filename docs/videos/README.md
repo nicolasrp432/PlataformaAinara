@@ -47,7 +47,7 @@ Se carga como borrador con `scripts/013_seed_conocerte.sql`, a mano. Publicarla 
 ## Formación «Inteligencia emocional en la práctica»
 
 1. **El segundo antes de responder.** Producida. Una discusión que se rebobina, el puente de Dutton y Aron, señal, historia e impulso, y la misma cena con más margen.
-2. **«Estoy mal» no es una emoción.** Encontrar la palabra justa.
+2. **«Estoy mal» no es una emoción.** [Guion listo](emocional-2.md). Dani intenta ayudar tres veces y falla, el origen de la palabra nostalgia, arañas, y por qué el nombre se escribe a lápiz.
 3. **Bajar el volumen, no apagarlo.** Regular sin esconder.
 4. **Pedir sin exigir.** Del reproche a la petición.
 5. **Volver después de una discusión.** Reparar.

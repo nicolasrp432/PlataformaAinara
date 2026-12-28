@@ -2,7 +2,7 @@
 
 Lo necesario para que la próxima clase parezca del mismo sitio que «El segundo antes de responder». Los datos son de diciembre de 2026: antes de producir, comprueba precios y modelos.
 
-**Estado:** producción en pausa por créditos. Faltan las clases 2 a 5 de las dos formaciones; el guion de cada una está resumido en el [índice](README.md).
+**Estado:** faltan las clases 2 a 5 de las dos formaciones. La [clase 2 de Inteligencia emocional](emocional-2.md) tiene el guion listo para grabar; las demás están resumidas en el [índice](README.md).
 
 ## Voces (ElevenLabs, `eleven_v4`)
 
@@ -51,11 +51,15 @@ Esqueleto de la petición:
 
 ## Lo que cuesta una clase
 
-| Partida | Créditos de ElevenLabs |
-| --- | --- |
-| 12 hojas de imagen (418 cada una) | 5.016 |
-| Voces | 3.800 |
-| Efectos de sonido | 72 |
-| **Total** | **Casi 8.900** |
+La misma hoja de imagen (`gpt-image-2.5-sunburst`, 4K, calidad media) cuesta 418 créditos en ElevenLabs y 1,25 en Higgsfield. **Las imágenes se hacen en Higgsfield y las voces en ElevenLabs.** El modelo es el mismo, así que el estilo no cambia.
 
-En esta hubo además unos 1.000 de pruebas. Las siguientes pueden bajar: la cocina, los efectos y buena parte de las poses ya existen. Montar, retocar y volver a producir no gasta créditos.
+| Partida | Clase 1 (todo en ElevenLabs) | Clases siguientes |
+| --- | --- | --- |
+| Imágenes | 12 hojas, 5.016 créditos | 8 hojas, 10 créditos de Higgsfield (20 si hay que repetirlas todas) |
+| Voces | 3.800 créditos | 3.800 créditos de ElevenLabs |
+| Efectos | 72 créditos | Hasta 100 créditos de ElevenLabs |
+| Guion, montaje, animación y subtítulos | 0 | 0 |
+
+A 28 de diciembre de 2026 quedaban 228 créditos en Higgsfield y 11.690 en ElevenLabs, que se renuevan el 22 de enero (122.769 al mes). Alcanza para dos clases con margen de repetir tomas.
+
+**Para no gastar de más:** guion cerrado antes de grabar, porque cada cambio de texto se paga otra vez. Una hoja de prueba antes de pedir las demás. Nada de vídeo generado: una hoja con cuatro poses y el motor propio dan más control por mucho menos.
