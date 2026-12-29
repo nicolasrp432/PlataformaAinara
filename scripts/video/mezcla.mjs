@@ -7,9 +7,9 @@ export const loud = f => { const m = [...spawnSync("ffmpeg", ["-hide_banner", "-
 const peak = f => +(spawnSync("ffmpeg", ["-hide_banner", "-i", f, "-af", "volumedetect", "-f", "null", "-"]).stderr.toString().match(/max_volume: (-?[\d.]+)/)?.[1] ?? 0)
 const secs = f => +execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f])
 // pico objetivo en dB de cada efecto con ganancia 1
-const TARGET = { whoosh: -20, pop: -19, lapiz: -23, cuenco: -15, tetera: -17, pajaros: -26, hoguera: -24, lluvia: -27, mercado: -27, rebobina: -20, atras: -21, latido: -20, puente: -27, portazo: -15, silla: -20, timbre: -22, salta: -13, grave: -15, proyector: -28 }
+const TARGET = { whoosh: -20, pop: -19, lapiz: -23, cuenco: -15, tetera: -17, pajaros: -26, hoguera: -24, lluvia: -27, mercado: -27, rebobina: -20, atras: -21, latido: -20, puente: -27, portazo: -15, silla: -20, timbre: -22, salta: -13, grave: -15, proyector: -28, cuchara: -24, pizzicato: -17 }
 const LONG = new Set(["pajaros", "hoguera", "lluvia", "mercado", "latido", "puente", "proyector"])
-const MUSIC = { vsl: "vsl", "conocerte-1": "clase", "emocional-1": "clase" }
+const MUSIC = { vsl: "vsl", "conocerte-1": "clase", "emocional-1": "clase", "emocional-2": "clase" }
 
 const RATE = 48000
 const ff = (args, opts = {}) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { maxBuffer: 1 << 30, timeout: 240000, killSignal: "SIGKILL", ...opts })
@@ -51,7 +51,7 @@ export function mezclar(line, sounds, out, musica = []) {
     sum[i * 2] = (voz[i * 2] || 0) + mus[j] * g; sum[i * 2 + 1] = (voz[i * 2 + 1] || 0) + mus[j + 1] * g
   }
   const fx = {}
-  for (const s of sounds) { const p = rec(`sfx/${s.name}.mp3`), long = LONG.has(s.name); fx[s.name] ??= { s: pcm(p), g: db(TARGET[s.name] - peak(p)) }; put(sum, fx[s.name].s, s.t, { a: s.from || 0, b: s.len ? (s.from || 0) + s.len : Infinity, gain: fx[s.name].g * (s.gain || 1), fin: long ? 1.2 : 0.002, fout: s.len ? Math.min(0.6, s.len / 3) : long ? 3 : 0.02 }) }
+  for (const s of sounds) { const p = rec(`sfx/${s.name}.mp3`), long = LONG.has(s.name); fx[s.name] ??= { s: pcm(p), g: db(TARGET[s.name] - peak(p)) }; put(sum, fx[s.name].s, s.t, { a: s.from || 0, b: s.len ? (s.from || 0) + s.len : Infinity, gain: fx[s.name].g * (s.gain || 1), fin: long ? 1.2 : 0.002, fout: s.name === "pizzicato" ? 0.04 : s.len ? Math.min(0.6, s.len / 3) : long ? 3 : 0.02 }) }
 
   const l = loud(wav(sum, "suma")), chain = `volume=${(-15.5 - l).toFixed(2)}dB,alimiter=limit=0.84:level=0`
   ff(["-i", tmp("suma"), "-af", chain, "-ar", String(RATE), "-t", String(D), out])

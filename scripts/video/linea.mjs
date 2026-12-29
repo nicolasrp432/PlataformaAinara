@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs"
 const dir = new URL("./", import.meta.url)
 const json = p => JSON.parse(readFileSync(new URL(p, dir), "utf8"))
-export const TAIL = { vsl: 3.2, "conocerte-1": 3.4, "emocional-1": 3.6 }
+export const TAIL = { vsl: 3.2, "conocerte-1": 3.4, "emocional-1": 3.6, "emocional-2": 3.6 }
 const LEAD = 0.5
 
 export function linea(id) {

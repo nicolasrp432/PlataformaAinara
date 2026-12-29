@@ -51,3 +51,9 @@ docs/revision-mitra/
 
 # Vídeos en producción: se regeneran con scripts/video/producir.mjs
 scripts/video/salida/
+
+# Clases de pago: guion, voces, imágenes y montaje viven en el depósito privado (produccion/*.tar)
+scripts/video/guiones/emocional-2.json
+scripts/video/escenas/emocional-2.js
+scripts/video/recursos/voz/emocional-2-*
+scripts/video/recursos/img/e2/

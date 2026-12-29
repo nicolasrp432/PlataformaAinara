@@ -1,4 +1,5 @@
 // Vuelca capítulos del VSL y storyboards a la web y a la documentación. Uso: node scripts/video/exportar.mjs
+// Las clases de pago (emocional-2 en adelante) no van en la lista: escribiría su guion completo en un repositorio público.
 import { writeFileSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { linea } from "./linea.mjs"
