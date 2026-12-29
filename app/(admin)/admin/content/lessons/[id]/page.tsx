@@ -425,7 +425,7 @@ export default function LessonEditorPage() {
             <CardHeader>
               <CardTitle>Multimedia de la lección</CardTitle>
               <CardDescription>
-                Sube el vídeo desde aquí. MP4, MOV o WebM, hasta 5 GB.
+                Sube el vídeo desde aquí, en MP4 (H.264). Solo lo verá quien tenga acceso a la clase.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -434,6 +434,7 @@ export default function LessonEditorPage() {
                 currentVideoUrl={lesson.video_url || null}
                 currentDuration={lesson.duration_seconds || undefined}
                 onUploadComplete={(data) => {
+                  setSaveError(null);
                   setLesson({
                     ...lesson,
                     video_url: data.videoUrl,

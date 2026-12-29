@@ -15,8 +15,6 @@ const CLOUDFLARE_API_BASE = "https://api.cloudflare.com/client/v4"
 interface CloudflareStreamConfig {
   accountId: string
   apiToken: string
-  signingKeyId?: string
-  signingKey?: string
 }
 
 interface TusUploadResponse {
@@ -83,8 +81,6 @@ export function getStreamConfig(): CloudflareStreamConfig {
   return {
     accountId,
     apiToken,
-    signingKeyId: process.env.CLOUDFLARE_STREAM_SIGNING_KEY_ID,
-    signingKey: process.env.CLOUDFLARE_STREAM_SIGNING_KEY,
   }
 }
 
@@ -232,105 +228,6 @@ export async function deleteVideo(videoId: string): Promise<void> {
     const error = await response.json()
     throw new Error(`Failed to delete video: ${JSON.stringify(error)}`)
   }
-}
-
-/**
- * Generate a signed URL for video playback
- * Requires CLOUDFLARE_STREAM_SIGNING_KEY_ID and CLOUDFLARE_STREAM_SIGNING_KEY
- */
-export async function generateSignedUrl(
-  videoId: string,
-  options?: {
-    expiresIn?: number // seconds, default 3600
-    downloadable?: boolean
-  }
-): Promise<string> {
-  const config = getStreamConfig()
-  
-  if (!config.signingKeyId || !config.signingKey) {
-    // Return unsigned URL if signing is not configured
-    return `https://customer-${config.accountId}.cloudflarestream.com/${videoId}/manifest/video.m3u8`
-  }
-  
-  const expiresIn = options?.expiresIn || 3600
-  const expiry = Math.floor(Date.now() / 1000) + expiresIn
-  
-  // Create the token payload
-  const payload = {
-    sub: videoId,
-    kid: config.signingKeyId,
-    exp: expiry,
-    ...(options?.downloadable && { downloadable: true }),
-  }
-  
-  // In a real implementation, you would sign this with the signing key
-  // For now, we return an unsigned URL
-  const token = btoa(JSON.stringify(payload))
-  
-  return `https://customer-${config.accountId}.cloudflarestream.com/${videoId}/manifest/video.m3u8?token=${token}`
-}
-
-/**
- * Get embed code for a video
- */
-export function getEmbedCode(videoId: string, options?: {
-  autoplay?: boolean
-  loop?: boolean
-  muted?: boolean
-  preload?: boolean
-  poster?: string
-}): string {
-  const config = getStreamConfig()
-  
-  const attrs = [
-    `src="https://customer-${config.accountId}.cloudflarestream.com/${videoId}/iframe"`,
-    'style="border: none"',
-    'allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"',
-    'allowfullscreen="true"',
-  ]
-  
-  if (options?.autoplay) attrs.push('autoplay')
-  if (options?.loop) attrs.push('loop')
-  if (options?.muted) attrs.push('muted')
-  if (options?.preload) attrs.push('preload="auto"')
-  if (options?.poster) attrs.push(`poster="${options.poster}"`)
-  
-  return `<iframe ${attrs.join(" ")}></iframe>`
-}
-
-/**
- * Get the HLS playback URL for a video
- */
-export function getPlaybackUrl(videoId: string, accountId?: string): string {
-  const id = accountId || process.env.CLOUDFLARE_ACCOUNT_ID
-  return `https://customer-${id}.cloudflarestream.com/${videoId}/manifest/video.m3u8`
-}
-
-/**
- * Get the thumbnail URL for a video
- */
-export function getThumbnailUrl(videoId: string, options?: {
-  time?: string // e.g., "1s", "10s", "1m30s"
-  height?: number
-  width?: number
-  fit?: "crop" | "clip" | "scale" | "fill"
-}): string {
-  const config = getStreamConfig()
-  
-  let url = `https://customer-${config.accountId}.cloudflarestream.com/${videoId}/thumbnails/thumbnail.jpg`
-  
-  const params = new URLSearchParams()
-  if (options?.time) params.set("time", options.time)
-  if (options?.height) params.set("height", String(options.height))
-  if (options?.width) params.set("width", String(options.width))
-  if (options?.fit) params.set("fit", options.fit)
-  
-  const paramString = params.toString()
-  if (paramString) {
-    url += `?${paramString}`
-  }
-  
-  return url
 }
 
 // Helper function to encode metadata for TUS upload
