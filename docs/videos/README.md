@@ -5,7 +5,7 @@ Dos familias, un mismo mundo visual: fieltro animado, tipografía Fraunces que a
 | | Explicativos | Clases y VSL |
 | --- | --- | --- |
 | Para qué | Quitar la duda «¿por qué hago esto?» justo donde aparece | Enseñar una idea a fondo, o presentar Mitra |
-| Duración | Menos de un minuto | VSL 1:33 · clases 5:30 y 7:07 |
+| Duración | Menos de un minuto | VSL 1:33 · clases de 5:30 a 7:07 |
 | Estructura | Gancho, de dónde sale, cómo se usa aquí, qué no promete, una frase | Historia, ideas, ejercicio con silencios reales, recuerdo y práctica |
 
 ## Dónde está cada uno
@@ -22,6 +22,7 @@ Dos familias, un mismo mundo visual: fieltro animado, tipografía Fraunces que a
 | [Círculos](comunidad.md) | `/taberna` |
 | [Clase 1: Por qué no te ves como crees](conocerte-1.md) | Formación «Conocerte de verdad» (borrador) |
 | [Clase 1: El segundo antes de responder](emocional-1.md) | Formación «Inteligencia emocional en la práctica» (borrador) |
+| [Clase 2: «Estoy mal» no es una emoción](emocional-2.md) | La misma formación (borrador). Solo en el depósito privado |
 
 Los siete explicativos se ven también en la portada y juntos en `/como-funciona`. En cada herramienta son un botón discreto, «Por qué esta herramienta»: quien vuelve a diario no tiene que apartarlos.
 
@@ -47,7 +48,7 @@ Se carga como borrador con `scripts/013_seed_conocerte.sql`, a mano. Publicarla 
 ## Formación «Inteligencia emocional en la práctica»
 
 1. **El segundo antes de responder.** Producida. Una discusión que se rebobina, el puente de Dutton y Aron, señal, historia e impulso, y la misma cena con más margen.
-2. **«Estoy mal» no es una emoción.** [Guion listo](emocional-2.md). Dani intenta ayudar tres veces y falla, el origen de la palabra nostalgia, arañas, y por qué el nombre se escribe a lápiz.
+2. **«Estoy mal» no es una emoción.** [Producida](emocional-2.md). Dani intenta ayudar tres veces y falla, el origen de la palabra nostalgia, arañas, y por qué el nombre se escribe a lápiz.
 3. **Bajar el volumen, no apagarlo.** Regular sin esconder.
 4. **Pedir sin exigir.** Del reproche a la petición.
 5. **Volver después de una discusión.** Reparar.

@@ -2,7 +2,7 @@
 
 Lo necesario para que la próxima clase parezca del mismo sitio que «El segundo antes de responder». Los datos son de diciembre de 2026: antes de producir, comprueba precios y modelos.
 
-**Estado:** faltan las clases 2 a 5 de las dos formaciones. La [clase 2 de Inteligencia emocional](emocional-2.md) tiene el guion listo para grabar; las demás están resumidas en el [índice](README.md).
+**Estado:** faltan las clases 2 a 5 de «Conocerte de verdad» y las 3 a 5 de «Inteligencia emocional». Están resumidas en el [índice](README.md).
 
 ## Voces (ElevenLabs, `eleven_v4`)
 
@@ -14,7 +14,8 @@ Lo necesario para que la próxima clase parezca del mismo sitio que «El segundo
 
 - La intención va entre corchetes y en inglés delante de cada frase: `[quiet, intimate]`, `[hurt and indignant, raising the voice]`, `[softly, sincere, tired]`, `[long pause]`.
 - Un personaje, una toma con todas sus frases. La narración, en cuatro bloques.
-- Transcribe cada toma para obtener los tiempos por palabra, quita las indicaciones entre corchetes y comprueba que el número de palabras coincide con el guion.
+- La voz ya llega con tiempos por palabra: no hace falta transcribirla. Las indicaciones entre corchetes los desplazan; `python3 pausas.py <voz> …` los ajusta a los silencios reales.
+- **Transcribir cuesta**, unos 5,5 créditos por segundo de audio. Solo para salir de dudas con una toma concreta.
 
 ## Personajes
 
@@ -53,13 +54,14 @@ Esqueleto de la petición:
 
 La misma hoja de imagen (`gpt-image-2.5-sunburst`, 4K, calidad media) cuesta 418 créditos en ElevenLabs y 1,25 en Higgsfield. **Las imágenes se hacen en Higgsfield y las voces en ElevenLabs.** El modelo es el mismo, así que el estilo no cambia.
 
-| Partida | Clase 1 (todo en ElevenLabs) | Clases siguientes |
+| Partida | Clase 1 (todo en ElevenLabs) | Clase 2 |
 | --- | --- | --- |
-| Imágenes | 12 hojas, 5.016 créditos | 8 hojas, 10 créditos de Higgsfield (20 si hay que repetirlas todas) |
-| Voces | 3.800 créditos | 3.800 créditos de ElevenLabs |
-| Efectos | 72 créditos | Hasta 100 créditos de ElevenLabs |
+| Imágenes | 12 hojas, 5.016 créditos | 10 hojas, 12,5 créditos de Higgsfield |
+| Voces | 3.800 créditos | 3.091 créditos de ElevenLabs |
+| Transcripciones | — | 1.628 créditos, evitables: `pausas.py` hace ese trabajo gratis |
+| Efectos | 72 créditos | 0: `recursos/sintesis.py` los crea con código |
 | Guion, montaje, animación y subtítulos | 0 | 0 |
 
-A 28 de diciembre de 2026 quedaban 228 créditos en Higgsfield y 11.690 en ElevenLabs, que se renuevan el 22 de enero (122.769 al mes). Alcanza para dos clases con margen de repetir tomas.
+Una clase como esta debería costar unos 3.100 créditos de ElevenLabs y 12 de Higgsfield. A 29 de diciembre de 2026 quedaban unos 8.200 en ElevenLabs, que se renuevan el 22 de enero (122.769 al mes).
 
 **Para no gastar de más:** guion cerrado antes de grabar, porque cada cambio de texto se paga otra vez. Una hoja de prueba antes de pedir las demás. Nada de vídeo generado: una hoja con cuatro poses y el motor propio dan más control por mucho menos.
