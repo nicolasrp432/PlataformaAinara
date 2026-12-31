@@ -1,19 +1,22 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { existsSync, readFileSync, statSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { TOOL_VIDEOS, VSL, ownVideo, videoFiles } from "../lib/videos.ts"
 import { lessonVideoSchema } from "../lib/validations/content.ts"
 
 const root = new URL("../", import.meta.url)
 const seconds = (stamp: string) => stamp.split(":").reduce((total, part) => total * 60 + Number(part), 0)
 
-test("Cada vídeo del catálogo tiene archivo, portada y subtítulos dentro de su duración", () => {
+test("Ningún vídeo está en public/: ahí Next.js lo serviría sin comprobar el acceso", () => {
+  assert.deepEqual(readdirSync(new URL("public/videos/", root)).filter((name) => !/\.(vtt|webp)$/.test(name)), [])
+})
+
+test("Cada vídeo del catálogo tiene portada y subtítulos dentro de su duración", () => {
   for (const { id, seconds: length } of [VSL, ...TOOL_VIDEOS, { id: "conocerte-1", seconds: 330 }, { id: "emocional-1", seconds: 427 }]) {
     const files = videoFiles(id)
-    for (const path of Object.values(files)) {
+    for (const path of [files.captions, files.poster]) {
       const file = new URL("public" + path, root)
-      assert(existsSync(file), path)
-      assert(statSync(file).size < 50e6, `${path} pesa demasiado para servirlo desde la web`)
+      assert(existsSync(file) && statSync(file).size > 0, path)
     }
     const cues = [...readFileSync(new URL("public" + files.captions, root), "utf8").matchAll(/^([\d:.]+) --> ([\d:.]+)$/gm)]
       .map(([, from, to]) => [seconds(from), seconds(to)])

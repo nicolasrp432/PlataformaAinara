@@ -57,3 +57,6 @@ scripts/video/guiones/emocional-2.json
 scripts/video/escenas/emocional-2.js
 scripts/video/recursos/voz/emocional-2-*
 scripts/video/recursos/img/e2/
+
+# Los vídeos viven en Cloudflare R2. Aquí se servirían sin comprobar el acceso.
+public/videos/*.mp4
