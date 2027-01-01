@@ -96,23 +96,19 @@ Los vídeos se guardan en un depósito **privado** de Cloudflare R2. La direcci�
 
 Portadas (`.webp`) y los subtítulos de los vídeos ya publicados siguen en `public/videos/`. Los subtítulos de las clases nuevas van también a R2: son el texto completo de una clase de pago.
 
-Mientras un MP4 siga en `public/videos/`, Next.js sirve ese archivo y no pasa por el candado. Se quitan cuando los del depósito están comprobados.
+En `public/videos/` no puede haber ningún MP4: Next.js serviría ese archivo sin pasar por el candado. `.gitignore` y una prueba lo impiden.
 
-### Puesta en marcha
+### Configuración
 
-**Hecho el 28 de diciembre de 2026:** depósito `mitra-videos-eu` en Europa occidental, sin acceso público; los diez vídeos y sus subtítulos, subidos y con la misma huella que los originales; y la regla CORS para subir desde el panel, solo desde `https://v0-plataforma-ainara.vercel.app`:
+- **Depósito:** `mitra-videos-eu`, en Europa occidental, sin acceso público.
+- **Clave de la web:** «Object Read & Write», limitada a ese depósito. Va en Vercel, en Production y Preview: `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY`. Un cambio en ellas pide volver a desplegar.
+- **Subir desde el panel:** la regla CORS del depósito solo lo permite desde estas direcciones. Si la web cambia de dominio, hay que añadirlo:
 
 ```json
-[{ "AllowedOrigins": ["https://v0-plataforma-ainara.vercel.app"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
+[{ "AllowedOrigins": ["https://v0-plataforma-ainara.vercel.app", "https://mitra.ainaracoaching.com"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"], "MaxAgeSeconds": 3600 }]
 ```
 
-Si la web cambia de dominio, hay que añadirlo a esa regla o el panel no podrá subir.
-
-**Falta:**
-
-1. En R2, «Manage API Tokens»: crear una clave con permiso «Object Read & Write», limitada a ese depósito. Es la de la web; no sirve la de administración que se usó para subir los vídeos.
-2. En Vercel, para Production y Preview: `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY`. Volver a desplegar.
-3. Quitar los MP4 de `public/videos/` y comprobar cada uno en la web.
+- **En local**, sin esas variables, los vídeos no cargan (503). El resto de la web funciona igual.
 
 `VIDEO_UPLOAD_TOKEN` (una contraseña inventada de 32 caracteres o más) solo hace falta para publicar desde la consola: `MITRA_URL=https://TU-DOMINIO node publicar.mjs --subir <id> …`.
 
